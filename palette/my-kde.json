@@ -1,0 +1,61 @@
+{
+  "name": "my-kde",
+  "display_name": "my-kde",
+  "description": "Ion: cool graphite with an electric blue accent. Dark only, built for long days.",
+  "version": "0.1.0",
+  "author": "Dogus Peynirci",
+  "license": "GPL-3.0-or-later",
+
+  "colors": {
+    "bg0": "#0d0f12",
+    "bg1": "#14171c",
+    "bg2": "#1a1e24",
+    "bg3": "#232830",
+    "border": "#2c323b",
+    "border_strong": "#4a5361",
+    "fg": "#e6e9ef",
+    "fg_soft": "#c9cfd8",
+    "muted": "#9aa3b2",
+    "faint": "#6b7381",
+    "accent": "#4c9aff",
+    "accent_soft": "#7db6ff",
+    "link_visited": "#c58cff",
+    "selection": "#2b4366",
+    "selection_inactive": "#262e3a",
+    "control_fill": "#4c7fc4",
+    "positive": "#3fcf8e",
+    "neutral": "#f2b84b",
+    "negative": "#ff6b6b",
+    "close_hover": "#d9534f"
+  },
+
+  "ansi": {
+    "normal": ["#1a1e24", "#ff6b6b", "#3fcf8e", "#f2b84b", "#4c9aff", "#c58cff", "#45d0e0", "#c9cfd8"],
+    "bright": ["#4a525e", "#ff8f8f", "#6ee0a9", "#ffd27a", "#7db6ff", "#d8adff", "#7ee3ee", "#f2f4f8"]
+  },
+
+  "fonts": {
+    "ui": "Inter Variable",
+    "ui_size": 10,
+    "small_size": 9,
+    "mono": "Geist Mono",
+    "mono_size": 11
+  },
+
+  "opacity": {
+    "panel": 0.78,
+    "popup": 0.86,
+    "terminal": 0.96
+  },
+
+  "radius": {
+    "window": 10,
+    "popup": 14,
+    "tooltip": 10,
+    "control": 8
+  },
+
+  "panel": {
+    "height": 36
+  }
+}

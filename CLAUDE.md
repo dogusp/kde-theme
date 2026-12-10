@@ -104,5 +104,18 @@ dependency, and an own Qt style means C++ compilation. GTK apps pick up the colo
   are in the skill's "Fedora" section.
 - **Dark only** (2026-12-10). The palette has a single dark variant; a light variant is not planned.
 
-Open: accent color, fonts (and whether to bundle openly licensed fonts in the repo). The user is undecided
-on both; propose options with previews when the palette work starts.
+- **Palette: option A "Ion"** (2026-12-10): cool graphite with an electric blue accent. Tokens:
+  `bg0 #0d0f12` (panel), `bg1 #14171c` (window), `bg2 #1a1e24` (view), `bg3 #232830` (hover),
+  `border #2c323b`, `fg #e6e9ef`, `muted #9aa3b2`, `accent #4c9aff`, `positive #3fcf8e`,
+  `neutral #f2b84b`, `negative #ff6b6b`. Terminal normal: `#1a1e24 #ff6b6b #3fcf8e #f2b84b #4c9aff
+  #c58cff #45d0e0 #c9cfd8`, bright: `#4a525e #ff8f8f #6ee0a9 #ffd27a #7db6ff #d8adff #7ee3ee #f2f4f8`.
+  Hues may still be nudged.
+- **Monospace font: Geist Mono** (2026-12-10), bundled in the repo (OFL).
+- **Interface font: Inter** (2026-12-10), bundled in the repo (OFL).
+- **Built for long days** (2026-12-10). The user is a developer at the screen 10+ hours a day. Comfort
+  outranks flash: no large bright areas in a dark UI, no pure white text, saturated color only where it
+  carries meaning (focus, status, links), quiet animations, nothing that blinks or pulses for attention.
+  Every visual choice is checked against this.
+
+Open: how loud selection is (full accent, dark blue tint, or neutral
+gray). Previews: https://claude.ai/artifact/1nY6VTXeENitSH1vQYt11K

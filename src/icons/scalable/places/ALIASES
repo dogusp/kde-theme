@@ -1,0 +1,23 @@
+# alias -> source (copied at build time)
+folder-symbolic.svg -> folder.svg
+user-home-symbolic.svg -> user-home.svg
+folder-download-symbolic.svg -> folder-download.svg
+folder-documents-symbolic.svg -> folder-documents.svg
+folder-pictures-symbolic.svg -> folder-pictures.svg
+user-desktop-symbolic.svg -> user-desktop.svg
+folder-music-symbolic.svg -> folder-music.svg
+folder-videos-symbolic.svg -> folder-videos.svg
+folder-network-symbolic.svg -> folder-network.svg
+network-workgroup.svg -> folder-network.svg
+network-workgroup-symbolic.svg -> folder-network.svg
+folder-remote.svg -> folder-network.svg
+folder-remote-symbolic.svg -> folder-network.svg
+folder-recent-symbolic.svg -> folder-recent.svg
+folder-open-recent.svg -> folder-recent.svg
+folder-open-recent-symbolic.svg -> folder-recent.svg
+user-trash-symbolic.svg -> user-trash.svg
+user-trash-full.svg -> user-trash.svg
+user-trash-full-symbolic.svg -> user-trash.svg
+document-open-recent-symbolic.svg -> document-open-recent.svg
+folder-downloads.svg -> folder-download.svg
+folder-downloads-symbolic.svg -> folder-download.svg

@@ -1,0 +1,87 @@
+/*
+ * Active App: the icon and name of the app you are in, nothing else.
+ *
+ * The active window is found through one delegate per task reading its own
+ * roles. Never hand TasksModel.activeTask (or any stored index) to data():
+ * while the panel is being built that index can be stale, and the proxy model
+ * dereferences it and crashes plasmashell.
+ */
+import QtQuick
+import QtQuick.Layouts
+import org.kde.plasma.plasmoid
+import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.components as PC3
+import org.kde.kirigami as Kirigami
+import org.kde.taskmanager as TaskManager
+
+PlasmoidItem {
+    id: root
+    preferredRepresentation: fullRepresentation
+    Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
+    toolTipMainText: ""
+
+    property string appName: ""
+    property var appIcon: ""
+    property var owner: null          // the delegate currently reporting itself active
+    readonly property bool hasActive: owner !== null
+
+    TaskManager.VirtualDesktopInfo { id: vdi }
+    TaskManager.ActivityInfo { id: activityInfo }
+    TaskManager.TasksModel {
+        id: tasksModel
+        groupMode: TaskManager.TasksModel.GroupDisabled
+        filterByVirtualDesktop: true
+        virtualDesktop: vdi.currentDesktop
+        filterByActivity: true
+        activity: activityInfo.currentActivity
+    }
+
+    Instantiator {
+        model: tasksModel
+        delegate: QtObject {
+            required property var model
+            readonly property bool isActive: model.IsActive === true && model.IsWindow === true
+            readonly property string name: model.AppName || model.display || ""
+            readonly property var icon: model.decoration
+
+            // Losing focus does not clear the label: opening a panel popup moves focus to the
+            // shell for a moment, and the bar must not jump. The label goes when this window
+            // closes or another one becomes active.
+            function report() {
+                if (isActive) {
+                    root.owner = this;
+                    root.appName = name;
+                    root.appIcon = icon;
+                }
+            }
+            onIsActiveChanged: report()
+            onNameChanged: if (root.owner === this) root.appName = name
+            onIconChanged: if (root.owner === this) root.appIcon = icon
+            Component.onCompleted: report()
+            Component.onDestruction: if (root.owner === this) root.owner = null
+        }
+    }
+
+    fullRepresentation: RowLayout {
+        spacing: Kirigami.Units.smallSpacing + 2
+        Layout.minimumWidth: root.hasActive ? implicitWidth + Kirigami.Units.smallSpacing * 2 : 0
+        Layout.preferredWidth: Layout.minimumWidth
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 16
+        Layout.fillHeight: true
+        visible: root.hasActive
+
+        Kirigami.Icon {
+            Layout.leftMargin: Kirigami.Units.smallSpacing
+            Layout.preferredWidth: Kirigami.Units.iconSizes.small
+            Layout.preferredHeight: Kirigami.Units.iconSizes.small
+            source: root.appIcon
+        }
+        PC3.Label {
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+            Layout.rightMargin: Kirigami.Units.smallSpacing
+            text: root.appName
+            font.weight: Font.DemiBold
+            elide: Text.ElideRight
+        }
+    }
+}

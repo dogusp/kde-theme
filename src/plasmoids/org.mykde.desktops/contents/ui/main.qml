@@ -1,0 +1,110 @@
+/*
+ * Desktop Dots: virtual desktops for someone who mostly lives on one.
+ * Current desktop: a long accent pill. Desktops holding windows: brighter
+ * dots. Empty ones: faint. Click a dot or scroll over the widget to switch.
+ */
+import QtQuick
+import QtQuick.Layouts
+import org.kde.plasma.plasmoid
+import org.kde.plasma.core as PlasmaCore
+import org.kde.kirigami as Kirigami
+import org.kde.taskmanager as TaskManager
+
+PlasmoidItem {
+    id: root
+    preferredRepresentation: fullRepresentation
+    Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
+    toolTipMainText: ""
+
+    TaskManager.VirtualDesktopInfo { id: vdi }
+
+    // every window on every desktop; each reports the desktops it sits on
+    TaskManager.TasksModel {
+        id: allTasks
+        groupMode: TaskManager.TasksModel.GroupDisabled
+        filterByVirtualDesktop: false
+        filterByActivity: false
+        filterByScreen: false
+    }
+
+    property var occupied: ({})
+    Instantiator {
+        id: windows
+        model: allTasks
+        delegate: QtObject {
+            required property var model
+            readonly property var desks: (model.IsWindow === true && model.IsOnAllVirtualDesktops !== true)
+                                         ? (model.VirtualDesktops || []) : []
+            onDesksChanged: recountTimer.restart()
+            Component.onCompleted: recountTimer.restart()
+            Component.onDestruction: recountTimer.restart()
+        }
+    }
+    // coalesce bursts of changes into one recount
+    Timer {
+        id: recountTimer
+        interval: 50
+        onTriggered: {
+            const occ = {};
+            for (let i = 0; i < windows.count; ++i) {
+                const o = windows.objectAt(i);
+                if (!o) continue;
+                for (let j = 0; j < o.desks.length; ++j) occ[o.desks[j]] = true;
+            }
+            root.occupied = occ;
+        }
+    }
+
+    function switchBy(step) {
+        const ids = vdi.desktopIds;
+        let i = ids.indexOf(vdi.currentDesktop);
+        if (i < 0) return;
+        i = (i + step + ids.length) % ids.length;
+        vdi.requestActivate(ids[i]);
+    }
+
+    fullRepresentation: MouseArea {
+        Layout.minimumWidth: dots.implicitWidth + Kirigami.Units.largeSpacing * 2
+        Layout.preferredWidth: Layout.minimumWidth
+        Layout.fillHeight: true
+        property int wheelDelta: 0
+        onWheel: wheel => {
+            wheelDelta += wheel.angleDelta.y || wheel.angleDelta.x;
+            while (wheelDelta >= 120) { wheelDelta -= 120; root.switchBy(-1); }
+            while (wheelDelta <= -120) { wheelDelta += 120; root.switchBy(1); }
+        }
+
+        Row {
+            id: dots
+            anchors.centerIn: parent
+            spacing: 6
+            Repeater {
+                model: vdi.desktopIds
+                delegate: MouseArea {
+                    required property var modelData
+                    required property int index
+                    readonly property bool current: modelData === vdi.currentDesktop
+                    readonly property bool busy: root.occupied[modelData] === true
+                    width: dot.width + 4
+                    height: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    hoverEnabled: true
+                    onClicked: vdi.requestActivate(modelData)
+
+                    Rectangle {
+                        id: dot
+                        anchors.centerIn: parent
+                        width: parent.current ? 18 : 6
+                        height: 6
+                        radius: 3
+                        color: parent.current ? Kirigami.Theme.focusColor
+                             : parent.busy ? Kirigami.Theme.textColor
+                             : Kirigami.Theme.disabledTextColor
+                        opacity: parent.current ? 1 : (parent.containsMouse ? 0.9 : (parent.busy ? 0.6 : 0.35))
+                        Behavior on width { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+                    }
+                }
+            }
+        }
+    }
+}

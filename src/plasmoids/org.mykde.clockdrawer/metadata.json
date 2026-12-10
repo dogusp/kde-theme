@@ -1,0 +1,15 @@
+{
+  "KPlugin": {
+    "Id": "org.mykde.clockdrawer",
+    "Name": "Clock Drawer",
+    "Description": "Date and time with one mark per open app; rest on it (or press its shortcut) and a shelf of your apps drops down.",
+    "Icon": "preferences-system-time",
+    "Category": "Windows and Tasks",
+    "Authors": [{ "Name": "Dogus Peynirci" }],
+    "License": "GPL-3.0-or-later",
+    "Version": "{{version}}",
+    "Website": "https://github.com/dogusp/kde-theme"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

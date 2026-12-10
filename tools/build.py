@@ -1,0 +1,780 @@
+#!/usr/bin/env python3
+"""Build every my-kde component from palette/my-kde.json into build/.
+
+Standard library only. Output is deterministic: the same palette and sources
+always give byte-identical files, so install.sh can skip unchanged ones.
+
+    python3 tools/build.py            # build everything
+    python3 tools/build.py colors     # only the named components
+    python3 tools/build.py --list     # list components
+"""
+
+import json
+import re
+import math
+import os
+import shutil
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "src")
+BUILD = os.path.join(ROOT, "build")
+
+
+# --------------------------------------------------------------------------
+# helpers
+
+def load_palette():
+    with open(os.path.join(ROOT, "palette", "my-kde.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def rgb(hex_color):
+    h = hex_color.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def csv(hex_color):
+    """'#4c9aff' -> '76,154,255' (KDE INI color format)."""
+    return ",".join(str(c) for c in rgb(hex_color))
+
+
+def mix(a, b, t):
+    """Blend hex a toward hex b by t (0..1)."""
+    ra, rb = rgb(a), rgb(b)
+    return "#%02x%02x%02x" % tuple(round(x + (y - x) * t) for x, y in zip(ra, rb))
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+def write_bytes(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(data)
+
+
+def ini(sections):
+    """[(name, [(key, value), ...]), ...] -> INI text, order kept."""
+    out = []
+    for name, items in sections:
+        out.append("[%s]" % name)
+        out.extend("%s=%s" % (k, v) for k, v in items)
+        out.append("")
+    return "\n".join(out)
+
+
+def copy_tree(src, dst):
+    if os.path.isdir(dst):
+        shutil.rmtree(dst)
+    shutil.copytree(src, dst)
+
+
+# --------------------------------------------------------------------------
+# color scheme (.colors), also used as the Plasma style "colors" file
+
+def color_scheme(p):
+    c = p["colors"]
+    name = p["name"]
+
+    def group(bg, bg_alt, fg=c["fg"], inactive=c["muted"]):
+        return [
+            ("BackgroundNormal", csv(bg)),
+            ("BackgroundAlternate", csv(bg_alt)),
+            ("ForegroundNormal", csv(fg)),
+            ("ForegroundInactive", csv(inactive)),
+            ("ForegroundActive", csv(c["accent"])),
+            ("ForegroundLink", csv(c["accent_soft"])),
+            ("ForegroundVisited", csv(c["link_visited"])),
+            ("ForegroundNegative", csv(c["negative"])),
+            ("ForegroundNeutral", csv(c["neutral"])),
+            ("ForegroundPositive", csv(c["positive"])),
+            ("DecorationFocus", csv(c["accent"])),
+            ("DecorationHover", csv(c["accent"])),
+        ]
+
+    selection = group(c["selection"], c["selection_inactive"], fg=c["fg"], inactive=c["fg_soft"])
+
+    return ini([
+        ("General", [
+            ("ColorScheme", name),
+            ("Name", p["display_name"]),
+            ("shadeSortColumn", "true"),
+        ]),
+        ("KDE", [("contrast", "4")]),
+        ("ColorEffects:Disabled", [
+            ("Color", csv(c["bg2"])), ("ColorAmount", "0"), ("ColorEffect", "0"),
+            ("ContrastAmount", "0.65"), ("ContrastEffect", "1"),
+            ("IntensityAmount", "0.1"), ("IntensityEffect", "2"),
+        ]),
+        ("ColorEffects:Inactive", [
+            ("ChangeSelectionColor", "true"), ("Color", csv(c["bg1"])),
+            ("ColorAmount", "0"), ("ColorEffect", "0"),
+            ("ContrastAmount", "0"), ("ContrastEffect", "0"),
+            ("Enable", "true"), ("IntensityAmount", "0"), ("IntensityEffect", "0"),
+        ]),
+        ("Colors:Button", group(c["bg3"], c["bg2"])),
+        ("Colors:Complementary", group(c["bg0"], c["bg1"])),
+        ("Colors:Header", group(c["bg1"], c["bg0"])),
+        ("Colors:Header][Inactive", group(c["bg1"], c["bg0"], fg=c["muted"], inactive=c["faint"])),
+        ("Colors:Selection", selection),
+        ("Colors:Selection][Inactive", group(c["selection_inactive"], c["bg3"], fg=c["fg"], inactive=c["muted"])),
+        ("Colors:Tooltip", group(c["bg1"], c["bg2"])),
+        ("Colors:View", group(c["bg2"], mix(c["bg2"], c["bg3"], 0.5))),
+        ("Colors:Window", group(c["bg1"], c["bg2"])),
+        ("WM", [
+            ("activeBackground", csv(c["bg1"])),
+            ("activeBlend", csv(c["fg"])),
+            ("activeForeground", csv(c["fg"])),
+            ("inactiveBackground", csv(c["bg1"])),
+            ("inactiveBlend", csv(c["muted"])),
+            ("inactiveForeground", csv(c["muted"])),
+        ]),
+    ])
+
+
+def build_colors(p):
+    write(os.path.join(BUILD, "color-schemes", p["name"] + ".colors"), color_scheme(p))
+
+
+# --------------------------------------------------------------------------
+# Konsole
+
+def build_konsole(p):
+    c, a, f = p["colors"], p["ansi"], p["fonts"]
+    name = p["name"]
+    opacity = p["opacity"]["terminal"]
+    sections = [
+        ("Background", [("Color", csv(c["bg0"]))]),
+        ("BackgroundFaint", [("Color", csv(c["bg0"]))]),
+        ("BackgroundIntense", [("Color", csv(c["bg1"]))]),
+        ("Foreground", [("Color", csv(c["fg"]))]),
+        ("ForegroundFaint", [("Color", csv(c["muted"]))]),
+        ("ForegroundIntense", [("Color", csv(a["bright"][7]))]),  # never pure white
+    ]
+    for i in range(8):
+        sections.append(("Color%d" % i, [("Color", csv(a["normal"][i]))]))
+        sections.append(("Color%dFaint" % i, [("Color", csv(mix(a["normal"][i], c["bg0"], 0.35)))]))
+        sections.append(("Color%dIntense" % i, [("Color", csv(a["bright"][i]))]))
+    sections.append(("General", [
+        ("Anchor", "0.5,0.5"), ("Blur", "true"), ("ColorRandomization", "false"),
+        ("Description", p["display_name"]), ("FillStyle", "Tile"),
+        ("Opacity", "%.2f" % opacity), ("Wallpaper", ""), ("WallpaperFlipType", "NoFlip"),
+        ("WallpaperOpacity", "1"),
+    ]))
+    write(os.path.join(BUILD, "konsole", name + ".colorscheme"), ini(sections))
+
+    profile = ini([
+        ("Appearance", [
+            ("ColorScheme", name),
+            ("Font", "%s,%d,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" % (f["mono"], f["mono_size"])),
+            ("LineSpacing", "2"),
+            ("UseFontLineChararacters", "true"),
+        ]),
+        ("Cursor Options", [("CursorShape", "0"), ("UseCustomCursorColor", "false")]),
+        ("General", [
+            ("Name", name), ("Parent", "FALLBACK/"), ("TerminalMargin", "14"),
+            ("TerminalCenter", "false"),
+        ]),
+        ("Interaction Options", [("TextEditorCmd", "6")]),
+        ("Scrolling", [("ScrollBarPosition", "2")]),
+        ("Terminal Features", [("BlinkingCursorEnabled", "false")]),
+    ])
+    write(os.path.join(BUILD, "konsole", name + ".profile"), profile)
+
+
+# --------------------------------------------------------------------------
+# Kate / KTextEditor (KSyntaxHighlighting theme)
+
+def build_kate(p):
+    c, a = p["colors"], p["ansi"]["normal"]
+    styles = {
+        "Normal": {"text-color": c["fg"]},
+        "Keyword": {"text-color": a[5], "bold": False},
+        "Function": {"text-color": a[4]},
+        "Variable": {"text-color": c["fg"]},
+        "ControlFlow": {"text-color": a[5], "bold": True},
+        "Operator": {"text-color": c["fg_soft"]},
+        "BuiltIn": {"text-color": a[6]},
+        "Extension": {"text-color": a[6]},
+        "Preprocessor": {"text-color": a[3]},
+        "Attribute": {"text-color": a[3]},
+        "Char": {"text-color": a[2]},
+        "SpecialChar": {"text-color": a[6]},
+        "String": {"text-color": a[2]},
+        "VerbatimString": {"text-color": a[2]},
+        "SpecialString": {"text-color": a[1]},
+        "Import": {"text-color": a[5]},
+        "DataType": {"text-color": a[6]},
+        "DecVal": {"text-color": a[3]},
+        "BaseN": {"text-color": a[3]},
+        "Float": {"text-color": a[3]},
+        "Constant": {"text-color": a[3]},
+        "Comment": {"text-color": c["faint"], "italic": True},
+        "Documentation": {"text-color": c["muted"]},
+        "Annotation": {"text-color": a[4]},
+        "CommentVar": {"text-color": c["muted"]},
+        "RegionMarker": {"text-color": c["accent"], "background-color": c["bg3"]},
+        "Information": {"text-color": c["accent_soft"]},
+        "Warning": {"text-color": c["neutral"]},
+        "Alert": {"text-color": c["negative"], "bold": True},
+        "Others": {"text-color": a[6]},
+        "Error": {"text-color": c["negative"], "underline": True},
+    }
+    editor = {
+        "BackgroundColor": c["bg0"],
+        "CodeFolding": c["bg3"],
+        "BracketMatching": c["selection"],
+        "CurrentLine": c["bg1"],
+        "IconBorder": c["bg0"],
+        "IndentationLine": c["border"],
+        "LineNumbers": c["faint"],
+        "CurrentLineNumber": c["fg_soft"],
+        "MarkBookmark": c["accent"],
+        "MarkBreakpointActive": c["negative"],
+        "MarkBreakpointReached": c["neutral"],
+        "MarkBreakpointDisabled": c["faint"],
+        "MarkExecution": c["positive"],
+        "MarkWarning": c["neutral"],
+        "MarkError": c["negative"],
+        "ModifiedLines": c["neutral"],
+        "ReplaceHighlight": mix(c["positive"], c["bg0"], 0.6),
+        "SavedLines": c["positive"],
+        "SearchHighlight": mix(c["accent"], c["bg0"], 0.55),
+        "TextSelection": c["selection"],
+        "Separator": c["border"],
+        "SpellChecking": c["negative"],
+        "TabMarker": c["border"],
+        "TemplateBackground": c["bg2"],
+        "TemplatePlaceholder": c["bg3"],
+        "TemplateFocusedPlaceholder": c["selection"],
+        "TemplateReadOnlyPlaceholder": c["bg2"],
+        "WordWrapMarker": c["border"],
+    }
+    theme = {
+        "metadata": {"name": p["display_name"], "revision": 1, "copyright": [p["author"]], "license": p["license"]},
+        "text-styles": styles,
+        "editor-colors": editor,
+    }
+    write(os.path.join(BUILD, "kate", p["name"] + ".theme"), json.dumps(theme, indent=2) + "\n")
+
+
+# --------------------------------------------------------------------------
+# Plasma style (desktoptheme): 9-slice frame SVGs generated from tokens
+
+STYLESHEET = """<style type="text/css" id="current-color-scheme">
+.ColorScheme-Text { color:%(fg)s; }
+.ColorScheme-Background { color:%(bg1)s; }
+.ColorScheme-Highlight { color:%(selection)s; }
+.ColorScheme-ButtonFocus { color:%(accent)s; }
+.ColorScheme-ButtonBackground { color:%(bg3)s; }
+</style>"""
+
+
+def _pin(x, y, w, h):
+    # Invisible rect fixing a piece's bounds exactly to its cell.
+    return '<rect x="%g" y="%g" width="%g" height="%g" fill="#000" fill-opacity="0"/>' % (x, y, w, h)
+
+
+def _corner_path(corner, x, y, r):
+    # Filled quarter-rounded square of size r with the round side outwards.
+    if r == 0:
+        return "M%g %gh1v1h-1z" % (x, y)
+    if corner == "topleft":
+        return "M%g %g A%g %g 0 0 1 %g %g L%g %g L%g %g Z" % (x, y + r, r, r, x + r, y, x + r, y + r, x, y + r)
+    if corner == "topright":
+        return "M%g %g A%g %g 0 0 1 %g %g L%g %g Z" % (x, y, r, r, x + r, y + r, x, y + r)
+    if corner == "bottomleft":
+        return "M%g %g L%g %g L%g %g A%g %g 0 0 1 %g %g Z" % (x + r, y, x + r, y + r, x + r, y + r, r, r, x, y)
+    return "M%g %g L%g %g A%g %g 0 0 1 %g %g Z" % (x, y, x + r, y, r, r, x, y + r)
+
+
+def _corner_ring(corner, x, y, r):
+    """The 1px border of a rounded corner as a filled quarter ring.
+
+    Not a stroked arc: QtSvg sizes a stroked arc's bounding box generously, so the corner piece got
+    scaled down into its cell and left a 1px seam next to the edge pieces. A filled ring stays
+    exactly inside the cell.
+    """
+    cx, cy, start = {"topleft": (x + r, y + r, 180), "topright": (x, y + r, 270),
+                     "bottomright": (x, y, 0), "bottomleft": (x + r, y, 90)}[corner]
+
+    def pt(angle, radius):
+        a = math.radians(angle)
+        return "%g %g" % (round(cx + radius * math.cos(a), 4), round(cy + radius * math.sin(a), 4))
+
+    ri = r - 1
+    return "M%s A%g %g 0 0 1 %s L%s A%g %g 0 0 0 %s Z" % (
+        pt(start, r), r, r, pt(start + 90, r), pt(start + 90, ri), ri, ri, pt(start, ri))
+
+
+def frame_svg(r, opacity, border_opacity, margins, borders="all", shadow=0, prefix=""):
+    """One 9-slice frame. r: corner radius; margins: (t, l, r, b) content margins.
+
+    borders: 'all' or a set like {'bottom'} (which edges carry the 1px line).
+    shadow: shadow size in px (0 = none).
+    """
+    if borders == "all":
+        borders = {"top", "bottom", "left", "right"}
+    E = 8  # stretchable edge/center size
+    rr = max(r, 1)
+    parts = []
+    fill = 'class="ColorScheme-Background" fill="currentColor" fill-opacity="%.2f"' % opacity
+    line = 'class="ColorScheme-Text" stroke="currentColor" stroke-opacity="%.2f" stroke-width="1" fill="none"' % border_opacity
+    ring = 'class="ColorScheme-Text" fill="currentColor" fill-opacity="%.2f"' % border_opacity
+
+    # cells: corners rr x rr, edges E x rr / rr x E, center E x E; laid out with gaps
+    ox, oy = 100, 0
+    pos = {
+        "topleft": (ox, oy, rr, rr), "top": (ox + rr + 2, oy, E, rr), "topright": (ox + rr + E + 4, oy, rr, rr),
+        "left": (ox, oy + rr + 2, rr, E), "center": (ox + rr + 2, oy + rr + 2, E, E), "right": (ox + rr + E + 4, oy + rr + 2, rr, E),
+        "bottomleft": (ox, oy + rr + E + 4, rr, rr), "bottom": (ox + rr + 2, oy + rr + E + 4, E, rr), "bottomright": (ox + rr + E + 4, oy + rr + E + 4, rr, rr),
+    }
+
+    def piece(name, body, kind="frame"):
+        pid = (prefix + name) if kind == "frame" else ("%s-%s" % (kind, name))
+        x, y, w, h = pos[name]
+        parts.append('<g id="%s">%s%s</g>' % (pid, _pin(x, y, w, h), body))
+
+    for kind in ("frame", "mask"):
+        f = fill if kind == "frame" else 'fill="#000"'
+        for corner in ("topleft", "topright", "bottomleft", "bottomright"):
+            x, y, w, h = pos[corner]
+            body = '<path d="%s" %s/>' % (_corner_path(corner, x, y, r) if r else "M%g %gh%gv%gh-%gz" % (x, y, w, h, w), f)
+            edges = {"topleft": ("top", "left"), "topright": ("top", "right"),
+                     "bottomleft": ("bottom", "left"), "bottomright": ("bottom", "right")}[corner]
+            if kind == "frame" and r and all(e in borders for e in edges):
+                body += '<path d="%s" %s/>' % (_corner_ring(corner, x, y, r), ring)
+            elif kind == "frame":
+                for e in edges:
+                    if e in borders:
+                        body += _edge_line(e, x, y, w, h, line)
+            piece(corner, body, kind)
+        for edge in ("top", "bottom", "left", "right"):
+            x, y, w, h = pos[edge]
+            body = '<rect x="%g" y="%g" width="%g" height="%g" %s/>' % (x, y, w, h, f)
+            if kind == "frame" and edge in borders:
+                body += _edge_line(edge, x, y, w, h, line)
+            piece(edge, body, kind)
+        x, y, w, h = pos["center"]
+        piece("center", '<rect x="%g" y="%g" width="%g" height="%g" %s/>' % (x, y, w, h, f), kind)
+
+    # content margins
+    t, l, rgt, b = margins
+    hints = [("hint-top-margin", 1, t), ("hint-left-margin", l, 1), ("hint-right-margin", rgt, 1), ("hint-bottom-margin", 1, b)]
+    hy = 200
+    for hid, w, h in hints:
+        parts.append('<rect id="%s%s" x="0" y="%d" width="%d" height="%d" fill="#000" fill-opacity="0"/>' % (prefix, hid, hy, max(w, 1), max(h, 1)))
+        hy += 40
+
+    # stretch edges and centre instead of tiling them: tiled seams show as a dashed line
+    parts.append('<rect id="%shint-stretch-borders" x="0" y="380" width="1" height="1" fill="#000" fill-opacity="0"/>' % prefix)
+
+    if shadow:
+        parts.append(_shadow(shadow, r))
+
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">\n%s\n%s\n</svg>\n'
+            % (STYLESHEET % _SHEET, "\n".join(parts)))
+
+
+def _edge_line(edge, x, y, w, h, line):
+    # A filled 1px rect, not a stroke on a half pixel: stays crisp at fractional scales.
+    style = line.replace('stroke="currentColor"', 'fill="currentColor"').replace('stroke-opacity', 'fill-opacity') \
+                .replace(' stroke-width="1"', '').replace(' fill="none"', '')
+    if edge == "top":
+        return '<rect x="%g" y="%g" width="%g" height="1" %s/>' % (x, y, w, style)
+    if edge == "bottom":
+        return '<rect x="%g" y="%g" width="%g" height="1" %s/>' % (x, y + h - 1, w, style)
+    if edge == "left":
+        return '<rect x="%g" y="%g" width="1" height="%g" %s/>' % (x, y, h, style)
+    return '<rect x="%g" y="%g" width="1" height="%g" %s/>' % (x + w - 1, y, h, style)
+
+
+def _shadow(s, r):
+    """Soft drop shadow pieces (shadow-*), drawn with gradients (QtSvg has no blur).
+
+    KWin places each piece outside the window by its shadow-hint-*-margin; a piece larger than its
+    margin reaches under the window by the difference. Edges: piece = margin = s. Corners: s + r,
+    so the shadow also fills the small wedge between the window's square corner and the frame's
+    rounded one; otherwise that wedge shows as a light notch.
+    """
+    edge = [(0.0, 0.42), (0.45, 0.15), (1.0, 0.0)]          # offset over s, opacity
+    cs = s + r
+
+    def stops(points):
+        return "".join('<stop offset="%.4f" stop-color="#000" stop-opacity="%.3f"/>' % (o, a) for o, a in points)
+
+    # corner gradient: flat under the window (the first r px), then the same fall-off as the edges
+    corner = [(0.0, edge[0][1])] + [((r + o * s) / cs, a) for o, a in edge]
+    out = ['<defs>']
+    for name, (cx, cy) in {"tl": (1, 1), "tr": (0, 1), "bl": (1, 0), "br": (0, 0)}.items():
+        out.append('<radialGradient id="sg-%s" cx="%g" cy="%g" r="1" fx="%g" fy="%g" gradientUnits="objectBoundingBox">%s</radialGradient>'
+                   % (name, cx, cy, cx, cy, stops(corner)))
+    for name, (x1, y1, x2, y2) in {"t": (0, 1, 0, 0), "b": (0, 0, 0, 1), "l": (1, 0, 0, 0), "r": (0, 0, 1, 0)}.items():
+        out.append('<linearGradient id="sl-%s" x1="%g" y1="%g" x2="%g" y2="%g">%s</linearGradient>' % (name, x1, y1, x2, y2, stops(edge)))
+    out.append('</defs>')
+    ox, oy = 0, 300
+    E = 8
+    cells = {
+        "shadow-topleft": (ox, oy, cs, cs, "url(#sg-tl)"),
+        "shadow-top": (ox + cs + 2, oy, E, s, "url(#sl-t)"),
+        "shadow-topright": (ox + cs + E + 4, oy, cs, cs, "url(#sg-tr)"),
+        "shadow-left": (ox, oy + cs + 2, s, E, "url(#sl-l)"),
+        "shadow-right": (ox + cs + E + 4, oy + cs + 2, s, E, "url(#sl-r)"),
+        "shadow-bottomleft": (ox, oy + cs + E + 4, cs, cs, "url(#sg-bl)"),
+        "shadow-bottom": (ox + cs + 2, oy + cs + E + 4, E, s, "url(#sl-b)"),
+        "shadow-bottomright": (ox + cs + E + 4, oy + cs + E + 4, cs, cs, "url(#sg-br)"),
+    }
+    for sid, (x, y, w, h, paint) in cells.items():
+        out.append('<rect id="%s" x="%g" y="%g" width="%g" height="%g" fill="%s"/>' % (sid, x, y, w, h, paint))
+    for i, side in enumerate(("top", "left", "right", "bottom")):
+        out.append('<rect id="shadow-hint-%s-margin" x="300" y="%d" width="%d" height="%d" fill="#000" fill-opacity="0"/>'
+                   % (side, 300 + 20 * i, s, s))
+    return "\n".join(out)
+
+
+def tabbar_svg():
+    """widgets/tabbar: the marker under an open panel widget and under the current tab.
+
+    A 2px accent line with round ends, kept 6px in from the sides, on the edge facing the content:
+    north-active-tab (panel at the top, tabs above their page) draws it at the bottom.
+    """
+    T, INSET, E = 2, 6, 8
+    cw = INSET + T                      # corner piece: transparent inset, then a round cap
+    parts = []
+    acc = 'class="ColorScheme-ButtonFocus" fill="currentColor"'
+    for pi, (prefix, side) in enumerate((("north", "bottom"), ("south", "top"), ("west", "right"), ("east", "left"))):
+        oy = pi * 60
+        horizontal = side in ("top", "bottom")
+        # cells (x, y, w, h); thickness of the line strip is T, everything else transparent
+        if horizontal:
+            cells = {"topleft": (0, oy, cw, T), "top": (cw + 2, oy, E, T), "topright": (cw + E + 4, oy, cw, T),
+                     "left": (0, oy + T + 2, cw, E), "center": (cw + 2, oy + T + 2, E, E), "right": (cw + E + 4, oy + T + 2, cw, E),
+                     "bottomleft": (0, oy + T + E + 4, cw, T), "bottom": (cw + 2, oy + T + E + 4, E, T), "bottomright": (cw + E + 4, oy + T + E + 4, cw, T)}
+            line_row = "bottom" if side == "bottom" else "top"
+        else:
+            cells = {"topleft": (0, oy, T, cw), "top": (T + 2, oy, E, cw), "topright": (T + E + 4, oy, T, cw),
+                     "left": (0, oy + cw + 2, T, E), "center": (T + 2, oy + cw + 2, E, E), "right": (T + E + 4, oy + cw + 2, T, E),
+                     "bottomleft": (0, oy + cw + E + 4, T, cw), "bottom": (T + 2, oy + cw + E + 4, E, cw), "bottomright": (T + E + 4, oy + cw + E + 4, T, cw)}
+            line_row = side
+        for name, (x, y, w, h) in cells.items():
+            body = _pin(x, y, w, h)
+            if horizontal and name.startswith(line_row):
+                if name == line_row:                                    # middle of the line
+                    body += '<rect x="%g" y="%g" width="%g" height="%g" %s/>' % (x, y, w, h, acc)
+                elif name.endswith("left"):                             # left cap at the inner end
+                    body += '<path d="M%g %g A1 1 0 0 0 %g %g Z" %s/>' % (x + w, y, x + w, y + T, acc)
+                else:                                                   # right cap
+                    body += '<path d="M%g %g A1 1 0 0 1 %g %g Z" %s/>' % (x, y, x, y + T, acc)
+            elif not horizontal and (name == line_row or name.endswith(line_row)):
+                if name == line_row:
+                    body += '<rect x="%g" y="%g" width="%g" height="%g" %s/>' % (x, y, w, h, acc)
+                elif name.startswith("top"):
+                    body += '<path d="M%g %g A1 1 0 0 1 %g %g Z" %s/>' % (x, y + h, x + T, y + h, acc)
+                else:
+                    body += '<path d="M%g %g A1 1 0 0 0 %g %g Z" %s/>' % (x, y, x + T, y, acc)
+            parts.append('<g id="%s-active-tab-%s">%s</g>' % (prefix, name, body))
+        for i, m in enumerate(("top", "left", "right", "bottom")):
+            parts.append('<rect id="%s-active-tab-hint-%s-margin" x="300" y="%d" width="1" height="1" fill="#000" fill-opacity="0"/>'
+                         % (prefix, m, oy + 4 * i))
+        parts.append('<rect id="%s-active-tab-hint-stretch-borders" x="320" y="%d" width="1" height="1" fill="#000" fill-opacity="0"/>' % (prefix, oy))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260">\n%s\n%s\n</svg>\n'
+            % (STYLESHEET % _SHEET, "\n".join(parts)))
+
+
+def slider_svg():
+    """widgets/slider: groove, the filled part of it, and the handle.
+
+    Breeze's slider paints the filled part with Highlight, which in this palette is the quiet selection
+    tint and barely shows against the groove. The filled part is a value, so it carries the accent.
+    """
+    R = 3                                   # groove: 6px thick, fully rounded ends
+    E = 4
+    parts = []
+    styles = {"groove": 'class="ColorScheme-Text" fill="currentColor" fill-opacity="0.16"',
+              "groove-highlight": 'class="ColorScheme-ButtonFocus" fill="currentColor"'}
+    for row, (prefix, style) in enumerate(styles.items()):
+        oy = row * 20
+        cells = {"topleft": (0, oy, R, R), "top": (R + 1, oy, E, R), "topright": (R + E + 2, oy, R, R),
+                 "left": (0, oy + R + 1, R, E), "center": (R + 1, oy + R + 1, E, E), "right": (R + E + 2, oy + R + 1, R, E),
+                 "bottomleft": (0, oy + R + E + 2, R, R), "bottom": (R + 1, oy + R + E + 2, E, R),
+                 "bottomright": (R + E + 2, oy + R + E + 2, R, R)}
+        for name, (x, y, w, h) in cells.items():
+            if name in ("topleft", "topright", "bottomleft", "bottomright"):
+                shape = '<path d="%s" %s/>' % (_corner_path(name, x, y, R), style)
+            else:
+                shape = '<rect x="%g" y="%g" width="%g" height="%g" %s/>' % (x, y, w, h, style)
+            parts.append('<g id="%s-%s">%s%s</g>' % (prefix, name, _pin(x, y, w, h), shape))
+    D = 20                                  # handle diameter
+    handle = ('<circle cx="%%g" cy="%%g" r="%g" class="ColorScheme-ButtonBackground" fill="currentColor"/>'
+              '<circle cx="%%g" cy="%%g" r="%g" class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-opacity="0.30" stroke-width="1"/>'
+              % (D / 2 - 1, D / 2 - 1.5))
+    ring = '<circle cx="%%g" cy="%%g" r="%g" class="ColorScheme-ButtonFocus" fill="none" stroke="currentColor" stroke-width="1.5"/>' % (D / 2 - 1.75)
+    shadow = '<circle cx="%%g" cy="%%g" r="%g" fill="#000" fill-opacity="0.35"/>' % (D / 2 - 0.5)
+    for col, orient in enumerate(("horizontal", "vertical")):
+        for row, (kind, body) in enumerate((("handle", handle), ("hover", ring), ("focus", ring), ("shadow", shadow))):
+            x, y = 60 + col * 30, row * 30
+            c = (x + D / 2, y + D / 2)
+            parts.append('<g id="%s-slider-%s">%s%s</g>' % (orient, kind, _pin(x, y, D, D), body % (c * body.count("cx="))))
+    parts.append('<rect id="hint-handle-size" x="130" y="0" width="%d" height="%d" fill="#000" fill-opacity="0"/>' % (D, D))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="130">\n%s\n%s\n</svg>\n'
+            % (STYLESHEET % _SHEET, "\n".join(parts)))
+
+
+# Plasma style icons. Panel and tray applets look an icon up in the Plasma style's icons/<file>.svg
+# first and only then in the icon theme; without these files they fell back to Breeze's. Each element
+# is one of our icon-theme sources, so an icon is drawn once. Ids not listed here keep falling back
+# per element to the icon theme.
+PLASMA_ICONS = {
+    "audio": {"audio-volume-muted": "audio-volume-muted", "audio-volume-low": "audio-volume-low",
+              "audio-volume-medium": "audio-volume-medium", "audio-volume-high": "audio-volume-high",
+              "audio-volume-high-warning": "audio-volume-high", "audio-volume-high-danger": "audio-volume-high"},
+    "network": {"network-wired-activated": "network-wired-activated", "network-wired": "network-wired-activated",
+                "network-wireless-connected-100": "network-wireless-signal-excellent",
+                "network-wireless-connected-80": "network-wireless-signal-excellent",
+                "network-wireless-connected-60": "network-wireless-signal-good",
+                "network-wireless-connected-40": "network-wireless-signal-good",
+                "network-wireless-connected-20": "network-wireless-signal-ok",
+                "network-wireless-connected-00": "network-wireless-signal-ok",
+                "network-wireless-100": "network-wireless-signal-excellent",
+                "network-wireless-80": "network-wireless-signal-excellent",
+                "network-wireless-60": "network-wireless-signal-good",
+                "network-wireless-40": "network-wireless-signal-good",
+                "network-wireless-20": "network-wireless-signal-ok",
+                "network-wireless-0": "network-wireless-signal-ok"},
+    "software": {"software-updates-inactive": "update-none", "software-updates-updates": "update-low",
+                 "software-updates-additional": "update-low", "software-updates-release": "update-low",
+                 "software-updates-important": "update-high", "software-updates-security": "update-high"},
+}
+
+
+def plasma_icons_svg(ids, p):
+    """One Plasma style icon file: each id a 24x24 group holding the icon-theme source's drawing."""
+    c = p["colors"]
+    tokens = {"{{%s}}" % k: v for k, v in c.items()}
+    parts = []
+    for i, (eid, source) in enumerate(sorted(ids.items())):
+        path = None
+        for ctx in ("status", "apps", "places"):
+            cand = os.path.join(SRC, "icons", "scalable", ctx, source + ".svg")
+            if os.path.exists(cand):
+                path = cand
+        if not path:
+            raise SystemExit("plasma icons: no source icon %s for %s" % (source, eid))
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        for k, v in tokens.items():
+            text = text.replace(k, v)
+        body = re.sub(r"(?s)^.*?<svg[^>]*>|</svg>\s*$", "", text)
+        body = re.sub(r"(?s)<style.*?</style>", "", body).strip()
+        x = (i % 10) * 30
+        y = (i // 10) * 30
+        parts.append('<g id="%s" transform="translate(%d %d)"><rect width="24" height="24" fill="none"/>%s</g>' % (eid, x, y, body))
+    rows = (len(ids) + 9) // 10
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="%d">\n%s\n%s\n</svg>\n'
+            % (rows * 30, STYLESHEET % _SHEET, "\n".join(parts)))
+
+
+_SHEET = {}
+
+
+def build_plasma_style(p):
+    name = p["name"]
+    _SHEET.update({k: p["colors"][k] for k in ("fg", "bg1", "bg3", "selection", "accent")})
+    out = os.path.join(BUILD, "plasma-style", name)
+    if os.path.isdir(out):
+        shutil.rmtree(out)
+    rad, op = p["radius"], p["opacity"]
+
+    meta = {
+        "KPlugin": {
+            "Id": name, "Name": p["display_name"], "Description": p["description"],
+            "Version": p["version"], "License": p["license"],
+            "Authors": [{"Name": p["author"]}],
+            "Category": "Plasma Theme",
+        },
+        "X-Plasma-API-Minimum-Version": "6.0",
+    }
+    write(os.path.join(out, "metadata.json"), json.dumps(meta, indent=2) + "\n")
+    write(os.path.join(out, "colors"), color_scheme(p))
+    write(os.path.join(out, "plasmarc"), ini([
+        ("ContrastEffect", [("enabled", "true"), ("contrast", "0.4"), ("intensity", "0.6"), ("saturation", "1.4")]),
+        ("AdaptiveTransparency", [("enabled", "true")]),
+        ("BlurBehindEffect", [("enabled", "true")]),
+        ("Settings", [("FallbackTheme", "default")]),
+    ]))
+
+    pm = 4  # panel content margin
+    # (relative path, radius, translucent opacity, border opacity, margins, borders, shadow)
+    frames = [
+        ("widgets/panel-background.svg", 0, op["panel"], 0.07, (pm, pm, pm, pm), {"bottom"}, 0),
+        ("dialogs/background.svg", rad["popup"], op["popup"], 0.08, (12, 12, 12, 12), "all", 28),
+        ("widgets/tooltip.svg", rad["tooltip"], op["popup"], 0.08, (8, 10, 10, 8), "all", 18),
+        ("widgets/background.svg", rad["popup"], op["popup"], 0.08, (14, 14, 14, 14), "all", 20),
+    ]
+    write(os.path.join(out, "widgets", "tabbar.svg"), tabbar_svg())
+    write(os.path.join(out, "widgets", "slider.svg"), slider_svg())
+    for fname, ids in PLASMA_ICONS.items():
+        write(os.path.join(out, "icons", fname + ".svg"), plasma_icons_svg(ids, p))
+
+    for rel, r, alpha, border, margins, borders, shadow in frames:
+        # translucent: used when KWin blur is on; root and opaque/: solid
+        write(os.path.join(out, "translucent", rel), frame_svg(r, alpha, border, margins, borders, shadow))
+        write(os.path.join(out, rel), frame_svg(r, 1.0, border, margins, borders, shadow))
+        write(os.path.join(out, "opaque", rel), frame_svg(r, 1.0, border, margins, borders, shadow))
+
+
+# --------------------------------------------------------------------------
+# wallpaper: a prepared photo (see src/wallpaper/SOURCE.md), packaged for Plasma
+
+def build_wallpaper(p):
+    name = p["name"]
+    src = os.path.join(SRC, "wallpaper")
+    out = os.path.join(BUILD, "wallpaper", name)
+    if os.path.isdir(out):
+        shutil.rmtree(out)
+    images = os.path.join(out, "contents", "images")
+    os.makedirs(images)
+    shutil.copyfile(os.path.join(src, "charger-desktop.jpg"), os.path.join(images, "3840x2160.jpg"))
+    # not a resolution variant: the lock screen points at this file directly
+    os.makedirs(os.path.join(out, "contents", "lock"))
+    shutil.copyfile(os.path.join(src, "charger-lock.jpg"), os.path.join(out, "contents", "lock", "3840x2160.jpg"))
+    shutil.copyfile(os.path.join(src, "SOURCE.md"), os.path.join(out, "SOURCE.md"))
+    meta = {"KPlugin": {"Id": name, "Name": "%s · 1969 Charger" % p["display_name"],
+                        "License": "Pexels License", "Authors": [{"Name": "Ritesh Singh"}]}}
+    write(os.path.join(out, "metadata.json"), json.dumps(meta, indent=2) + "\n")
+
+
+# --------------------------------------------------------------------------
+# icons: duotone SVGs from src/icons, tokens substituted, plus index.theme
+
+def build_icons(p):
+    name = p["name"]
+    src = os.path.join(SRC, "icons")
+    out = os.path.join(BUILD, "icons", name)
+    if os.path.isdir(out):
+        shutil.rmtree(out)
+    c = p["colors"]
+    subst = {"{{fg}}": c["fg"], "{{accent}}": c["accent"], "{{selection}}": c["selection"],
+             "{{bg}}": c["bg1"], "{{negative}}": c["negative"], "{{neutral}}": c["neutral"],
+             "{{positive}}": c["positive"]}
+    dirs = []
+    for root, _, files in os.walk(src):
+        rel = os.path.relpath(root, src).replace(os.sep, "/")
+        svgs = sorted(f for f in files if f.endswith(".svg"))
+        if not svgs or rel == ".":
+            continue
+        dirs.append(rel)
+        for fname in svgs:
+            with open(os.path.join(root, fname), encoding="utf-8") as f:
+                text = f.read()
+            for k, v in subst.items():
+                text = text.replace(k, v)
+            write(os.path.join(out, rel, fname), text)
+        # aliases: "alias.svg -> target.svg" lines in ALIASES
+        alias_file = os.path.join(root, "ALIASES")
+        if os.path.exists(alias_file):
+            with open(alias_file, encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line or line.startswith("#"):
+                        continue
+                    alias, target = [s.strip() for s in line.split("->")]
+                    shutil.copyfile(os.path.join(out, rel, target), os.path.join(out, rel, alias))
+    dirs.sort()
+    sections = [("Icon Theme", [
+        ("Name", p["display_name"]), ("Comment", p["description"]),
+        ("Inherits", "breeze-dark,breeze,hicolor"), ("Directories", ",".join(dirs)),
+        ("FollowsColorScheme", "true"), ("DesktopDefault", "48"), ("PanelDefault", "22"),
+    ])]
+    contexts = {"apps": "Applications", "places": "Places", "status": "Status", "actions": "Actions",
+                "devices": "Devices", "mimetypes": "MimeTypes", "categories": "Categories", "emblems": "Emblems"}
+    for d in dirs:
+        size_part, ctx = d.split("/", 1)
+        ctx_name = contexts.get(ctx.split("/")[0], "Applications")
+        if size_part == "scalable":
+            sections.append((d, [("Size", "48"), ("MinSize", "8"), ("MaxSize", "512"), ("Type", "Scalable"), ("Context", ctx_name)]))
+        else:
+            sz = size_part
+            sections.append((d, [("Size", sz), ("Type", "Fixed"), ("Context", ctx_name)]))
+    write(os.path.join(out, "index.theme"), ini(sections))
+
+
+# --------------------------------------------------------------------------
+# packages copied from src with palette tokens substituted
+
+def _subst_tree(src, dst, p):
+    c = p["colors"]
+    tokens = {"{{%s}}" % k: v for k, v in c.items()}
+    tokens.update({"{{name}}": p["name"], "{{display_name}}": p["display_name"], "{{version}}": p["version"],
+                   "{{ui_font}}": p["fonts"]["ui"], "{{mono_font}}": p["fonts"]["mono"],
+                   "{{panel_height}}": str(p["panel"]["height"])})
+    if os.path.isdir(dst):
+        shutil.rmtree(dst)
+    for root, _, files in os.walk(src):
+        rel = os.path.relpath(root, src)
+        for fname in sorted(files):
+            s = os.path.join(root, fname)
+            d = os.path.join(dst, rel, fname)
+            if fname.endswith((".qml", ".js", ".json", ".xml", ".svg", ".conf", ".desktop", ".txt", "defaults")):
+                with open(s, encoding="utf-8") as f:
+                    text = f.read()
+                for k, v in tokens.items():
+                    text = text.replace(k, v)
+                write(d, text)
+            else:
+                os.makedirs(os.path.dirname(d), exist_ok=True)
+                shutil.copyfile(s, d)
+
+
+def build_plasmoids(p):
+    src = os.path.join(SRC, "plasmoids")
+    for pkg in sorted(os.listdir(src)):
+        _subst_tree(os.path.join(src, pkg), os.path.join(BUILD, "plasmoids", pkg), p)
+
+
+def build_lookandfeel(p):
+    _subst_tree(os.path.join(SRC, "look-and-feel"), os.path.join(BUILD, "look-and-feel", "org.mykde.desktop"), p)
+
+
+def build_fonts(p):
+    src = os.path.join(SRC, "fonts")
+    dst = os.path.join(BUILD, "fonts", p["name"])
+    if os.path.isdir(src):
+        copy_tree(src, dst)
+
+
+COMPONENTS = {
+    "colors": build_colors,
+    "konsole": build_konsole,
+    "kate": build_kate,
+    "plasma": build_plasma_style,
+    "wallpaper": build_wallpaper,
+    "icons": build_icons,
+    "plasmoids": build_plasmoids,
+    "lookandfeel": build_lookandfeel,
+    "fonts": build_fonts,
+}
+
+
+def main(argv):
+    if "--list" in argv:
+        print("\n".join(COMPONENTS))
+        return 0
+    wanted = [a for a in argv if not a.startswith("-")] or list(COMPONENTS)
+    unknown = [w for w in wanted if w not in COMPONENTS]
+    if unknown:
+        print("build: unknown component(s): %s (see --list)" % ", ".join(unknown), file=sys.stderr)
+        return 2
+    p = load_palette()
+    for w in wanted:
+        COMPONENTS[w](p)
+        print("build: %-12s ok" % w)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

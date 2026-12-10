@@ -1,0 +1,13 @@
+{
+  "KPlugin": {
+    "Id": "org.mykde.desktop",
+    "Name": "{{display_name}}",
+    "Description": "Ion: cool graphite with an electric blue accent. A single top bar with the clock drawer in the middle.",
+    "Authors": [{ "Name": "Dogus Peynirci" }],
+    "License": "GPL-3.0-or-later",
+    "Version": "{{version}}",
+    "Website": "https://github.com/dogusp/kde-theme"
+  },
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

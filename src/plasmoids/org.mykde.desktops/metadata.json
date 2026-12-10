@@ -1,0 +1,15 @@
+{
+  "KPlugin": {
+    "Id": "org.mykde.desktops",
+    "Name": "Desktop Dots",
+    "Description": "Virtual desktops as dots: the current one is a long accent pill, desktops with windows are brighter than empty ones. Scroll to switch.",
+    "Icon": "user-desktop",
+    "Category": "Windows and Tasks",
+    "Authors": [{ "Name": "Dogus Peynirci" }],
+    "License": "GPL-3.0-or-later",
+    "Version": "{{version}}",
+    "Website": "https://github.com/dogusp/kde-theme"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}
