@@ -1,0 +1,261 @@
+---
+name: kde-plasma-theme
+description: Technical reference for writing and installing a KDE Plasma 6 theme from scratch without external dependencies - file formats, install paths, apply/reload commands, caches and pitfalls for color schemes, Plasma styles, Aurorae decorations, look-and-feel packages (splash, lock screen, logout), icons, cursors, Konsole, Kate, wallpapers, plasmoids, KWin scripts/effects and SDDM. Use before creating or changing any theme component or install.sh in this repo.
+---
+
+# KDE Plasma 6 theming reference
+
+Target: Plasma 6.x, Qt 6, KF6. Tools end in `6` (`kwriteconfig6`, `kpackagetool6`, `qdbus6`; some distros
+ship `qdbus` for Qt 6 instead of `qdbus6` - detect, do not assume). Facts marked **(verify)** were not
+confirmed on the target machine yet; confirm them there and drop the marker.
+
+## Ground rules
+
+- Every component below is plain files: INI, JSON, SVG, QML. Nothing here requires compiling except a C++
+  Qt widget style or a C++ KDecoration plugin (out of scope unless the user decides otherwise).
+- Write config with `kwriteconfig6 --file <rc> --group <g> --key <k> [--notify] <value>`; read with
+  `kreadconfig6`. Nested groups: repeat `--group` (`--group Colors:View` is one group name, but
+  `[Containments][1]` style nesting is `--group Containments --group 1`). `--notify` emits the change
+  signal so running apps update live.
+- Never edit `~/.config/plasma-org.kde.plasma.desktop-appletsrc` while plasmashell runs; it overwrites it.
+  Use the scripting API (`qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript`)
+  and only behind `--layout`.
+- Back up every key before the first write (`kreadconfig6` the old value into the backup file) so
+  `--uninstall` can restore it.
+- Metadata is `metadata.json` (Plasma 6). Minimal shape:
+  ```json
+  {
+    "KPlugin": {
+      "Id": "org.example.theme",
+      "Name": "Example",
+      "Description": "...",
+      "Version": "1.0",
+      "License": "GPL-3.0-or-later",
+      "Authors": [{ "Name": "..." }]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+  }
+  ```
+  Some packages still use `metadata.desktop` (Aurorae, SDDM, icon `index.theme`); follow each section.
+
+## 1. Color scheme
+
+- Path: `~/.local/share/color-schemes/<Name>.colors` (INI).
+- Groups: `[General]` (`ColorScheme=<Name>`, `Name=<Display name>`), `[KDE]` (`contrast=`),
+  `[Colors:View]`, `[Colors:Window]`, `[Colors:Button]`, `[Colors:Selection]`, `[Colors:Tooltip]`,
+  `[Colors:Complementary]`, `[Colors:Header]`, `[Colors:Header][Inactive]`, `[WM]`,
+  `[ColorEffects:Disabled]`, `[ColorEffects:Inactive]`.
+- Keys in each `Colors:*` group: `BackgroundNormal`, `BackgroundAlternate`, `ForegroundNormal`,
+  `ForegroundInactive`, `ForegroundActive`, `ForegroundLink`, `ForegroundVisited`, `ForegroundNegative`,
+  `ForegroundNeutral`, `ForegroundPositive`, `DecorationFocus`, `DecorationHover`. Values are `r,g,b`.
+- `[WM]`: `activeBackground`, `activeForeground`, `activeBlend`, `inactiveBackground`,
+  `inactiveForeground`, `inactiveBlend` (title bar colors for decorations that use the scheme).
+- Accent: `kdeglobals [General] AccentColor` overrides selection/focus colors; leave it unset so the
+  scheme stays in control, or generate it from the palette.
+- Apply: `plasma-apply-colorscheme <Name>`.
+- **Pitfall:** applying the name that is already active is a no-op, so an updated file is not re-read.
+  On update: apply a different scheme (e.g. `BreezeDark`) then ours again, or write the colors into
+  `kdeglobals` directly. Pick one approach and use it consistently.
+- GTK: `kde-gtk-config` regenerates `~/.config/gtk-3.0/colors.css` / gtk-4.0 from the scheme when it is
+  applied; Breeze GTK uses it.
+
+## 2. Plasma style (desktoptheme)
+
+- Path: `~/.local/share/plasma/desktoptheme/<Name>/`.
+- Files: `metadata.json`, `plasmarc`, `colors` (a color scheme in the same INI format, used by
+  Plasma widgets; generate it from the palette), and SVGs:
+  - `widgets/panel-background.svg`, `widgets/background.svg`, `widgets/tooltip.svg`,
+    `widgets/button.svg`, `widgets/lineedit.svg`, `widgets/scrollbar.svg`, `widgets/slider.svg`,
+    `widgets/tasks.svg`, `widgets/viewitem.svg`, `widgets/tabbar.svg`, `widgets/frame.svg`,
+    `widgets/plasmoidheading.svg`, `widgets/menubaritem.svg`, `widgets/arrows.svg`, ...
+  - `dialogs/background.svg` (popups), `opaque/` and `translucent/` variants of the same files
+    (used when compositing is off / when blur is on).
+  - Missing files fall back to the default theme (Breeze), so start small and override incrementally.
+- `.svg` and `.svgz` both work; keep plain `.svg` in git, compress in the build only if wanted.
+- Frame SVGs are 9-slice: element ids `center`, `top`, `bottom`, `left`, `right`, `topleft`, `topright`,
+  `bottomleft`, `bottomright`, optionally prefixed (`north-center`, `south-top` ... for panel
+  locations; `shadow-*` for shadows; `mask-*` for the blur/contrast mask). Hints are elements named
+  `hint-top-margin`, `hint-left-margin`, `hint-tile-center`, `hint-stretch-borders`, etc.; their size is
+  the value.
+- Color the SVGs through the theme stylesheet, not hard-coded fills: give shapes
+  `class="ColorScheme-Background"` (or `-Text`, `-Highlight`, `-ButtonBackground`, `-NegativeText`...)
+  and include `<style id="current-color-scheme">` - Plasma substitutes scheme colors at runtime. Then
+  the SVGs need no regeneration when the palette changes; only `colors` does.
+- `plasmarc` groups: `[ContrastEffect]` (`enabled`, `contrast`, `intensity`, `saturation`),
+  `[AdaptiveTransparency] enabled`, `[BlurBehindEffect] enabled` **(verify group names against
+  `/usr/share/plasma/desktoptheme/default/plasmarc`)**.
+- Apply: `plasma-apply-desktoptheme <Name>`.
+- **Caches (must clear on update):** `~/.cache/plasma_theme_<Name>*.kcache`,
+  `~/.cache/plasma-svgelements*`, `~/.cache/plasmarc*` cache files. Then re-apply (same no-op pitfall
+  as colors: switch to `default` and back) or restart plasmashell:
+  `systemctl --user restart plasma-plasmashell`.
+
+## 3. Window decoration (Aurorae)
+
+- Path: `~/.local/share/aurorae/themes/<Name>/`.
+- Files: `metadata.desktop`, `<Name>rc`, `decoration.svg` (9-slice frame: `decoration-top`,
+  `decoration-topleft`, ... and `decoration-inactive-*`; `mask-*` for blur), button SVGs `close.svg`,
+  `maximize.svg`, `restore.svg`, `minimize.svg`, `alldesktops.svg`, `keepabove.svg`, `keepbelow.svg`,
+  `shade.svg`, `help.svg`, each with elements `active-center`, `hover-center`, `pressed-center`,
+  `inactive-center`, `deactivated-center`.
+- `<Name>rc` `[General]`: `TitleAlignment`, `TitleVerticalAlignment`, `ActiveTextColor`,
+  `InactiveTextColor`, `Shadow`, `Animation` (ms), and `[Layout]`: `BorderLeft/Right/Bottom`,
+  `TitleEdgeTop/Bottom/Left/Right`, `TitleHeight`, `ButtonWidth`, `ButtonHeight`, `ButtonSpacing`,
+  `ButtonMarginTop`, `PaddingTop/Bottom/Left/Right` **(verify against an installed Aurorae theme)**.
+- Apply:
+  ```
+  kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae
+  kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme __aurorae__svg__<Name>
+  qdbus6 org.kde.KWin /KWin reconfigure
+  ```
+  Button order: `ButtonsOnLeft` / `ButtonsOnRight` in the same group (letters: `M` menu, `S` on all
+  desktops, `F` keep above, `B` keep below, `L` shade, `H` help, `I` minimize, `A` maximize, `X` close,
+  `_` spacer).
+- Aurorae is QML-rendered and slower than Breeze's C++ decoration; fine for our use. Breeze itself is
+  configurable via `breezerc` if we ever want Breeze + our colors instead.
+
+## 4. Global theme (look-and-feel package)
+
+- Path: `~/.local/share/plasma/look-and-feel/<id>/` with `metadata.json` and `contents/`:
+  - `contents/defaults`: INI of defaults applied with the theme, e.g.
+    `[kdeglobals][General] ColorScheme=`, `[kdeglobals][Icons] Theme=`, `[kdeglobals][KDE]
+    widgetStyle=Breeze`, `[plasmarc][Theme] name=`, `[kcminputrc][Mouse] cursorTheme=`,
+    `[kwinrc][org.kde.kdecoration2] library= / theme=`, `[ksplashrc][KSplash] Theme=`.
+  - `contents/splash/Splash.qml`: login splash (KSplash). Set by `ksplashrc [KSplash] Engine=KSplashQML,
+    Theme=<lnf id>`. Test: `ksplashqml --help` for the test/window flags on the installed version.
+  - `contents/lockscreen/LockScreen.qml` (+ `LockScreenUi.qml` etc.): lock screen. **Copy Breeze's files
+    from `/usr/share/plasma/look-and-feel/org.kde.breeze.desktop/contents/lockscreen/` as the base**;
+    they import private kscreenlocker QML modules whose API changes between versions.
+    Test before installing: `$(find /usr/lib* /usr/libexec -name kscreenlocker_greet | head -1) --testing`.
+    Recovery if the real lock screen breaks: switch to a TTY, `loginctl unlock-session <id>`
+    (`loginctl list-sessions`).
+  - `contents/logout/Logout.qml`, `contents/osd/`, `contents/previews/` (`preview.png`,
+    `fullscreenpreview.jpg`, shown in System Settings).
+  - `contents/layouts/org.kde.plasma.desktop-layout.js`: panel layout script (only applied with
+    `--resetLayout`).
+- Apply: `plasma-apply-lookandfeel -a <id>` (applies `defaults`; does **not** touch panels unless
+  `--resetLayout`). Or install with `kpackagetool6 -t Plasma/LookAndFeel -i/-u <dir>`.
+
+## 5. Icons
+
+- Path: `~/.local/share/icons/<Name>/index.theme` + per-size/category dirs.
+- `index.theme`: `[Icon Theme] Name=, Inherits=breeze, Directories=scalable/apps,scalable/places,...`
+  and one group per directory (`[scalable/apps] Size=48 MinSize=8 MaxSize=512 Type=Scalable
+  Context=Applications`). Only ship overridden icons; everything else falls through to `breeze`.
+- Monochrome symbolic icons should use the same `ColorScheme-Text` stylesheet trick as Plasma SVGs so
+  they follow the color scheme.
+- Apply: `kwriteconfig6 --file kdeglobals --group Icons --key Theme <Name> --notify`, or the
+  `plasma-changeicons <Name>` helper (lives in a libexec dir: `find /usr/lib* /usr/libexec -name
+  plasma-changeicons`). Cache: `~/.cache/icon-cache.kcache` - delete on update.
+
+## 6. Cursors
+
+- Path: `~/.local/share/icons/<Name>-cursors/` with `index.theme` (`[Icon Theme] Name=, Inherits=breeze_cursors`)
+  and `cursors/` (XCursor binaries built with `xcursorgen` from PNGs - `xcursorgen` is in the distro's
+  x11 utils package; document it as a build-time tool).
+- Plasma 6.2+ also supports SVG cursors in `cursors_scalable/<cursor>/` with a `metadata.json` per cursor
+  (hotspot, nominal size, frames) **(verify format on the installed version: look at
+  `/usr/share/icons/breeze_cursors/cursors_scalable/`)**. Ship both: XCursor for X11/older apps, SVG for
+  crisp scaling.
+- Cursor names follow freedesktop + aliases (`default`/`left_ptr`, `pointer`/`hand2`, `text`/`xterm`,
+  ...); use symlinks for aliases.
+- Apply: `plasma-apply-cursortheme <Name>-cursors`.
+
+## 7. Konsole
+
+- `~/.local/share/konsole/<Name>.colorscheme` (INI): `[General] Description=, Opacity=, Blur=`;
+  `[Background]`, `[BackgroundIntense]`, `[Foreground]`, `[ForegroundIntense]`, `[Color0]`..`[Color7]`
+  and `[Color0Intense]`.. / `[Color0Faint]`..; each `Color=r,g,b`.
+- `~/.local/share/konsole/<Name>.profile`: `[Appearance] ColorScheme=<Name>, Font=...`, `[General]
+  Name=<Name>`.
+- Default profile: `kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile <Name>.profile`.
+
+## 8. Kate / KWrite (KSyntaxHighlighting)
+
+- `~/.local/share/org.kde.syntax-highlighting/themes/<Name>.theme` (JSON): `metadata` (`name`,
+  `revision`), `text-styles` (`Normal`, `Keyword`, `Function`, `Variable`, `ControlFlow`, `Operator`,
+  `BuiltIn`, `Extension`, `Preprocessor`, `Attribute`, `Char`, `SpecialChar`, `String`, `VerbatimString`,
+  `SpecialString`, `Import`, `DataType`, `DecVal`, `BaseN`, `Float`, `Constant`, `Comment`,
+  `Documentation`, `Annotation`, `CommentVar`, `RegionMarker`, `Information`, `Warning`, `Alert`,
+  `Others`, `Error`), `editor-colors` (`BackgroundColor`, `CurrentLine`, `LineNumbers`, ...).
+  Copy key lists from a shipped theme rather than from memory.
+- Kate picks it up on restart; select via `katerc [KTextEditor Renderer] Color Theme=<Name>`.
+
+## 9. Wallpaper
+
+- `~/.local/share/wallpapers/<Name>/metadata.json` + `contents/images/<W>x<H>.<ext>` (several sizes)
+  and optionally `contents/images_dark/` (used automatically with dark color schemes).
+- Apply: `plasma-apply-wallpaperimage ~/.local/share/wallpapers/<Name>` (desktop). Lock screen
+  wallpaper: `kscreenlockerrc [Greeter][Wallpaper][org.kde.image][General] Image=`.
+
+## 10. Own plasmoids, KWin scripts and effects
+
+- Plasmoid: `metadata.json` (`"KPackageStructure": "Plasma/Applet"`, `X-Plasma-API-Minimum-Version`) +
+  `contents/ui/main.qml` (`PlasmoidItem` root). Install/update: `kpackagetool6 -t Plasma/Applet -i <dir>`
+  then `-u <dir>` on later runs (detect with `kpackagetool6 -t Plasma/Applet -s <id>`). Restart
+  plasmashell to reload. Debug: `plasmoidviewer -a <dir>`.
+- KWin script: `"KPackageStructure": "KWin/Script"`, `contents/code/main.js` (or QML). Enable:
+  `kwriteconfig6 --file kwinrc --group Plugins --key <id>Enabled true`, then
+  `qdbus6 org.kde.KWin /KWin reconfigure`.
+- Declarative KWin effect: `"KPackageStructure": "KWin/Effect"`, `contents/ui/main.qml` - same enable
+  path. Shader-based effects need C++; out of scope.
+- KWin built-in effects (blur, wobbly, magic lamp, ...) are toggled the same way under `[Plugins]`;
+  their parameters live in `kwinrc [Effect-<name>]`. These are first-party, so allowed.
+
+## 11. SDDM (root)
+
+- `/usr/share/sddm/themes/<Name>/`: `metadata.desktop`, `theme.conf`, `Main.qml` (start from
+  `/usr/share/sddm/themes/breeze/`, which imports Plasma components - fine since Plasma is installed).
+- Select: `/etc/sddm.conf.d/<file>.conf` `[Theme] Current=<Name>` (KDE's own KCM writes
+  `kde_settings.conf`; write ours to a separate file and document precedence) **(verify)**.
+- Test without logging out: `sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/<Name>`.
+- SDDM runs as its own user: it cannot read files from `$HOME` (wallpaper etc. must be copied into the
+  theme dir).
+
+## 12. Fonts, sounds, misc
+
+- Fonts: `kdeglobals [General] font=, fixed=, smallestReadableFont=, toolBarFont=, menuFont=`,
+  `[WM] activeFont=`. Value format is a `QFont::toString()` string - read the current value with
+  `kreadconfig6` and keep its field count. Bundled fonts go to `~/.local/share/fonts/` then
+  `fc-cache -f`.
+- Sounds: freedesktop sound theme in `~/.local/share/sounds/<Name>/` (`index.theme`,
+  `stereo/*.oga`), `kdeglobals [Sounds] Theme=<Name>`.
+- Animation speed: `kdeglobals [KDE] AnimationDurationFactor` (smaller is faster, 0 disables).
+- Widget style stays `kdeglobals [KDE] widgetStyle=Breeze`.
+
+## Fedora (target: Fedora 45 KDE Plasma Edition, Wayland)
+
+All items here are **(verify)** until checked on the machine.
+
+- The Qt 6 D-Bus CLI is `qdbus-qt6` on Fedora, not `qdbus6`. Resolve it once in `install.sh`
+  (`command -v qdbus6 || command -v qdbus-qt6`).
+- Helpers live in `/usr/libexec/` (`kscreenlocker_greet`, `plasma-changeicons`).
+- Login manager: recent Fedora KDE releases are moving from SDDM to **Plasma Login Manager**
+  (`plasmalogin`, an SDDM fork). Check which one runs (`systemctl status display-manager`) before writing
+  the login-screen component; theme paths and config files differ from SDDM's.
+- SELinux is enforcing: files copied into `/usr/share/...` by the `--system` step need
+  `sudo restorecon -R <dir>`, otherwise the greeter may fail to read them.
+- No X11 session: the KWin unit is `plasma-kwin_wayland`; XCursor files are still used by XWayland apps.
+- Build-time packages, if needed: `xcursorgen` (cursors), `python3` is preinstalled.
+
+## Reload cheat sheet
+
+| Changed | Do |
+| --- | --- |
+| color scheme | re-apply (switch away and back) or `--notify` writes to `kdeglobals` |
+| Plasma style | clear `~/.cache/plasma*` theme caches, re-apply or restart plasmashell |
+| Aurorae / kwinrc | `qdbus6 org.kde.KWin /KWin reconfigure` |
+| icons | delete `~/.cache/icon-cache.kcache`, re-apply icon theme |
+| cursors | `plasma-apply-cursortheme`; some apps need restart |
+| plasmoid / L&F QML | `systemctl --user restart plasma-plasmashell` |
+| lock screen | nothing to reload; next lock uses it - test with `--testing` first |
+| SDDM | next login screen; test with `sddm-greeter-qt6 --test-mode` |
+
+## Debugging
+
+- Plasma logs: `journalctl --user -b -u plasma-plasmashell -f`, KWin: `journalctl --user -b -u plasma-kwin_wayland`
+  (`plasma-kwin_x11` on X11).
+- QML errors (missing imports, typos) show up there; a theme that "does nothing" usually failed to load
+  and fell back to Breeze silently.
+- When unsure about a format, read the shipped Breeze equivalent under `/usr/share/` on the machine: it is
+  the authoritative reference for the installed Plasma version.
