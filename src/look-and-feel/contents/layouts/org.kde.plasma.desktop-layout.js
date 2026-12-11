@@ -13,9 +13,7 @@ panel.hiding = "none";
 try { panel.floating = true; } catch (e) {}   // a gap on the left, right and top
 try { panel.lengthMode = "fill"; } catch (e) {}
 
-var kickoff = panel.addWidget("org.kde.plasma.kickoff");
-kickoff.currentConfigGroup = ["General"];
-kickoff.writeConfig("icon", "my-kde-launcher");
+panel.addWidget("org.mykde.launcher");          // opens on Meta too (it provides the launcher menu)
 
 panel.addWidget("org.mykde.desktops");
 panel.addWidget("org.mykde.activeapp");

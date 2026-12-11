@@ -157,11 +157,11 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   frames and a `metadata.json`, a list with one object per frame: `filename`, `hotspot_x`, `hotspot_y`
   (in SVG units), `nominal_size` (Breeze: 32x32 SVGs, nominal 24) and, for animations, `delay` (ms).
   KWin draws the cursor for Wayland clients, so a theme with only `cursors_scalable/` works; X11 apps
-  under XWayland need `cursors/` and otherwise take the `Inherits` theme. This repo ships SVG only
-  (no `xcursorgen`).
+  under XWayland need `cursors/` and otherwise take the `Inherits` theme. This repo ships no cursors
+  (2026-12-11: the user keeps Breeze's; own SVG cursors were built, tried and dropped).
 - Cursor names follow freedesktop + aliases (`default`/`left_ptr`, `pointer`/`hand2`, `text`/`xterm`,
-  ...); Breeze links its aliases (`ls -l /usr/share/icons/breeze_cursors/cursors_scalable`), this repo
-  copies them so the build also works on Windows.
+  ...); Breeze links its aliases (`ls -l /usr/share/icons/breeze_cursors/cursors_scalable`); a theme
+  built on Windows has to copy them instead (no symlinks).
 - Apply: `plasma-apply-cursortheme <Name>-cursors`.
 
 ## 7. Konsole
@@ -257,7 +257,7 @@ All items here are **(verify)** until checked on the machine.
 - SELinux is enforcing: files copied into `/usr/share/...` by the `--system` step need
   `sudo restorecon -R <dir>`, otherwise the greeter may fail to read them.
 - No X11 session: the KWin unit is `plasma-kwin_wayland`; XCursor files are still used by XWayland apps.
-- Build-time packages: none; `python3` is preinstalled (cursors are SVG, no `xcursorgen`).
+- Build-time packages: none; `python3` is preinstalled.
 
 ## Reload cheat sheet
 

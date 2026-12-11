@@ -28,7 +28,7 @@ STATE="${XDG_STATE_HOME:-$HOME/.local/state}/$NAME"
 MANIFEST="$STATE/manifest"
 BACKUP="$STATE/backup"
 
-ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons cursors konsole kate wallpaper plasmoids lookandfeel settings)
+ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons konsole kate wallpaper plasmoids lookandfeel settings)
 
 DRY_RUN=0
 APPLY=1
@@ -334,18 +334,6 @@ c_icons() {
     fi
 }
 
-c_cursors() {
-    # scalable (SVG) cursors, drawn by KWin; X11 apps fall back to Breeze through Inherits
-    install_tree "$BUILD/cursors/$NAME-cursors" "$DATA/icons/$NAME-cursors"
-    (( APPLY )) || return 0
-    local before; before="$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme || true)"
-    setcfg kcminputrc Mouse cursorTheme "$NAME-cursors" breeze_cursors >/dev/null
-    if (( CHANGED )) || [[ "$before" != "$NAME-cursors" ]]; then
-        run plasma-apply-cursortheme "$NAME-cursors" >/dev/null 2>&1 || true
-        ok "applied"
-    fi
-}
-
 c_konsole() {
     install_tree "$BUILD/konsole/$NAME.colorscheme" "$DATA/konsole/$NAME.colorscheme"
     install_tree "$BUILD/konsole/$NAME.profile" "$DATA/konsole/$NAME.profile"
@@ -442,6 +430,17 @@ c_settings() {
     # nothing bounces or blinks for attention: launch feedback is the plain busy pointer
     setcfg klaunchrc BusyCursorSettings Bouncing "false"
     setcfg klaunchrc BusyCursorSettings Blinking "false"
+    # no store: hides every "Get New…" button (KNewStuff), so nothing from outside mixes into the theme
+    setcfg kdeglobals "KDE Action Restrictions" ghns "false" "true"
+    # one clock everywhere: the bar draws 24-hour time itself, the lock and login screens follow the
+    # time format, so time (only time: language, numbers and money stay) uses a 24-hour English locale
+    if locale -a 2>/dev/null | grep -qix 'en_GB.utf8'; then
+        setcfg plasma-localerc Formats LC_TIME "en_GB.UTF-8"
+    else
+        warn "locale en_GB.UTF-8 missing (dnf install glibc-langpack-en): the lock screen keeps the 12-hour clock"
+    fi
+    # the command palette is KRunner (Alt+Space), centred on screen rather than hanging from the top edge
+    setcfg krunnerrc General FreeFloating "true" "false"
     if (( CHANGED )); then
         kwin_reconfigure
         kwin_reconfigure_effect overview
@@ -592,6 +591,7 @@ uninstall() {
     local cursor
     cursor="$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme --default breeze_cursors)"
     [[ "$cursor" != "$NAME-cursors" ]] && { run plasma-apply-cursortheme "$cursor" >/dev/null 2>&1 || true; }
+    retire_cursors
     # files go before the shell restarts, so it does not start against half-removed packages
     run systemctl --user stop plasma-plasmashell.service
     if [[ -f "$STATE/layout-applied" && -f "$STATE/plasma-org.kde.plasma.desktop-appletsrc.orig" ]]; then
@@ -682,7 +682,7 @@ sys_root() {
     if [[ "$mode" == uninstall ]]; then
         [[ -d "$state" ]] || { echo "nothing recorded"; return 0; }
         local f
-        for f in kdeglobals plasmarc kcminputrc; do
+        for f in kdeglobals plasmarc kcminputrc plasma-localerc; do
             if [[ -f "$state/greeter/$f" ]]; then
                 install -o plasmalogin -g plasmalogin -m 600 "$state/greeter/$f" "$home/.config/$f"
             elif [[ -e "$state/greeter/$f.absent" ]]; then
@@ -705,7 +705,7 @@ sys_root() {
     mkdir -p "$state/greeter"
     touch "$state/manifest" "$state/dirs"
     local f
-    for f in kdeglobals plasmarc kcminputrc; do
+    for f in kdeglobals plasmarc kcminputrc plasma-localerc; do
         [[ -e "$state/greeter/$f" || -e "$state/greeter/$f.absent" ]] && continue
         if [[ -f "$home/.config/$f" ]]; then cp "$home/.config/$f" "$state/greeter/$f"
         else : > "$state/greeter/$f.absent"; fi
@@ -720,8 +720,15 @@ sys_root() {
         for d in "${missing[@]}"; do grep -qxF "$d" "$state/dirs" || echo "$d" >> "$state/dirs"; done
         mkdir -p "$1"
     }
-    # files: the greeter only sees system-wide ones
-    local rel
+    # files: the greeter only sees system-wide ones. What an earlier version copied and this one
+    # no longer ships (its own cursors, once) goes first.
+    local rel kept
+    kept="$(mktemp)"
+    while IFS= read -r f; do
+        if [[ "$f" == "$share"/* ]] && ! grep -qxF "${f#"$share"/}" "$stage/files"; then rm -rf "$f"
+        else echo "$f" >> "$kept"; fi
+    done < "$state/manifest"
+    mv "$kept" "$state/manifest"
     while IFS= read -r rel; do
         rm -rf "${share:?}/$rel"
         mkdirs "$(dirname "$share/$rel")"
@@ -768,7 +775,6 @@ system_install() {
     mkdir -p "$stage/share"
     # what goes to /usr/local/share, relative paths
     local rels=("plasma/desktoptheme/$NAME" "fonts/$NAME" "color-schemes/$NAME.colors" "icons/$NAME")
-    [[ -d "$DATA/icons/$NAME-cursors" ]] && rels+=("icons/$NAME-cursors")
     [[ -d "$DATA/union/styles/$NAME" ]] && rels+=("union/styles/$NAME")
     for f in "${rels[@]}"; do
         mkdir -p "$(dirname "$stage/share/$f")"
@@ -803,6 +809,8 @@ EOF
         printf 'kdeglobals\tIcons\tTheme\t%s\n' "$NAME"
         printf 'plasmarc\tTheme\tname\t%s\n' "$NAME"
         printf 'kcminputrc\tMouse\tcursorTheme\t%s\n' "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme --default breeze_cursors)"
+        local lct; lct="$(kreadconfig6 --file plasma-localerc --group Formats --key LC_TIME || true)"
+        if [[ -n "$lct" ]]; then printf 'plasma-localerc\tFormats\tLC_TIME\t%s\n' "$lct"; fi
     } >> "$stage/settings"
     chmod -R a+rX "$stage"
     step "login screen: files to $SYS_SHARE, settings to the greeter, wallpaper (asks for sudo)"
@@ -823,6 +831,42 @@ system_uninstall() {
     sudo bash -c "$(declare -f sys_root); sys_root uninstall /nonexistent" || die "could not restore the login screen"
 }
 
+# ------------------------------------------------------------------ retired parts
+
+# Earlier installs from main shipped their own cursors; the theme now keeps Breeze's (the user's
+# choice, 2026-12-11). An earlier install is put back: the cursor setting returns to what it was before
+# that install (or Breeze), and the cursor files go.
+retire_cursors() {
+    local old="$DATA/icons/$NAME-cursors" defs="$CONF/kdedefaults/kcminputrc" cur prev
+    # choosing the global theme wrote its cursor into Plasma's defaults layer: our defaults say Breeze now
+    if [[ "$(kreadconfig6 --file "$defs" --group Mouse --key cursorTheme 2>/dev/null || true)" == "$NAME-cursors" ]]; then
+        run kwriteconfig6 --file "$defs" --group Mouse --key cursorTheme breeze_cursors
+        step "cursor default back to breeze_cursors"
+        run plasma-apply-cursortheme breeze_cursors >/dev/null 2>&1 || true
+    fi
+    cur="$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme || true)"
+    if [[ "$cur" == "$NAME-cursors" ]]; then
+        prev="$(grep -F "kcminputrc|Mouse|cursorTheme"$'\t' "$BACKUP" 2>/dev/null | head -1 | cut -f2 || true)"
+        if [[ -z "$prev" || "$prev" == __UNSET__ || "$prev" == "$NAME-cursors" ]]; then
+            run kwriteconfig6 --notify --file kcminputrc --group Mouse --key cursorTheme --delete
+            prev=breeze_cursors
+        else
+            run kwriteconfig6 --notify --file kcminputrc --group Mouse --key cursorTheme "$prev"
+        fi
+        step "cursor back to $prev"
+        run plasma-apply-cursortheme "$prev" >/dev/null 2>&1 || true
+    fi
+    if [[ -e "$old" ]]; then
+        step "remove     ${old/#$HOME/\~}"
+        run rm -rf "$old"
+        if (( ! DRY_RUN )) && [[ -f "$MANIFEST" ]]; then
+            grep -vxF "$old" "$MANIFEST" > "$MANIFEST.tmp" || true
+            mv "$MANIFEST.tmp" "$MANIFEST"
+        fi
+    fi
+    return 0
+}
+
 # ------------------------------------------------------------------ main
 
 preflight
@@ -840,6 +884,9 @@ snapshot_once
 CURRENT="build"
 step "python3 tools/build.py"
 python3 "$REPO/tools/build.py" >/dev/null
+
+CURRENT="cursors"
+retire_cursors
 
 for c in "${WANTED[@]}"; do
     CURRENT="$c"

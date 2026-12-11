@@ -2,7 +2,7 @@
 
 The user's own KDE Plasma 6 theme: **written end to end in this repo, installed by one script and updated by
 the same script.** The goal is not a setup stitched together from downloaded parts, but one coherent whole
-where every surface (colors, panels, window decorations, icons, cursors, lock screen, login screen, terminal,
+where every surface (colors, panels, window decorations, icons, lock screen, login screen, terminal,
 editor, wallpaper) comes from the same design language.
 
 KDE-specific technical detail (file formats, paths, `plasma-apply-*` commands, caches, pitfalls) lives in the
@@ -49,7 +49,7 @@ palette/              design tokens (colors, dark/light variants), the single so
 src/<component>/      templates and hand-written sources (SVG, QML, INI templates)
 tools/build.py        palette + templates -> build/ (stdlib python3, deterministic output)
 tools/check.py        static checks (also CI): palette, no hand-written colour, deterministic build, outputs parse
-tools/preview/        QML windows showing every control / cursor; run in Plasma, see README "Development"
+tools/preview/        a QML window showing every control; run in Plasma, see README "Development"
 build/                generated, install-ready packages (not in git)
 install.sh            build/ -> system: install, update, uninstall, single component
 ```
@@ -64,7 +64,6 @@ Components and where they install (details in the skill):
 | Application style (CSS for Union, layered on its Breeze style) | `~/.local/share/union/styles/` |
 | Global theme (L&F: splash, lock screen, logout, defaults) | `~/.local/share/plasma/look-and-feel/` |
 | Icons (`Inherits=breeze`, only the overridden ones) | `~/.local/share/icons/` |
-| Cursors | `~/.local/share/icons/<name>-cursors/` |
 | Konsole colors + profile | `~/.local/share/konsole/` |
 | Kate/KWrite color theme | `~/.local/share/org.kde.syntax-highlighting/themes/` |
 | Wallpaper | `~/.local/share/wallpapers/` |
@@ -94,7 +93,7 @@ GTK.
 - Preflight: is this Plasma 6 (`plasmashell --version`), are the required commands present; if not, exit
   with a clear message.
 - Targets Wayland on Fedora; build-time tools that are not installed by default are checked in preflight
-  and named with their `dnf` package (none so far: cursors are SVG, no `xcursorgen`).
+  and named with their `dnf` package (none so far).
 
 ## Working conventions
 
@@ -109,7 +108,7 @@ GTK.
 ## Design decisions
 
 - **Name: `my-kde`** (2026-12-10). Used as the package name for every component (`my-kde.colors`,
-  `desktoptheme/my-kde`, `aurorae/themes/my-kde`, `my-kde-cursors`, ...); the look-and-feel id is
+  `desktoptheme/my-kde`, `aurorae/themes/my-kde`, ...); the look-and-feel id is
   `org.mykde.desktop`.
 - **Target: Fedora 45 KDE Plasma Edition** (2026-12-10). Wayland only; X11 is not a target. Fedora specifics
   are in the skill's "Fedora" section.
@@ -136,6 +135,17 @@ GTK.
   The default (Enter) button is not tinted: Qt Widgets marks every auto-default dialog button as
   highlighted, so a tint lands on Cancel too (seen in the file dialog); check boxes, radios and switches fill with
   `control_fill`; messages are low tints of their meaning.
-
+- **Mouse pointer: Breeze's own** (2026-12-11). Our palette-drawn cursors were tried and dropped: the
+  user prefers the familiar dark Breeze pointer. The theme does not ship cursors.
+- **Launcher: own corner panel** (2026-12-11, option A of the canvas): opens under the bar's grid button
+  and on Meta; search first, pinned apps, recent files, user and power in the footer.
+- **Command palette: KRunner, centred** (2026-12-11): Alt+Space, `krunnerrc FreeFloating=true`; its look
+  comes from the Plasma style, nothing of our own to maintain.
+- **Alt+Tab: thumbnails** (2026-12-11, option A): window previews in a row, the chosen one ringed in the
+  accent.
+- **One 24-hour clock** (2026-12-11): the bar, the lock screen and the login screen all show `HH:mm`.
+  The lock and login screens follow the time format, so only `LC_TIME` is set to `en_GB.UTF-8` in
+  `plasma-localerc` (language, numbers and money untouched); takes effect at the next login.
+- **Motion: Plasma's defaults** (2026-12-11), only slightly quicker (`AnimationDurationFactor 0.8`).
 Open: how loud selection is (full accent, dark blue tint, or neutral
 gray). Previews: https://claude.ai/artifact/1nY6VTXeENitSH1vQYt11K

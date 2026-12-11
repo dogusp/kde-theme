@@ -5,17 +5,20 @@ ColorScheme={{name}}
 Theme={{name}}
 
 [kdeglobals][KDE]
-widgetStyle=Breeze
+widgetStyle=Union
+unionStyle={{name}}
 
 [plasmarc][Theme]
 name={{name}}
 
 [kcminputrc][Mouse]
-cursorTheme={{name}}-cursors
+cursorTheme=breeze_cursors
 
 [kwinrc][org.kde.kdecoration2]
-library=org.kde.breeze
-theme=Breeze
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__{{name}}
+ButtonsOnLeft=
+ButtonsOnRight=IAX
 
 [KSplash]
 Theme=org.mykde.desktop

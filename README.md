@@ -67,7 +67,6 @@ When a window is maximised the bar docks flush to the edge.
 | decoration (Aurorae: rounded outline, shadow, line buttons) | generated | `~/.local/share/aurorae/themes/my-kde/` |
 | appstyle (application style, CSS for Union) | `src/union/` | `~/.local/share/union/styles/my-kde/` |
 | icons (duotone, inherits Breeze) | `src/icons/` | `~/.local/share/icons/my-kde/` |
-| cursors (SVG, 25 shapes, Breeze's names) | generated | `~/.local/share/icons/my-kde-cursors/` |
 | konsole | generated | `~/.local/share/konsole/` |
 | kate | generated | `~/.local/share/org.kde.syntax-highlighting/themes/` |
 | wallpaper (desktop and lock screen) | `src/wallpaper/` | `~/.local/share/wallpapers/my-kde/` |
@@ -91,10 +90,8 @@ four corners read round without a compiled decoration.
 The lock screen is Plasma's own, dressed by the theme: the darker Charger image, our fonts and
 colours.
 
-The cursors are drawn by the build from the palette: a dark body with a light outline, round joins
-and a soft shadow; only the busy spinner is blue, and it turns slowly. They are Plasma's scalable (SVG)
-cursors, which KWin draws for every Wayland app; the few X11 apps that run under XWayland, and any
-rare cursor the set does not draw, fall back to Breeze.
+The mouse pointer stays Breeze's own: a pointer is read by habit, all day, and the familiar one
+works best. An install of an earlier version that shipped its own cursors is put back to it.
 
 ## Login screen
 
@@ -128,7 +125,7 @@ palette/my-kde.json   design tokens: colours, fonts, radii, opacity (the only pl
 src/<component>/      hand-written sources and templates, with {{tokens}} from the palette
 tools/build.py        palette + src -> build/ (standard library only, deterministic)
 tools/check.py        static checks: palette, no hand-written colours, deterministic build, every output parses
-tools/preview/        windows that show every control and every cursor at once
+tools/preview/        a window that shows every control at once
 install.sh            build/ -> your session: install, update, uninstall, login screen
 ```
 
@@ -146,7 +143,6 @@ install. The `qml` runner comes with `qt6-qtdeclarative-devel` on Fedora.
 
 ```bash
 QT_QUICK_CONTROLS_STYLE=org.kde.union /usr/lib64/qt6/bin/qml tools/preview/controls.qml
-python3 tools/build.py cursors && /usr/lib64/qt6/bin/qml tools/preview/cursors.qml
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the ground rules and [CHANGELOG.md](CHANGELOG.md) for what
