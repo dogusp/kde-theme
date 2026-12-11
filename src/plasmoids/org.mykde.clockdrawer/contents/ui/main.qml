@@ -14,6 +14,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PC3
 import org.kde.kirigami as Kirigami
 import org.kde.taskmanager as TaskManager
+import "AppGlyph.js" as AppGlyph
 import org.kde.plasma.workspace.calendar as PlasmaCalendar
 
 PlasmoidItem {
@@ -29,6 +30,12 @@ PlasmoidItem {
     property bool showCalendar: false
     property bool compactHovered: false
     property bool shelfHovered: false
+    // The app you were in. Opening the drawer moves focus to the shell for a moment and no
+    // window is active then, so the marks and the shelf follow the last active app instead.
+    property string lastActiveApp: ""
+    function isCurrentApp(m) {
+        return m.IsLauncher !== true && (m.IsActive === true || (m.AppId || "") === lastActiveApp && lastActiveApp !== "");
+    }
 
     Timer {
         interval: 1000
@@ -56,6 +63,16 @@ PlasmoidItem {
         filterNotMinimized: false
         launcherList: Plasmoid.configuration.launchers
         onLauncherListChanged: Plasmoid.configuration.launchers = launcherList
+    }
+
+    Instantiator {
+        model: tasksModel
+        delegate: QtObject {
+            required property var model
+            readonly property bool active: model.IsActive === true
+            onActiveChanged: if (active) root.lastActiveApp = model.AppId || ""
+            Component.onCompleted: if (active) root.lastActiveApp = model.AppId || ""
+        }
     }
 
     function activate(row, isLauncher) {
@@ -88,7 +105,7 @@ PlasmoidItem {
             }
         }
     }
-    onExpandedChanged: if (!expanded) { openedByHover = false; showCalendar = false; }
+    onExpandedChanged: if (!root.expanded) { root.openedByHover = false; root.showCalendar = false; }
     // the global shortcut toggles expanded directly: shelf only
     Plasmoid.onActivated: showCalendar = false
 
@@ -97,7 +114,7 @@ PlasmoidItem {
         id: compact
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-        Layout.minimumWidth: column.implicitWidth + Kirigami.Units.largeSpacing * 2
+        Layout.minimumWidth: column.implicitWidth + 28
         Layout.preferredWidth: Layout.minimumWidth
         Layout.fillHeight: true
 
@@ -127,44 +144,48 @@ PlasmoidItem {
             }
         }
 
+        // A quiet pill that is always there: the clock reads as one object, not loose text.
         Rectangle {
             anchors.fill: parent
-            anchors.topMargin: 2
-            anchors.bottomMargin: 2
-            radius: Kirigami.Units.cornerRadius
+            radius: 8
             color: Kirigami.Theme.textColor
-            opacity: compact.containsMouse || root.expanded ? 0.06 : 0
+            opacity: compact.containsMouse || root.expanded ? 0.08 : 0.05
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
         }
 
+        // Date, time and the window marks are centred as one block. With no windows the
+        // marks take no room at all, so the time alone sits in the exact middle.
         ColumnLayout {
             id: column
             anchors.centerIn: parent
-            spacing: 3
+            spacing: 4
 
             PC3.Label {
                 Layout.alignment: Qt.AlignHCenter
+                textFormat: Text.StyledText
                 text: (Plasmoid.configuration.showDate
-                       ? Qt.locale().toString(root.now, "ddd d MMM") + "  ·  " : "")
+                       ? Qt.locale().toString(root.now, "ddd d MMM")
+                         + " <font color=\"{{muted}}\">\u00b7</font> " : "")
                       + Qt.locale().toString(root.now, "HH:mm")
                 font.weight: Font.Medium
                 font.features: { "tnum": 1 }
             }
 
             Row {
+                id: marks
                 Layout.alignment: Qt.AlignHCenter
+                visible: implicitWidth > 0
                 spacing: 4
-                height: 3
                 Repeater {
                     model: tasksModel
                     delegate: Rectangle {
                         required property var model
-                        readonly property bool isWindow: !model.IsLauncher
-                        visible: isWindow
-                        width: model.IsActive ? 12 : 3
+                        visible: !model.IsLauncher
+                        readonly property bool current: root.isCurrentApp(model)
+                        width: current ? 12 : 3
                         height: 3
                         radius: 1.5
-                        color: model.IsActive ? Kirigami.Theme.focusColor : Kirigami.Theme.disabledTextColor
+                        color: current ? Kirigami.Theme.focusColor : "{{muted}}"
                         Behavior on width { NumberAnimation { duration: Kirigami.Units.shortDuration } }
                     }
                 }
@@ -176,8 +197,8 @@ PlasmoidItem {
     fullRepresentation: FocusScope {
         id: shelf
         Layout.minimumWidth: Math.max(shelfRow.implicitWidth, caption.implicitWidth,
-                                      root.showCalendar ? monthView.Layout.preferredWidth : 0) + Kirigami.Units.largeSpacing * 2
-        Layout.minimumHeight: shelfColumn.implicitHeight + Kirigami.Units.largeSpacing * 2
+                                      root.showCalendar ? monthView.Layout.preferredWidth : 0)
+        Layout.minimumHeight: shelfColumn.implicitHeight
         Layout.preferredWidth: Layout.minimumWidth
         Layout.preferredHeight: Layout.minimumHeight
         Layout.maximumWidth: Layout.minimumWidth
@@ -219,7 +240,7 @@ PlasmoidItem {
         ColumnLayout {
             id: shelfColumn
             anchors.centerIn: parent
-            spacing: Kirigami.Units.smallSpacing
+            spacing: 8
 
             Row {
                 id: shelfRow
@@ -234,27 +255,29 @@ PlasmoidItem {
                         required property int index
                         readonly property bool isLauncher: model.IsLauncher === true
                         readonly property bool isCurrent: shelf.current === index
+                        readonly property bool isApp: root.isCurrentApp(model)
                         readonly property string caption: {
                             const app = model.AppName || "";
                             let title = model.display || "";
                             for (const sep of [" — ", " - ", " – "]) {
                                 if (app && title.endsWith(sep + app)) title = title.slice(0, -(sep + app).length);
                             }
-                            if (!app) return title;
-                            if (isLauncher || !title || title === app) return app;
-                            return app + "  ·  " + title;
+                            const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                            if (!app) return esc(title);
+                            if (isLauncher || !title || title === app) return esc(app);
+                            return esc(app) + " <font color=\"{{faint}}\">\u00b7 " + esc(title) + "</font>";
                         }
                         function showCaption() { if (isCurrent) shelf.captionText = caption; }
                         onIsCurrentChanged: showCaption()
                         onCaptionChanged: showCaption()
                         width: 44
-                        height: 42
+                        height: 40
                         hoverEnabled: true
                         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
                         onEntered: shelf.current = index
                         Connections {
                             target: shelf
-                            function onSelectActive() { if (slot.model.IsActive) shelf.current = slot.index; }
+                            function onSelectActive() { if (slot.isApp) shelf.current = slot.index; }
                             function onActivateCurrent() { if (slot.isCurrent) root.activate(slot.index, slot.isLauncher); }
                         }
                         onClicked: mouse => {
@@ -266,33 +289,43 @@ PlasmoidItem {
                             }
                         }
 
+                        // active app: selection tint; pointed at: a faint lift
                         Rectangle {
                             anchors.fill: parent
                             radius: 9
-                            color: slot.model.IsActive
-                                   ? Kirigami.Theme.highlightColor
-                                   : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, slot.isCurrent ? 0.08 : 0)
-                            border.width: slot.isCurrent && !slot.model.IsActive ? 1 : 0
+                            color: slot.isApp ? "{{selection}}"
+                                 : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.07)
+                            opacity: slot.isApp ? 0.55 : (slot.isCurrent ? 1 : 0)
+                        }
+                        // keyboard focus on a tile that is not the active one
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 9
+                            color: "transparent"
+                            visible: slot.isCurrent && shelf.activeFocus && !slot.containsMouse && !slot.isApp
+                            border.width: 1
                             border.color: Qt.rgba(Kirigami.Theme.focusColor.r, Kirigami.Theme.focusColor.g, Kirigami.Theme.focusColor.b, 0.5)
                         }
 
                         Kirigami.Icon {
                             anchors.centerIn: parent
-                            width: Kirigami.Units.iconSizes.medium
-                            height: width
-                            source: slot.model.decoration
-                            opacity: slot.isLauncher ? 0.55 : 1
+                            width: 20
+                            height: 20
+                            source: Qt.resolvedUrl(AppGlyph.glyph(slot.model.AppId, slot.model.AppName))
+                            isMask: true
+                            color: slot.isLauncher ? "{{muted}}" : Kirigami.Theme.textColor
                         }
 
+                        // running: a short faint bar; active: a longer accent one; pinned only: none
                         Rectangle {
                             visible: !slot.isLauncher
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.bottom: parent.bottom
                             anchors.bottomMargin: 2
-                            width: slot.model.IsActive ? 14 : 5
+                            width: slot.isApp ? 16 : 6
                             height: 2
                             radius: 1
-                            color: slot.model.IsActive ? Kirigami.Theme.focusColor : Kirigami.Theme.disabledTextColor
+                            color: slot.isApp ? Kirigami.Theme.focusColor : "{{faint}}"
                         }
                     }
                 }
@@ -303,8 +336,9 @@ PlasmoidItem {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 24
                 elide: Text.ElideRight
+                textFormat: Text.StyledText
                 font: Kirigami.Theme.smallFont
-                color: Kirigami.Theme.disabledTextColor
+                color: "{{muted}}"
                 text: shelf.captionText || " "
             }
 

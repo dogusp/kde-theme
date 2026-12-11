@@ -102,6 +102,11 @@ preflight() {
     ver="$(plasmashell --version 2>/dev/null | awk '{print $2}')"
     [[ "${ver%%.*}" == "6" ]] || die "needs Plasma 6, found: ${ver:-none}"
     step "Plasma $ver, ${XDG_SESSION_TYPE:-unknown} session"
+    local d found=0
+    for d in /usr/lib64/qt6/plugins /usr/lib/qt6/plugins /usr/lib/*/qt6/plugins; do
+        [[ -e "$d/org.kde.kdecoration3/org.kde.kwin.aurorae.so" ]] && found=1
+    done
+    (( found )) || warn "Aurorae is not installed, window decoration stays as it is (Fedora: sudo dnf install aurorae)"
     mkdir -p "$STATE"
     touch "$MANIFEST" "$BACKUP"
 }
@@ -222,22 +227,27 @@ c_plasma() {
 }
 
 c_decoration() {
-    # Breeze window decoration (first-party), tuned: quiet glyph buttons, no title bar
-    # colour of its own, large soft shadow so the focused window stands out.
+    # Our own Aurorae (SVG) decoration, generated from the palette: rounded window, 1 px outline,
+    # soft drop shadow, line-glyph buttons. Aurorae ships with Plasma (Fedora: package aurorae).
+    install_tree "$BUILD/aurorae/$NAME" "$DATA/aurorae/themes/$NAME"
     (( APPLY )) || return 0
-    setcfg kwinrc org.kde.kdecoration2 library org.kde.breeze org.kde.breeze
-    setcfg kwinrc org.kde.kdecoration2 theme Breeze Breeze
+    setcfg kwinrc org.kde.kdecoration2 library org.kde.kwin.aurorae org.kde.breeze
+    setcfg kwinrc org.kde.kdecoration2 theme "__aurorae__svg__$NAME" Breeze
     setcfg kwinrc org.kde.kdecoration2 ButtonsOnLeft ""
     setcfg kwinrc org.kde.kdecoration2 ButtonsOnRight "IAX"
-    setcfg kwinrc org.kde.kdecoration2 BorderSize "None"
+    setcfg kwinrc org.kde.kdecoration2 BorderSize "Normal"
     setcfg kwinrc org.kde.kdecoration2 BorderSizeAuto "false"
-    setcfg breezerc Common OutlineCloseButton "false"
-    setcfg breezerc Common ShadowSize "ShadowLarge"
-    setcfg breezerc Common ShadowStrength "200"
-    setcfg breezerc Common OutlineIntensity "OutlineLow"
-    setcfg breezerc Windeco TitleAlignment "AlignLeft"
-    setcfg breezerc Windeco DrawBackgroundGradient "false"
-    if (( CHANGED )); then kwin_reconfigure; ok "applied"; fi
+    if (( CHANGED )); then
+        # KWin keeps rendered SVG pieces in memory and in ~/.cache/ksvg-elements: drop the file
+        # and step through Breeze so the decoration is loaded again from the new SVGs.
+        run rm -f "$CACHE/ksvg-elements"
+        run kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.breeze
+        kwin_reconfigure
+        (( DRY_RUN )) || sleep 1.5      # two reconfigures in a row collapse into one
+        run kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae
+        kwin_reconfigure
+        ok "applied"
+    fi
 }
 
 c_icons() {
@@ -360,7 +370,46 @@ apply_layout() {
     (( DRY_RUN )) || : > "$STATE/layout-applied"
     run "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat "$js")" >/dev/null
     drop_stale_widget_shortcuts
+    tray_show_bell
+    # The bar's desktop dots are drawn for a few desktops in one row; a single desktop
+    # would leave them as one lonely pill. Only ever raises the count, never removes one.
+    local n i
+    n="$("$QDBUS" org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager.count 2>/dev/null || echo 4)"
+    if (( n < 4 )); then
+        [[ -f "$STATE/desktops.orig" ]] || { (( DRY_RUN )) || echo "$n" > "$STATE/desktops.orig"; }
+        for (( i = n; i < 4; i++ )); do
+            run "$QDBUS" org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager.createDesktop "$i" "Desktop $((i + 1))" >/dev/null
+        done
+        step "four virtual desktops in one row (was $n)"
+    fi
     ok "panel layout applied"
+}
+
+# The tray's own containment is created after the layout script returns, so the script cannot
+# reach it. Once the shell has written it, stop the shell (it saves on quit), add the bell to
+# the shown items and start it again: the bell stays in the bar instead of behind the arrow.
+tray_show_bell() {
+    (( DRY_RUN )) && return 0
+    local rc="$CONF/plasma-org.kde.plasma.desktop-appletsrc" section shown g
+    local args=()
+    sleep 2
+    run systemctl --user stop plasma-plasmashell.service
+    # Plasma 6.8 keeps the tray's items under the tray applet itself; older releases in a
+    # separate org.kde.plasma.private.systemtray containment. Take whichever this one wrote.
+    section="$(awk '/^\[/ { h = $0 }
+                    /^plugin=org\.kde\.plasma\.(private\.)?systemtray$/ { print h }' "$rc" | tail -1)"
+    if [[ -n "$section" ]]; then
+        section="${section#[}"; section="${section%]}"
+        IFS='|' read -r -a gs <<< "${section//][/|}"
+        for g in "${gs[@]}"; do args+=(--group "$g"); done
+        shown="$(kreadconfig6 --file "$rc" "${args[@]}" --group General --key shownItems)"
+        [[ ",$shown," == *",org.kde.plasma.notifications,"* ]] || \
+            run kwriteconfig6 --file "$rc" "${args[@]}" --group General \
+                --key shownItems "${shown:+$shown,}org.kde.plasma.notifications"
+    else
+        warn "could not find the tray; the bell stays behind the arrow"
+    fi
+    run systemctl --user start plasma-plasmashell.service
 }
 
 # Removing a panel leaves its widgets' global shortcuts ("activate widget N") registered, so a
@@ -466,6 +515,19 @@ uninstall() {
     if [[ -n "$wp" ]]; then
         sleep 3   # the shell has to be up to take a wallpaper
         run plasma-apply-wallpaperimage "${wp#file://}" >/dev/null 2>&1 || warn "could not put back wallpaper ${wp#file://}"
+    fi
+    # desktops the layout added: remove the last ones (their windows move to the others)
+    if [[ -f "$STATE/desktops.orig" ]]; then
+        local want n id
+        want="$(cat "$STATE/desktops.orig")"
+        n="$("$QDBUS" org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager.count 2>/dev/null || echo 0)"
+        while (( n > want && want >= 1 )); do
+            id="$(kreadconfig6 --file kwinrc --group Desktops --key "Id_$n")"
+            [[ -n "$id" ]] || break
+            run "$QDBUS" org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager.removeDesktop "$id" >/dev/null || break
+            (( n-- ))
+        done
+        step "back to $want virtual desktop(s)"
     fi
     kwin_reconfigure
     (( DRY_RUN )) || rm -rf "$STATE"

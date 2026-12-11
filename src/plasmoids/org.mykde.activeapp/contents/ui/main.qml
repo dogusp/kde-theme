@@ -1,5 +1,5 @@
 /*
- * Active App: the icon and name of the app you are in, nothing else.
+ * Active App: a line glyph and the name of the app you are in, nothing else.
  *
  * The active window is found through one delegate per task reading its own
  * roles. Never hand TasksModel.activeTask (or any stored index) to data():
@@ -13,6 +13,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PC3
 import org.kde.kirigami as Kirigami
 import org.kde.taskmanager as TaskManager
+import "AppGlyph.js" as AppGlyph
 
 PlasmoidItem {
     id: root
@@ -21,7 +22,7 @@ PlasmoidItem {
     toolTipMainText: ""
 
     property string appName: ""
-    property var appIcon: ""
+    property string appId: ""
     property var owner: null          // the delegate currently reporting itself active
     readonly property bool hasActive: owner !== null
 
@@ -42,7 +43,7 @@ PlasmoidItem {
             required property var model
             readonly property bool isActive: model.IsActive === true && model.IsWindow === true
             readonly property string name: model.AppName || model.display || ""
-            readonly property var icon: model.decoration
+            readonly property string appId: model.AppId || ""
 
             // Losing focus does not clear the label: opening a panel popup moves focus to the
             // shell for a moment, and the bar must not jump. The label goes when this window
@@ -51,34 +52,46 @@ PlasmoidItem {
                 if (isActive) {
                     root.owner = this;
                     root.appName = name;
-                    root.appIcon = icon;
+                    root.appId = appId;
                 }
             }
             onIsActiveChanged: report()
             onNameChanged: if (root.owner === this) root.appName = name
-            onIconChanged: if (root.owner === this) root.appIcon = icon
+            onAppIdChanged: if (root.owner === this) root.appId = appId
             Component.onCompleted: report()
             Component.onDestruction: if (root.owner === this) root.owner = null
         }
     }
 
+    // A thin rule after the desktop dots, then a line glyph and the app's name.
     fullRepresentation: RowLayout {
-        spacing: Kirigami.Units.smallSpacing + 2
-        Layout.minimumWidth: root.hasActive ? implicitWidth + Kirigami.Units.smallSpacing * 2 : 0
+        spacing: 0
+        Layout.minimumWidth: root.hasActive ? implicitWidth : 0
         Layout.preferredWidth: Layout.minimumWidth
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 16
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 17
         Layout.fillHeight: true
         visible: root.hasActive
 
+        Rectangle {
+            Layout.leftMargin: 6
+            Layout.rightMargin: 12
+            Layout.alignment: Qt.AlignVCenter
+            implicitWidth: 1
+            implicitHeight: 18
+            color: "{{border}}"
+        }
         Kirigami.Icon {
-            Layout.leftMargin: Kirigami.Units.smallSpacing
-            Layout.preferredWidth: Kirigami.Units.iconSizes.small
-            Layout.preferredHeight: Kirigami.Units.iconSizes.small
-            source: root.appIcon
+            Layout.alignment: Qt.AlignVCenter
+            Layout.preferredWidth: 15
+            Layout.preferredHeight: 15
+            source: Qt.resolvedUrl(AppGlyph.glyph(root.appId, root.appName))
+            isMask: true
+            color: Kirigami.Theme.textColor
         }
         PC3.Label {
+            Layout.leftMargin: 8
+            Layout.rightMargin: 6
             Layout.maximumWidth: Kirigami.Units.gridUnit * 14
-            Layout.rightMargin: Kirigami.Units.smallSpacing
             text: root.appName
             font.weight: Font.DemiBold
             elide: Text.ElideRight

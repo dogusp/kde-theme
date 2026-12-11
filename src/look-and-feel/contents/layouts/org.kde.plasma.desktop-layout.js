@@ -25,4 +25,4 @@ var drawer = panel.addWidget("org.mykde.clockdrawer");
 drawer.globalShortcut = "Meta+Space";
 
 panel.addWidget("org.kde.plasma.panelspacer");
-panel.addWidget("org.kde.plasma.systemtray");
+panel.addWidget("org.kde.plasma.systemtray");   // install.sh puts the bell in its shown items

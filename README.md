@@ -57,7 +57,7 @@ One bar at the top, full width:
 | fonts (Inter, Geist Mono, OFL) | `src/fonts/` | `~/.local/share/fonts/my-kde/` |
 | colors | generated | `~/.local/share/color-schemes/my-kde.colors` |
 | plasma (panel, popups, tooltips) | generated | `~/.local/share/plasma/desktoptheme/my-kde/` |
-| decoration (Breeze, tuned) | settings only | `kwinrc`, `breezerc` |
+| decoration (Aurorae: outline, shadow, line buttons) | generated | `~/.local/share/aurorae/themes/my-kde/` |
 | icons (duotone, inherits Breeze) | `src/icons/` | `~/.local/share/icons/my-kde/` |
 | konsole | generated | `~/.local/share/konsole/` |
 | kate | generated | `~/.local/share/org.kde.syntax-highlighting/themes/` |

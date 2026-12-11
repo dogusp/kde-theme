@@ -570,6 +570,9 @@ def plasma_icons_svg(ids, p):
             text = text.replace(k, v)
         body = re.sub(r"(?s)^.*?<svg[^>]*>|</svg>\s*$", "", text)
         body = re.sub(r"(?s)<style.*?</style>", "", body).strip()
+        # The bar is monochrome: tray icons keep their lines and status badges, not the
+        # duotone accent fill the same icons carry in apps.
+        body = re.sub(r'<[^>]*fill-opacity="0\.30"[^>]*/>\s*', "", body)
         x = (i % 10) * 30
         y = (i // 10) * 30
         parts.append('<g id="%s" transform="translate(%d %d)"><rect width="24" height="24" fill="none"/>%s</g>' % (eid, x, y, body))
@@ -683,7 +686,12 @@ def build_icons(p):
                     if not line or line.startswith("#"):
                         continue
                     alias, target = [s.strip() for s in line.split("->")]
-                    shutil.copyfile(os.path.join(out, rel, target), os.path.join(out, rel, alias))
+                    with open(os.path.join(out, rel, target), encoding="utf-8") as f:
+                        text = f.read()
+                    if "-symbolic" in alias:
+                        # symbolic means monochrome: lines and status badges, no duotone fill
+                        text = re.sub(r'<[^>]*fill-opacity="0\.30"[^>]*/>\s*', "", text)
+                    write(os.path.join(out, rel, alias), text)
     dirs.sort()
     sections = [("Icon Theme", [
         ("Name", p["display_name"]), ("Comment", p["description"]),
@@ -731,9 +739,21 @@ def _subst_tree(src, dst, p):
 
 
 def build_plasmoids(p):
+    # _shared holds code and glyphs every widget uses; it is copied into each package's
+    # contents/ui, so there is one source and each package still installs on its own.
     src = os.path.join(SRC, "plasmoids")
+    shared = os.path.join(src, "_shared")
     for pkg in sorted(os.listdir(src)):
-        _subst_tree(os.path.join(src, pkg), os.path.join(BUILD, "plasmoids", pkg), p)
+        if pkg.startswith("_"):
+            continue
+        out = os.path.join(BUILD, "plasmoids", pkg)
+        _subst_tree(os.path.join(src, pkg), out, p)
+        for root, _, files in os.walk(shared):
+            rel = os.path.relpath(root, shared)
+            for fname in sorted(files):
+                d = os.path.join(out, "contents", "ui", rel, fname)
+                os.makedirs(os.path.dirname(d), exist_ok=True)
+                shutil.copyfile(os.path.join(root, fname), d)
 
 
 def build_lookandfeel(p):
@@ -747,7 +767,233 @@ def build_fonts(p):
         copy_tree(src, dst)
 
 
+# --------------------------------------------------------------------------
+# window decoration (Aurorae, SVG)
+#
+# One rounded window: title bar and body share the window colour, a 1 px outline (stronger on the
+# focused window) and a soft shadow that falls a little downwards. Aurorae draws the shadow from
+# the padding around the frame, so every piece carries its share of it. Buttons are line glyphs:
+# a dash, a rounded square and a cross, quiet until hovered.
+
+DECO = {
+    "title": 34,        # title bar height
+    "blur": 44,         # how far the shadow reaches past the shadow rectangle
+    "drop": 14,         # the shadow rectangle sits this much lower than the window
+    "button_w": 28, "button_h": 24, "glyph": 12,
+}
+
+
+def _hex_rgb(h):
+    h = h.lstrip("#")
+    return "%d,%d,%d" % (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+
+
+def _deco_shadow_stops(alpha):
+    # a hand-fitted falloff that reads like a gaussian: dense near the window, long soft tail
+    return [(0.0, alpha), (0.2, alpha * 0.62), (0.45, alpha * 0.28), (0.7, alpha * 0.09), (1.0, 0)]
+
+
+def _stops(stops):
+    return "".join('<stop offset="%.3f" stop-color="#000" stop-opacity="%.3f"/>' % (o, a) for o, a in stops)
+
+
+def decoration_svg(p):
+    c = p["colors"]
+    R = p["radius"]["window"]
+    blur, drop = DECO["blur"], DECO["drop"]
+    PL = PR = blur
+    PT = blur - drop
+    PB = blur + drop
+    S = 4                       # length of the stretchable middle of each edge piece
+    defs, parts = [], []
+    variants = [("decoration", c["border_strong"], 0.8), ("decoration-inactive", c["border"], 0.45)]
+    # piece boxes in one shared coordinate system: the window body spans
+    # x in [PL, PL + 2R + S], y in [PT, PT + 2R + 2*drop + S]
+    bx0, by0 = PL, PT
+    bx1 = PL + 2 * R + S
+    by1 = PT + 2 * R + 2 * drop + S
+    # the shadow rectangle is the body moved down by `drop`
+    sx0, sy0, sx1, sy1 = bx0, by0 + drop, bx1, by1 + drop
+    W = bx1 + PR
+    H = by1 + PB
+    # where each piece is cut: corners hold the whole rounded corner of body and shadow
+    xs = [0, bx0 + R, bx1 - R, W]
+    ys = [0, sy0 + R, by1 - R, H]
+    names = [["topleft", "top", "topright"], ["left", "center", "right"], ["bottomleft", "bottom", "bottomright"]]
+    gap = 10                    # pieces are laid apart so their bounds never touch
+    for vi, (prefix, outline, alpha) in enumerate(variants):
+        oy = vi * (H + 3 * gap + 10)
+        sid = prefix.replace("-", "_")
+        stops = _stops(_deco_shadow_stops(alpha))
+        corner_r = R + blur
+        f = R / corner_r
+        rstops = _stops([(0.0, alpha), (f, alpha)] + [(f + (1 - f) * o, a) for o, a in _deco_shadow_stops(alpha)[1:]])
+        defs.append('<radialGradient id="%s_c" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="%d">%s</radialGradient>'
+                    % (sid, corner_r, rstops))
+        for d, (x1, y1, x2, y2) in {"l": (1, 0, 0, 0), "r": (0, 0, 1, 0), "t": (0, 1, 0, 0), "b": (0, 0, 0, 1)}.items():
+            defs.append('<linearGradient id="%s_%s" x1="%d" y1="%d" x2="%d" y2="%d">%s</linearGradient>'
+                        % (sid, d, x1, y1, x2, y2, stops))
+        for row in range(3):
+            for col in range(3):
+                x0, x1 = xs[col], xs[col + 1]
+                y0, y1 = ys[row], ys[row + 1]
+                dx = col * gap
+                dy = oy + row * gap
+                el = []
+                # shadow
+                if row == 1 and col == 0:
+                    el.append('<rect x="%d" y="%d" width="%d" height="%d" fill="url(#%s_l)"/>' % (x0, y0, sx0 - x0, y1 - y0, sid))
+                if row == 1 and col == 2:
+                    el.append('<rect x="%d" y="%d" width="%d" height="%d" fill="url(#%s_r)"/>' % (sx1, y0, x1 - sx1, y1 - y0, sid))
+                if row == 0 and col == 1:
+                    el.append('<rect x="%d" y="%d" width="%d" height="%d" fill="url(#%s_t)"/>' % (x0, 0, x1 - x0, sy0, sid))
+                if row == 2 and col == 1:
+                    el.append('<rect x="%d" y="%d" width="%d" height="%d" fill="url(#%s_b)"/>' % (x0, sy1, x1 - x0, H - sy1, sid))
+                    # the dropped shadow rectangle shows below the window: flat, as under it
+                    el.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#000" fill-opacity="%.3f"/>'
+                              % (x0, by1, x1 - x0, sy1 - by1, alpha))
+                if row != 1 and col != 1:
+                    cx = sx0 + R if col == 0 else sx1 - R
+                    cy = sy0 + R if row == 0 else sy1 - R
+                    el.append('<rect x="%d" y="%d" width="%d" height="%d" fill="url(#%s_c)" transform="translate(%d %d)" />'
+                              % (x0 - cx, y0 - cy, x1 - x0, y1 - y0, sid, cx, cy))
+                if row == 1 and col != 1:
+                    # the drop puts the shadow's straight edge under the top corner pieces' reach;
+                    # between shadow and body, side pieces only hold the plain gradient
+                    pass
+                # body: a rounded rectangle with a 1 px outline, cut to this piece
+                body = ('<path fill="%s" d="M%g %gh%gv%gh%gz"/>' )
+                bxa, bxb = max(x0, bx0), min(x1, bx1)
+                bya, byb = max(y0, by0), min(y1, by1)
+                if bxb > bxa and byb > bya:
+                    if row != 1 and col != 1:
+                        # corner: quarter disc and quarter ring
+                        cx = bx0 + R if col == 0 else bx1 - R
+                        cy = by0 + R if row == 0 else by1 - R
+                        sxs = -1 if col == 0 else 1
+                        sys_ = -1 if row == 0 else 1
+                        ox, oyy = cx + sxs * R, cy + sys_ * R
+                        # disc: from corner centre, out along x, arc to out along y
+                        sweep = 1 if (sxs * sys_) > 0 else 0   # convex: clockwise on screen when both signs agree
+                        el.append('<path fill="%s" d="M%g %gL%g %gA%g %g 0 0 %d %g %gZ"/>'
+                                  % (c["bg1"], cx, cy, ox, cy, R, R, sweep, cx, oyy))
+                        # fill the straight part of the corner piece below/above the disc
+                        if row == 0 and y1 > cy:
+                            el.append('<rect x="%g" y="%g" width="%g" height="%g" fill="%s"/>'
+                                      % (min(cx, ox), cy, R, y1 - cy, c["bg1"]))
+                            el.append('<rect x="%g" y="%g" width="1" height="%g" fill="%s"/>'
+                                      % (ox if col == 0 else ox - 1, cy, y1 - cy, outline))
+                        if row == 2 and y0 < cy:
+                            el.append('<rect x="%g" y="%g" width="%g" height="%g" fill="%s"/>'
+                                      % (min(cx, ox), y0, R, cy - y0, c["bg1"]))
+                            el.append('<rect x="%g" y="%g" width="1" height="%g" fill="%s"/>'
+                                      % (ox if col == 0 else ox - 1, y0, cy - y0, outline))
+                        ri = R - 1
+                        ix, iy = cx + sxs * ri, cy + sys_ * ri
+                        el.append('<path fill="%s" d="M%g %gA%g %g 0 0 %d %g %gL%g %gA%g %g 0 0 %d %g %gZ"/>'
+                                  % (outline, ox, cy, R, R, sweep, cx, oyy, cx, iy, ri, ri, 1 - sweep, ix, cy))
+                    else:
+                        el.append('<rect x="%g" y="%g" width="%g" height="%g" fill="%s"/>' % (bxa, bya, bxb - bxa, byb - bya, c["bg1"]))
+                        if row == 0:
+                            el.append('<rect x="%g" y="%g" width="%g" height="1" fill="%s"/>' % (bxa, by0, bxb - bxa, outline))
+                        if row == 2:
+                            el.append('<rect x="%g" y="%g" width="%g" height="1" fill="%s"/>' % (bxa, by1 - 1, bxb - bxa, outline))
+                        if col == 0:
+                            el.append('<rect x="%g" y="%g" width="1" height="%g" fill="%s"/>' % (bx0, bya, byb - bya, outline))
+                        if col == 2:
+                            el.append('<rect x="%g" y="%g" width="1" height="%g" fill="%s"/>' % (bx1 - 1, bya, byb - bya, outline))
+                parts.append('<g id="%s-%s" transform="translate(%d %d)"><rect x="%d" y="%d" width="%d" height="%d" fill="none"/>%s</g>'
+                             % (prefix, names[row][col], dx, dy, x0, y0, x1 - x0, y1 - y0, "".join(el)))
+    # maximized: a flat bar, no outline, no shadow
+    for prefix in ("decoration-maximized", "decoration-maximized-inactive"):
+        oy = 2 * (H + 3 * gap + 10) + (40 if prefix.endswith("inactive") else 0)
+        for row in range(3):
+            for col in range(3):
+                parts.append('<g id="%s-%s"><rect x="%d" y="%d" width="4" height="4" fill="%s"/></g>'
+                             % (prefix, names[row][col], col * 6, oy + row * 6, c["bg1"]))
+    total_h = 2 * (H + 3 * gap + 10) + 80
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">\n<defs>%s</defs>\n%s\n</svg>\n'
+           % (W + 3 * gap, total_h, "".join(defs), "\n".join(parts)))
+    return svg, (PL, PT, PR, PB)
+
+
+DECO_GLYPHS = {
+    "minimize": '<path d="M2.5 6h7"/>',
+    "maximize": '<rect x="2.5" y="2.5" width="7" height="7" rx="1.5"/>',
+    "restore": '<rect x="2.5" y="4" width="5.5" height="5.5" rx="1.25"/><path d="M4.5 2.5h3.5a1.5 1.5 0 0 1 1.5 1.5v3.5"/>',
+    "close": '<path d="M3 3l6 6M9 3l-6 6"/>',
+    "alldesktops": '<circle cx="6" cy="6" r="1.5"/><circle cx="6" cy="6" r="4"/>',
+    "keepabove": '<path d="M3 7.5L6 4.5l3 3"/>',
+    "keepbelow": '<path d="M3 4.5L6 7.5l3-3"/>',
+    "shade": '<path d="M2.5 4h7"/>',
+    "help": '<path d="M4.5 4.5a1.5 1.5 0 1 1 2 1.4c-.4.2-.5.5-.5.9v.4M6 9h.01"/>',
+}
+
+
+def button_svg(kind, p):
+    c = p["colors"]
+    w, h, g = DECO["button_w"], DECO["button_h"], DECO["glyph"]
+    gx, gy = (w - g) / 2, (h - g) / 2
+    states = [
+        # name, glyph colour, background (colour, opacity) or None
+        ("active", c["fg_soft"], None),
+        ("inactive", c["faint"], None),
+        ("hover", c["fg"], (c["close_hover"], 1.0) if kind == "close" else (c["fg"], 0.08)),
+        ("hover-inactive", c["fg"], (c["close_hover"], 1.0) if kind == "close" else (c["fg"], 0.08)),
+        ("pressed", c["fg"], (c["close_hover"], 0.8) if kind == "close" else (c["fg"], 0.14)),
+        ("pressed-inactive", c["fg"], (c["close_hover"], 0.8) if kind == "close" else (c["fg"], 0.14)),
+        ("deactivated", c["border_strong"], None),
+        ("deactivated-inactive", c["border_strong"], None),
+    ]
+    parts = []
+    for i, (state, ink, bg) in enumerate(states):
+        ox = i * (w + 10)
+        back = ""
+        if bg:
+            back = '<rect x="0" y="0" width="%d" height="%d" rx="6" fill="%s" fill-opacity="%.2f"/>' % (w, h, bg[0], bg[1])
+        parts.append('<g id="%s-center" transform="translate(%d 0)"><rect width="%d" height="%d" fill="none"/>%s'
+                     '<g transform="translate(%g %g)" fill="none" stroke="%s" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">%s</g></g>'
+                     % (state, ox, w, h, back, gx, gy, ink, DECO_GLYPHS[kind]))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">\n%s\n</svg>\n'
+            % (len(states) * (w + 10), h, "\n".join(parts)))
+
+
+def build_aurorae(p):
+    name = p["name"]
+    c = p["colors"]
+    out = os.path.join(BUILD, "aurorae", name)
+    if os.path.isdir(out):
+        shutil.rmtree(out)
+    svg, (pl, pt, pr, pb) = decoration_svg(p)
+    write(os.path.join(out, "decoration.svg"), svg)
+    for kind in DECO_GLYPHS:
+        write(os.path.join(out, kind + ".svg"), button_svg(kind, p))
+    t, bw, bh = DECO["title"], DECO["button_w"], DECO["button_h"]
+    write(os.path.join(out, name + "rc"), ini([
+        ("General", [("ActiveTextColor", _hex_rgb(c["fg"])), ("InactiveTextColor", _hex_rgb(c["muted"])),
+                     ("UseTextShadow", "false"), ("HaloActive", "false"), ("HaloInactive", "false"),
+                     ("TitleAlignment", "Left"), ("TitleVerticalAlignment", "Center"),
+                     ("Animation", "120"), ("DecorationPosition", "0"), ("Shadow", "true")]),
+        ("Layout", [("BorderLeft", "1"), ("BorderRight", "1"), ("BorderBottom", "1"), ("BorderTop", "0"),
+                    ("TitleEdgeTop", "0"), ("TitleEdgeBottom", "0"), ("TitleEdgeLeft", "14"), ("TitleEdgeRight", "8"),
+                    ("TitleEdgeTopMaximized", "0"), ("TitleEdgeBottomMaximized", "0"),
+                    ("TitleEdgeLeftMaximized", "14"), ("TitleEdgeRightMaximized", "8"),
+                    ("TitleBorderLeft", "10"), ("TitleBorderRight", "10"), ("TitleHeight", str(t)),
+                    ("ButtonWidth", str(bw)), ("ButtonHeight", str(bh)), ("ButtonSpacing", "2"),
+                    ("ButtonMarginTop", str((t - bh) // 2)), ("ButtonMarginTopMaximized", str((t - bh) // 2)),
+                    ("ExplicitButtonSpacer", "10"),
+                    ("PaddingLeft", str(pl)), ("PaddingTop", str(pt)), ("PaddingRight", str(pr)), ("PaddingBottom", str(pb))]),
+    ]))
+    write(os.path.join(out, "metadata.desktop"), ini([("Desktop Entry", [
+        ("Name", p["display_name"]), ("Comment", p["description"]),
+        ("X-KDE-PluginInfo-Name", name), ("X-KDE-PluginInfo-Author", p["author"]),
+        ("X-KDE-PluginInfo-Version", p["version"]), ("X-KDE-PluginInfo-License", p["license"]),
+        ("X-KDE-PluginInfo-Category", ""), ("X-KDE-ServiceTypes", "KWin/Decoration"),
+    ])]))
+
+
 COMPONENTS = {
+    "aurorae": build_aurorae,
     "colors": build_colors,
     "konsole": build_konsole,
     "kate": build_kate,

@@ -77,7 +77,7 @@ PlasmoidItem {
         Row {
             id: dots
             anchors.centerIn: parent
-            spacing: 6
+            spacing: 2           // + the 4 px hit margin = 6 px between dots
             Repeater {
                 model: vdi.desktopIds
                 delegate: MouseArea {
@@ -97,10 +97,10 @@ PlasmoidItem {
                         width: parent.current ? 18 : 6
                         height: 6
                         radius: 3
+                        // current: accent pill; holding windows: faint text; empty: dim
                         color: parent.current ? Kirigami.Theme.focusColor
-                             : parent.busy ? Kirigami.Theme.textColor
-                             : Kirigami.Theme.disabledTextColor
-                        opacity: parent.current ? 1 : (parent.containsMouse ? 0.9 : (parent.busy ? 0.6 : 0.35))
+                             : parent.containsMouse ? "{{muted}}"
+                             : parent.busy ? "{{faint}}" : "{{border_strong}}"
                         Behavior on width { NumberAnimation { duration: Kirigami.Units.shortDuration } }
                     }
                 }
