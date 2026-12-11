@@ -1,0 +1,12 @@
+{
+    "input-type": "css",
+    "input-version": 1,
+    "name": "{{display_name}}",
+    "description": "Quiet, flat application style for {{display_name}}, layered on Breeze (Union).",
+    "version": "{{version}}",
+    "license": "GPL-3.0-or-later",
+    "url": "",
+    "authors": [
+        "{{author}}"
+    ]
+}

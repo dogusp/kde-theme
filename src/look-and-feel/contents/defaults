@@ -11,7 +11,7 @@ widgetStyle=Breeze
 name={{name}}
 
 [kcminputrc][Mouse]
-cursorTheme=breeze_cursors
+cursorTheme={{name}}-cursors
 
 [kwinrc][org.kde.kdecoration2]
 library=org.kde.breeze

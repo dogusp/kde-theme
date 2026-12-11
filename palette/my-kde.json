@@ -52,7 +52,8 @@
     "window": 10,
     "popup": 14,
     "tooltip": 10,
-    "control": 8
+    "control": 8,
+    "panel": 12
   },
 
   "panel": {

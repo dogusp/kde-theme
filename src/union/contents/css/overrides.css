@@ -1,0 +1,1097 @@
+/*
+ * my-kde: what changes on top of Breeze (Union).
+ *
+ * Generated from the palette by tools/build.py: every colour below is a palette token.
+ * The direction is quiet and flat: fills instead of outlines, a tinted selection, one
+ * accent line where focus or the current item needs to be found, thin scrollbars.
+ */
+
+:root {
+    --corner-radius: {{radius_control}}px;
+
+    --mk-bg0: {{bg0}};
+    --mk-bg1: {{bg1}};
+    --mk-bg2: {{bg2}};
+    --mk-bg3: {{bg3}};
+    --mk-border: {{border}};
+    --mk-border-strong: {{border_strong}};
+    --mk-fg: {{fg}};
+    --mk-fg-soft: {{fg_soft}};
+    --mk-muted: {{muted}};
+    --mk-faint: {{faint}};
+    --mk-accent: {{accent}};
+    --mk-selection: {{selection}};
+    --mk-selection-inactive: {{selection_inactive}};
+
+    --mk-hover: modify-color({{fg}} set-alpha 0.06);
+    --mk-press: modify-color({{fg}} set-alpha 0.11);
+    --mk-checked: modify-color({{fg}} set-alpha 0.09);
+    --mk-ring: modify-color({{accent}} set-alpha 0.35);
+
+    /* Breeze variables other rules read */
+    --focus-color: var(--mk-ring);
+    --focus-outline: 2px solid var(--mk-ring);
+    --highlight-hover-color: var(--mk-hover);
+    --scrollbar-size: 12px;
+    --non-interactive-scrollbar-size: 8px;
+    --popup-shadow-size: 24px;
+    --button-shadow: none;
+    --dialog-shadow: 0px 12px 40px 0px rgba(0, 0, 0, 0.5);
+    --shadow-color: rgba(0, 0, 0, 0.35);
+
+    /* Breeze derives its hover, press and outline colours by mixing in the selection colour,
+       which is what makes a control read as Breeze (a blue frame under the pointer). Every one
+       of those knobs is pointed at our own quiet fills, so a rule written only upstream still
+       draws in the my-kde language. */
+    --button-active-highlight-color: mix({{bg3}}, {{fg}}, 0.06);
+    --button-active-border-highlight-color: var(--mk-border-strong);
+    --button-active-checked-color: var(--mk-selection);
+    --button-active-header-highlight-color: var(--mk-hover);
+    --button-active-header-checked-color: var(--mk-checked);
+    --button-active-focus-color: var(--mk-ring);
+    --button-inactive-highlight-color: mix({{bg3}}, {{fg}}, 0.04);
+    --button-inactive-checked-color: var(--mk-selection-inactive);
+    --button-border-highlight: 1px solid var(--mk-border-strong);
+    --focus-highlight-color: var(--mk-selection);
+    --window-highlight-color: var(--mk-selection);
+    --view-highlight-color: var(--mk-selection);
+    --window-border-highlight-color: var(--mk-border-strong);
+
+    --combobox-popup-background-color: var(--mk-bg2);
+    --combobox-popup-highlight-color: var(--mk-selection);
+    --combobox-popup-text-color: var(--mk-fg);
+
+    --card-background-color: var(--mk-bg2);
+    --card-border-color: var(--mk-border);
+    --card-hover-color: mix({{bg2}}, {{fg}}, 0.04);
+    --card-pressed-color: mix({{bg2}}, {{fg}}, 0.08);
+    --chip-background-color: var(--mk-bg3);
+
+    --tooltip-background-color: var(--mk-bg3);
+    --tooltip-border-color: var(--mk-border);
+    --tooltip-text-color: var(--mk-fg-soft);
+
+    --bar-active-background-color: var(--mk-bg3);
+    --bar-active-border-color: var(--mk-bg3);
+    --bar-track-active-background-color: var(--mk-accent);
+    --bar-track-active-border-color: var(--mk-accent);
+    --bar-handle-active-background-color: var(--mk-fg-soft);
+    --bar-handle-active-border-color: var(--mk-fg-soft);
+    --bar-handle-active-highlight-color: var(--mk-fg);
+    --bar-handle-active-highlight-border-color: var(--mk-fg);
+
+    --tab-background-color: transparent;
+    --tab-text-color: var(--mk-muted);
+    --tab-open-background-color: var(--view-background-color);
+    --tab-open-text-color: var(--mk-fg);
+    --tab-highlight-border: 2px solid var(--mk-accent);
+
+    --indicator-color: modify-color({{fg}} set-alpha 0.25);
+    --indicator-press-color: modify-color({{fg}} set-alpha 0.5);
+    --indicator-current-color: var(--mk-accent);
+}
+
+/* ---- buttons ---------------------------------------------------------- */
+
+button,
+combobox,
+roundbutton,
+delaybutton,
+toolbutton.raised {
+    background-color: var(--mk-bg3);
+    border: 1px solid var(--mk-border);
+    box-shadow: none;
+
+    &:hovered {
+        background-color: mix(var(--mk-bg3), var(--mk-fg), 0.06);
+        border-color: var(--mk-border-strong);
+    }
+
+    &:pressed {
+        background-color: var(--mk-selection);
+        border-color: var(--mk-selection);
+    }
+
+    &:checked {
+        background-color: var(--mk-selection);
+        border-color: var(--mk-selection);
+    }
+
+    &:visual-focus {
+        border-color: var(--mk-accent);
+        outline: var(--focus-outline);
+    }
+
+    &:disabled {
+        background-color: var(--mk-bg2);
+        border-color: var(--mk-bg3);
+        color: var(--mk-faint);
+    }
+
+    &.menu-open {
+        border: 1px solid var(--mk-border-strong);
+
+        & > indicator {
+            border: none;
+            background-color: var(--mk-press);
+        }
+    }
+}
+
+/* No tint for the default button: Qt Widgets marks every auto-default button of a dialog as
+   highlighted (Open and Cancel alike) and CSS cannot tell the default one apart, so a tint would point
+   at the wrong button. Buttons stay plain; Enter's target is the focused one. */
+
+/* flat buttons (toolbars): nothing until touched, then a soft fill, never an outline */
+toolbutton,
+button.flat,
+combobox.flat,
+roundbutton.flat {
+    border: none;
+    background: none;
+
+    &:hovered,
+    &:visual-focus {
+        border: none;
+        background-color: var(--mk-hover);
+    }
+
+    &:visual-focus {
+        outline: var(--focus-outline);
+    }
+
+    &:pressed {
+        border: none;
+        background-color: var(--mk-press);
+    }
+
+    &:checked,
+    toolbar.header &:checked,
+    applicationheader &:checked {
+        border: none;
+        background-color: var(--mk-checked);
+    }
+
+    &.with-menu-button > indicator,
+    &.with-menu-button > indicator:hovered,
+    &.menu-open > indicator {
+        border: none;
+    }
+
+    &.menu-open {
+        background-color: var(--mk-press);
+    }
+
+    &:disabled {
+        background: none;
+        border: none;
+    }
+}
+
+/* ---- text input ------------------------------------------------------- */
+
+textfield,
+textarea,
+spinbox,
+searchfield,
+combobox.editable,
+combobox.flat.editable {
+    background-color: var(--mk-bg0);
+    border: 1px solid var(--mk-border);
+
+    &:hovered {
+        border: 1px solid var(--mk-border-strong);
+    }
+
+    &:active-focus {
+        border: 1px solid var(--mk-accent);
+    }
+
+    &:visual-focus {
+        outline: var(--focus-outline);
+    }
+
+    &:disabled {
+        background-color: var(--mk-bg1);
+        border: 1px solid var(--mk-bg3);
+        color: var(--mk-faint);
+    }
+}
+
+/* ---- lists, trees, icon views ----------------------------------------- */
+
+itemdelegate,
+checkdelegate,
+radiodelegate,
+switchdelegate,
+swipedelegate,
+itemviewitem {
+    border-radius: 6px;
+
+    &:hovered {
+        border: none;
+        background-color: var(--mk-hover);
+    }
+
+    &:active-focus {
+        border: none;
+        background-color: var(--mk-hover);
+        outline: none;
+    }
+
+    &:pressed,
+    &:highlighted {
+        border: none;
+        background-color: var(--mk-selection);
+        color: var(--mk-fg);
+    }
+
+    .inactive &:highlighted {
+        background-color: var(--mk-selection-inactive);
+    }
+
+    &:disabled {
+        color: var(--mk-faint);
+    }
+}
+
+/* Dolphin's file items */
+graphicsview itemviewitem {
+    border-radius: 8px;
+
+    &:highlighted {
+        background-color: var(--mk-selection);
+        border: none;
+    }
+}
+
+/* the keyboard focus frame inside views: barely there, the selection carries the meaning */
+focusframe {
+    border: 1px solid modify-color({{accent}} set-alpha 0.45);
+    border-radius: 6px;
+
+    &:highlighted {
+        border: 1px solid modify-color({{accent}} set-alpha 0.6);
+    }
+}
+
+/* ---- tabs ------------------------------------------------------------- */
+/* Open tab: lifted into the view colour, 1 px frame, a 2 px accent line on its outer edge.
+   Other tabs: no box at all, muted text. */
+
+:root {
+    --tab-highlight-size: 2px;
+    --tab-default-height: 30px;
+}
+
+tabbar {
+    &[direction="top"] { border-bottom: 1px solid var(--mk-border); }
+    &[direction="bottom"] { border-top: 1px solid var(--mk-border); }
+    &[direction="left"] { border-right: 1px solid var(--mk-border); }
+    &[direction="right"] { border-left: 1px solid var(--mk-border); }
+}
+
+tabbutton {
+    /* Union reads a two-value padding as horizontal, vertical (the reverse of CSS): spell it out */
+    padding-top: 11px;
+    padding-bottom: 11px;
+    padding-left: 12px;
+    padding-right: 12px;
+    background-color: transparent;
+    color: var(--mk-muted);
+    border: none;
+    border-radius: 0px;
+
+    &[direction="top"],
+    &[direction="bottom"],
+    &[direction="left"],
+    &[direction="right"] {
+        border: none;
+
+        &.first,
+        &.last {
+            border-radius: 0px;
+        }
+    }
+
+    &:hovered,
+    &:pressed {
+        background-color: var(--mk-hover);
+        color: var(--mk-fg);
+    }
+
+    &:checked,
+    &:highlighted {
+        background-color: var(--view-background-color);
+        color: var(--mk-fg);
+        border: 1px solid var(--mk-border);
+
+        &[direction="top"] {
+            border-bottom: none;
+            border-top: 2px solid var(--mk-accent);
+            border-top-left-radius: 7px;
+            border-top-right-radius: 7px;
+        }
+
+        &[direction="bottom"] {
+            border-top: none;
+            border-bottom: 2px solid var(--mk-accent);
+            border-bottom-left-radius: 7px;
+            border-bottom-right-radius: 7px;
+        }
+
+        &[direction="left"] {
+            border-right: none;
+            border-left: 2px solid var(--mk-accent);
+            border-top-left-radius: 7px;
+            border-bottom-left-radius: 7px;
+        }
+
+        &[direction="right"] {
+            border-left: none;
+            border-right: 2px solid var(--mk-accent);
+            border-top-right-radius: 7px;
+            border-bottom-right-radius: 7px;
+        }
+    }
+
+    & > closebutton {
+        color: var(--mk-faint);
+        icon-color: var(--mk-faint);
+
+        &:hovered,
+        &:pressed {
+            color: var(--mk-fg);
+            icon-color: var(--mk-fg);
+            background-color: var(--mk-press);
+        }
+    }
+}
+
+tabwidget {
+    border: 1px solid var(--mk-border);
+    border-radius: var(--corner-radius);
+}
+
+/* ---- scrollbars: thin, no track, a pill that firms up under the pointer ---- */
+
+scrollbar {
+    padding: 3px;
+
+    &.horizontal,
+    &.vertical {
+        border: none;
+    }
+
+    & > handle {
+        background-color: modify-color({{fg}} set-alpha 0.16);
+        border: none;
+        border-radius: 6px;
+
+        &:hovered {
+            background-color: modify-color({{fg}} set-alpha 0.3);
+            border: none;
+        }
+
+        &:pressed {
+            background-color: modify-color({{fg}} set-alpha 0.4);
+            border: none;
+        }
+
+        &:disabled {
+            background-color: modify-color({{fg}} set-alpha 0.06);
+            border: none;
+        }
+    }
+
+    &.noninteractive {
+        padding: 2px;
+
+        & > handle {
+            background-color: modify-color({{fg}} set-alpha 0.16);
+            border: none;
+        }
+    }
+}
+
+/* ---- progress and sliders --------------------------------------------- */
+
+progressbar {
+    background-color: var(--mk-bg3);
+    border: none;
+    border-radius: 3px;
+
+    & > track,
+    & > chunk {
+        background-color: var(--mk-accent);
+        border: none;
+        border-radius: 3px;
+    }
+}
+
+slider,
+rangeslider {
+    background-color: var(--mk-bg3);
+    border: none;
+    border-radius: 3px;
+
+    & > fill {
+        background-color: var(--mk-accent);
+        border: none;
+        border-radius: 3px;
+    }
+
+    & > handle {
+        width: 16px;
+        height: 16px;
+        background-color: var(--mk-fg-soft);
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.45);
+
+        &:hovered {
+            background-color: var(--mk-fg);
+        }
+    }
+}
+
+slider:visual-focus > handle,
+rangeslider > handle:active-focus {
+    outline: var(--focus-outline);
+}
+
+slider:pressed > handle,
+rangeslider > handle:pressed {
+    background-color: var(--mk-fg);
+}
+
+/* ---- menus, popups, tooltips ------------------------------------------ */
+
+menu,
+popup {
+    background-color: var(--mk-bg2);
+    border: 1px solid var(--mk-border);
+    border-radius: 10px;
+    box-shadow: 0px 8px 24px 0px rgba(0, 0, 0, 0.45);
+}
+
+menu {
+    padding: 5px;
+}
+
+menuitem {
+    height: 28px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    padding-left: 10px;
+    padding-right: 10px;
+    border-radius: 6px;
+
+    &:hovered,
+    &.with-submenu:highlighted {
+        background-color: var(--mk-selection);
+        border: none;
+    }
+
+    &:pressed,
+    &.with-submenu:pressed {
+        background-color: var(--mk-selection);
+        border: none;
+        color: var(--mk-fg);
+    }
+
+    shortcuttext {
+        color: var(--mk-faint);
+    }
+}
+
+menuseparator {
+    background-color: var(--mk-border);
+    inset: 4px;
+
+    &.with-title {
+        color: var(--mk-muted);
+        border-bottom: none;
+        background-color: transparent;
+    }
+}
+
+menubaritem {
+    border-radius: 6px;
+
+    &:hovered,
+    &:highlighted {
+        background-color: var(--mk-hover);
+        border: none;
+    }
+
+    &:pressed {
+        background-color: var(--mk-press);
+        color: var(--mk-fg);
+    }
+}
+
+tooltip {
+    background-color: var(--mk-bg3);
+    border: 1px solid var(--mk-border);
+    border-radius: 8px;
+    color: var(--mk-fg-soft);
+    box-shadow: 0px 4px 16px 0px rgba(0, 0, 0, 0.4);
+}
+
+dialog {
+    border-radius: 12px;
+    border: 1px solid var(--mk-border);
+}
+
+/* ---- frames ----------------------------------------------------------- */
+
+groupbox {
+    border-radius: var(--corner-radius);
+}
+
+/* ---- check boxes, radio buttons, switches ------------------------------ */
+/* A dark well with a clear edge; checked fills with the control blue and carries a light mark. */
+
+checkbox,
+checkdelegate,
+radiobutton,
+radiodelegate {
+    & > indicator {
+        width: 16px;
+        height: 16px;
+        background-color: var(--mk-bg0);
+        border: 1px solid var(--mk-border-strong);
+        border-radius: 4px;
+    }
+
+    &:hovered > indicator {
+        border-color: mix({{border_strong}}, {{fg}}, 0.3);
+    }
+
+    &:checked > indicator,
+    &.indeterminate > indicator {
+        background-color: {{control_fill}};
+        border-color: {{control_fill}};
+    }
+
+    &:checked:hovered > indicator {
+        background-color: mix({{control_fill}}, {{fg}}, 0.1);
+        border-color: mix({{control_fill}}, {{fg}}, 0.1);
+    }
+
+    &:visual-focus > indicator {
+        outline: var(--focus-outline);
+    }
+
+    &:disabled {
+        color: var(--mk-faint);
+
+        & > indicator {
+            background-color: var(--mk-bg1);
+            border: 1px solid var(--mk-bg3);
+        }
+    }
+
+    &:checked:disabled > indicator {
+        background-color: var(--mk-bg3);
+        border-color: var(--mk-bg3);
+        background-image-mask-color: var(--mk-faint);
+    }
+}
+
+checkbox,
+checkdelegate {
+    &:checked > indicator {
+        background-image: url("../images/checkmark.svg") mask var(--mk-fg);
+    }
+
+    &.indeterminate > indicator {
+        background-image: url("../images/indeterminate.svg") mask var(--mk-fg);
+    }
+}
+
+radiobutton,
+radiodelegate {
+    & > indicator {
+        border-radius: 8px;
+    }
+
+    &:checked > indicator {
+        background-image: url("../images/radio.svg") mask var(--mk-fg);
+    }
+}
+
+/* in a menu the box would be noise: only the mark shows, as on the Mac */
+menuitem {
+    & > indicator,
+    &:hovered > indicator,
+    &:checked > indicator,
+    &:disabled > indicator {
+        background-color: transparent;
+        border: none;
+        outline: none;
+    }
+
+    &:checked > indicator {
+        background-image: url("../images/checkmark.svg") mask var(--mk-fg);
+    }
+
+    &.exclusive:checked > indicator {
+        background-image: url("../images/radio.svg") mask var(--mk-fg);
+    }
+
+    &:checked:disabled > indicator {
+        background-image-mask-color: var(--mk-faint);
+    }
+}
+
+switch,
+switchdelegate {
+    & > indicator {
+        width: 32px;
+        height: 18px;
+        border-radius: 9px;
+        background-color: var(--mk-bg3);
+        border: 1px solid var(--mk-border-strong);
+
+        & > handle {
+            width: 12px;
+            height: 12px;
+            margin: 2px;
+            border-radius: 6px;
+            background-color: var(--mk-fg-soft);
+            border: none;
+            box-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.4);
+        }
+    }
+
+    &:hovered > indicator {
+        border-color: mix({{border_strong}}, {{fg}}, 0.3);
+
+        & > handle {
+            border: none;
+            background-color: var(--mk-fg);
+        }
+    }
+
+    &:checked > indicator {
+        background-color: {{control_fill}};
+        border-color: {{control_fill}};
+
+        & > handle {
+            background-color: var(--mk-fg);
+        }
+    }
+
+    &:visual-focus > indicator {
+        outline: var(--focus-outline);
+
+        & > handle {
+            outline: none;
+        }
+    }
+
+    &:disabled {
+        color: var(--mk-faint);
+
+        & > indicator {
+            background-color: var(--mk-bg1);
+            border-color: var(--mk-bg3);
+
+            & > handle {
+                background-color: var(--mk-faint);
+                border: none;
+            }
+        }
+    }
+}
+
+/* ---- spin boxes: the step buttons are part of the field, not boxes in it -- */
+
+spinbox > indicator {
+    color: var(--mk-muted);
+    icon-color: var(--mk-muted);
+    border: none;
+    border-radius: 6px;
+
+    &:hovered,
+    &:pressed {
+        border: none;
+        color: var(--mk-fg);
+        icon-color: var(--mk-fg);
+    }
+
+    &:hovered { background-color: var(--mk-hover); }
+    &:pressed { background-color: var(--mk-press); }
+
+    &.decrease,
+    &.decrease:hovered,
+    &.decrease:pressed {
+        border: none;
+        border-radius: 6px;
+    }
+
+    &.increase,
+    &.increase:hovered,
+    &.increase:pressed {
+        border: none;
+        border-radius: 6px;
+    }
+
+    &:disabled {
+        color: var(--mk-faint);
+        icon-color: var(--mk-faint);
+    }
+}
+
+spinbox.constrained > indicator {
+    &:hovered,
+    &:pressed {
+        background: none;
+        icon-color: var(--mk-fg);
+    }
+}
+
+combobox > indicator {
+    icon-color: var(--mk-muted);
+}
+
+combobox.editable,
+combobox.flat.editable {
+    &:pressed > indicator {
+        icon-color: var(--mk-fg);
+    }
+}
+
+popup.combobox {
+    background-color: var(--mk-bg2);
+    border-radius: 10px;
+
+    itemviewitem:highlighted,
+    itemdelegate:highlighted,
+    menuitem:hovered {
+        background-color: var(--mk-selection);
+        border: none;
+    }
+}
+
+/* split buttons: the arrow part gets the same soft fill, no frame */
+toolbutton.with-menu-button > indicator,
+button.with-menu-button > indicator {
+    border: none;
+    border-left: 1px solid var(--mk-border);
+
+    &:hovered {
+        border: none;
+        border-left: 1px solid var(--mk-border);
+        background-color: var(--mk-hover);
+    }
+}
+
+/* ---- trees, tables and their headers ---------------------------------- */
+
+treeviewdelegate,
+tableviewdelegate {
+    background-color: transparent;
+
+    &.alternating-colors {
+        background-color: modify-color({{fg}} set-alpha 0.025);
+    }
+
+    &:hovered,
+    &:active-focus {
+        border: none;
+        background-color: var(--mk-hover);
+    }
+
+    &:visual-focus {
+        outline: 1px solid modify-color({{accent}} set-alpha 0.45);
+    }
+
+    &:highlighted,
+    &.selected {
+        border: none;
+        background-color: var(--mk-selection);
+        color: var(--mk-fg);
+    }
+
+    &.selected > label {
+        color: var(--mk-fg);
+    }
+
+    &.editing {
+        border: 1px solid var(--mk-accent);
+    }
+
+    & > indicator {
+        color: var(--mk-muted);
+    }
+
+    &:disabled {
+        color: var(--mk-faint);
+        background-color: transparent;
+    }
+}
+
+headerviewdelegate {
+    background-color: var(--view-background-color);
+    color: var(--mk-muted);
+    border: none;
+    border-bottom: 1px solid var(--mk-border);
+    border-right: 1px solid modify-color({{fg}} set-alpha 0.06);
+
+    &:hovered {
+        background-color: var(--mk-hover);
+        color: var(--mk-fg);
+    }
+
+    & > indicator {
+        color: var(--mk-muted);
+    }
+
+    &:disabled {
+        border: none;
+        border-bottom: 1px solid var(--mk-bg3);
+        background-color: var(--view-background-color);
+        color: var(--mk-faint);
+    }
+}
+
+selectionrectangle {
+    color: var(--mk-selection);
+    border: 1px solid var(--mk-accent);
+    background-color: modify-color({{accent}} set-alpha 0.18);
+    border-radius: 6px;
+}
+
+selectionrectanglehandle {
+    background-color: var(--mk-fg-soft);
+    border: none;
+}
+
+/* ---- non-document tabs (settings pages, dialogs) ---------------------- */
+/* Same language as the document tabs: no boxes, the open one lifted with an accent edge. */
+
+tabbar.immutable {
+    background-color: transparent;
+}
+
+tabbutton.immutable {
+    background-color: transparent;
+    color: var(--mk-muted);
+    border: none;
+    border-radius: 0px;
+
+    &[direction="top"],
+    &[direction="bottom"],
+    &[direction="left"],
+    &[direction="right"] {
+        border: none;
+    }
+
+    &:hovered {
+        background-color: var(--mk-hover);
+        color: var(--mk-fg);
+    }
+
+    &:checked {
+        background-color: var(--view-background-color);
+        color: var(--mk-fg);
+        border: 1px solid var(--mk-border);
+
+        &[direction="top"] {
+            border-bottom: none;
+            border-top: 2px solid var(--mk-accent);
+            border-top-left-radius: 7px;
+            border-top-right-radius: 7px;
+        }
+
+        &[direction="bottom"] {
+            border-top: none;
+            border-bottom: 2px solid var(--mk-accent);
+            border-bottom-left-radius: 7px;
+            border-bottom-right-radius: 7px;
+        }
+
+        &[direction="left"] {
+            border-right: none;
+            border-left: 2px solid var(--mk-accent);
+            border-top-left-radius: 7px;
+            border-bottom-left-radius: 7px;
+        }
+
+        &[direction="right"] {
+            border-left: none;
+            border-right: 2px solid var(--mk-accent);
+            border-top-right-radius: 7px;
+            border-bottom-right-radius: 7px;
+        }
+    }
+}
+
+tabscrollbutton {
+    color: var(--mk-muted);
+    icon-color: var(--mk-muted);
+}
+
+/* ---- bars, separators, menubar ---------------------------------------- */
+
+menubar {
+    background-color: var(--window-background-color);
+
+    .inactive & {
+        background-color: var(--window-background-color);
+    }
+}
+
+toolseparator,
+toolbar > separator {
+    background-color: var(--mk-border);
+}
+
+progressbar:disabled {
+    background-color: var(--mk-bg2);
+    border: none;
+
+    & > track,
+    & > chunk {
+        background-color: var(--mk-bg3);
+        border: none;
+    }
+}
+
+slider,
+rangeslider {
+    & > tickmark {
+        background-color: var(--mk-border-strong);
+
+        &.active {
+            background-color: var(--mk-accent);
+        }
+    }
+
+    &:disabled {
+        background-color: var(--mk-bg2);
+        border: none;
+
+        & > fill {
+            background-color: var(--mk-bg3);
+            border: none;
+        }
+
+        & > handle {
+            background-color: var(--mk-faint);
+            border: none;
+            box-shadow: none;
+        }
+    }
+}
+
+dial {
+    background-color: var(--mk-bg3);
+    border: 1px solid var(--mk-border);
+
+    &:hovered {
+        background-color: mix({{bg3}}, {{fg}}, 0.06);
+        border-color: var(--mk-border-strong);
+    }
+
+    &:pressed {
+        border-color: var(--mk-accent);
+    }
+
+    & > handle {
+        width: 14px;
+        height: 14px;
+        border-radius: 7px;
+        background-color: var(--mk-fg-soft);
+        border: none;
+
+        &:hovered { background-color: var(--mk-fg); }
+        &:pressed { background-color: var(--mk-accent); }
+    }
+}
+
+/* ---- Kirigami: cards, chips, messages, navigation --------------------- */
+
+card {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    padding-left: 12px;
+    padding-right: 12px;
+    border-radius: 10px;
+    box-shadow: 0px 2px 8px 0px rgba(0, 0, 0, 0.25);
+}
+
+chip {
+    border-radius: 6px;
+    border: 1px solid var(--mk-border);
+    color: var(--mk-fg-soft);
+
+    &:hovered {
+        border-color: var(--mk-border-strong);
+    }
+
+    &:pressed {
+        border-color: var(--mk-selection);
+        background-color: var(--mk-selection);
+    }
+}
+
+/* messages: a tint of their meaning, never a loud frame */
+inlinemessage {
+    border-radius: 8px;
+    background-color: mix({{bg2}}, {{accent}}, 0.08);
+    border: 1px solid mix({{bg2}}, {{accent}}, 0.28);
+
+    &[type="positive"] {
+        background-color: mix({{bg2}}, {{positive}}, 0.07);
+        border: 1px solid mix({{bg2}}, {{positive}}, 0.25);
+    }
+
+    &[type="warning"] {
+        background-color: mix({{bg2}}, {{neutral}}, 0.07);
+        border: 1px solid mix({{bg2}}, {{neutral}}, 0.25);
+    }
+
+    &[type="error"] {
+        background-color: mix({{bg2}}, {{negative}}, 0.07);
+        border: 1px solid mix({{bg2}}, {{negative}}, 0.25);
+    }
+}
+
+navigationtabbutton {
+    border: none;
+
+    &:hovered {
+        background-color: var(--mk-hover);
+    }
+
+    &:pressed {
+        background-color: var(--mk-press);
+        border: none;
+    }
+
+    &:checked {
+        background-color: var(--mk-checked);
+        border: none;
+        color: var(--mk-fg);
+    }
+}
+
+overlay {
+    background-color: rgba(0, 0, 0, 0.35);
+}
+
+overlay.modal {
+    background-color: rgba(0, 0, 0, 0.45);
+}
+
+/* the date picker: the selected day is a tint, today a ring */
+monthgrid label {
+    &:highlighted {
+        background-color: var(--mk-selection);
+        color: var(--mk-fg);
+    }
+}

@@ -114,7 +114,7 @@ PlasmoidItem {
         id: compact
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-        Layout.minimumWidth: column.implicitWidth + 28
+        Layout.minimumWidth: Math.max(timeLabel.implicitWidth, marks.implicitWidth) + 28
         Layout.preferredWidth: Layout.minimumWidth
         Layout.fillHeight: true
 
@@ -153,41 +153,39 @@ PlasmoidItem {
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
         }
 
-        // Date, time and the window marks are centred as one block. With no windows the
-        // marks take no room at all, so the time alone sits in the exact middle.
-        ColumnLayout {
-            id: column
+        // The time always sits in the exact middle of the pill. The window marks do not take
+        // part in the layout: they rest on the pill's lower edge, like a status line under it,
+        // so opening or closing a window never moves the text.
+        PC3.Label {
+            id: timeLabel
             anchors.centerIn: parent
+            textFormat: Text.StyledText
+            text: (Plasmoid.configuration.showDate
+                   ? Qt.locale().toString(root.now, "ddd d MMM")
+                     + " <font color=\"{{muted}}\">\u00b7</font> " : "")
+                  + Qt.locale().toString(root.now, "HH:mm")
+            font.weight: Font.Medium
+            font.features: { "tnum": 1 }
+        }
+
+        Row {
+            id: marks
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 3
             spacing: 4
-
-            PC3.Label {
-                Layout.alignment: Qt.AlignHCenter
-                textFormat: Text.StyledText
-                text: (Plasmoid.configuration.showDate
-                       ? Qt.locale().toString(root.now, "ddd d MMM")
-                         + " <font color=\"{{muted}}\">\u00b7</font> " : "")
-                      + Qt.locale().toString(root.now, "HH:mm")
-                font.weight: Font.Medium
-                font.features: { "tnum": 1 }
-            }
-
-            Row {
-                id: marks
-                Layout.alignment: Qt.AlignHCenter
-                visible: implicitWidth > 0
-                spacing: 4
-                Repeater {
-                    model: tasksModel
-                    delegate: Rectangle {
-                        required property var model
-                        visible: !model.IsLauncher
-                        readonly property bool current: root.isCurrentApp(model)
-                        width: current ? 12 : 3
-                        height: 3
-                        radius: 1.5
-                        color: current ? Kirigami.Theme.focusColor : "{{muted}}"
-                        Behavior on width { NumberAnimation { duration: Kirigami.Units.shortDuration } }
-                    }
+            Repeater {
+                model: tasksModel
+                delegate: Rectangle {
+                    required property var model
+                    visible: !model.IsLauncher
+                    readonly property bool current: root.isCurrentApp(model)
+                    width: current ? 12 : 3
+                    height: 2
+                    radius: 1
+                    color: current ? Kirigami.Theme.focusColor : "{{muted}}"
+                    opacity: current ? 1 : 0.7
+                    Behavior on width { NumberAnimation { duration: Kirigami.Units.shortDuration } }
                 }
             }
         }

@@ -153,12 +153,15 @@ confirmed on the target machine yet; confirm them there and drop the marker.
 - Path: `~/.local/share/icons/<Name>-cursors/` with `index.theme` (`[Icon Theme] Name=, Inherits=breeze_cursors`)
   and `cursors/` (XCursor binaries built with `xcursorgen` from PNGs - `xcursorgen` is in the distro's
   x11 utils package; document it as a build-time tool).
-- Plasma 6.2+ also supports SVG cursors in `cursors_scalable/<cursor>/` with a `metadata.json` per cursor
-  (hotspot, nominal size, frames) **(verify format on the installed version: look at
-  `/usr/share/icons/breeze_cursors/cursors_scalable/`)**. Ship both: XCursor for X11/older apps, SVG for
-  crisp scaling.
+- Plasma 6.2+ SVG cursors (verified on 6.8.1, 2026-12-11): `cursors_scalable/<cursor>/` holds the
+  frames and a `metadata.json`, a list with one object per frame: `filename`, `hotspot_x`, `hotspot_y`
+  (in SVG units), `nominal_size` (Breeze: 32x32 SVGs, nominal 24) and, for animations, `delay` (ms).
+  KWin draws the cursor for Wayland clients, so a theme with only `cursors_scalable/` works; X11 apps
+  under XWayland need `cursors/` and otherwise take the `Inherits` theme. This repo ships SVG only
+  (no `xcursorgen`).
 - Cursor names follow freedesktop + aliases (`default`/`left_ptr`, `pointer`/`hand2`, `text`/`xterm`,
-  ...); use symlinks for aliases.
+  ...); Breeze links its aliases (`ls -l /usr/share/icons/breeze_cursors/cursors_scalable`), this repo
+  copies them so the build also works on Windows.
 - Apply: `plasma-apply-cursortheme <Name>-cursors`.
 
 ## 7. Konsole
@@ -202,7 +205,25 @@ confirmed on the target machine yet; confirm them there and drop the marker.
 - KWin built-in effects (blur, wobbly, magic lamp, ...) are toggled the same way under `[Plugins]`;
   their parameters live in `kwinrc [Effect-<name>]`. These are first-party, so allowed.
 
-## 11. SDDM (root)
+## 11. Login screen (root)
+
+### Plasma Login Manager (Fedora 45: verified 2026-12-11)
+
+- Fedora 45 runs `plasmalogin.service` (package `plasma-login-manager`), not SDDM. There are **no theme
+  packages**: the greeter (`/usr/libexec/plasma-login-greeter`) is a Plasma session of user
+  `plasmalogin` (home `/var/lib/plasmalogin`) that reads its own `~/.config/kdeglobals` and `plasmarc`.
+- System Settings → Login Screen → *Apply Plasma Settings* copies the user's colour scheme (the full
+  `[Colors:*]` groups + `ColorScheme`), fonts, `Xft*` rendering, `widgetStyle`, `[Icons] Theme`,
+  `plasmarc [Theme] name`, cursor (`kcminputrc`), locale and screen layout into that config. Theme and
+  font files must be **system-wide** (`/usr/local/share/...`), the greeter cannot read `$HOME`.
+- Wallpaper (*Configure Appearance…*): the image is copied to `/var/lib/plasmalogin/wallpapers/` and
+  `/etc/plasmalogin.conf` gets `[Greeter][Wallpaper][org.kde.image][General] Image=file://...`.
+- Writing the greeter's files as root: `runuser -u plasmalogin -- env HOME=/var/lib/plasmalogin
+  kwriteconfig6 --file /var/lib/plasmalogin/.config/<file> ...` keeps owner and mode.
+- Test: `/usr/libexec/plasma-login-greeter --test` shows the greeter in a window (gray background in
+  test mode); the real check is a logout.
+
+### SDDM (other distributions)
 
 - `/usr/share/sddm/themes/<Name>/`: `metadata.desktop`, `theme.conf`, `Main.qml` (start from
   `/usr/share/sddm/themes/breeze/`, which imports Plasma components - fine since Plasma is installed).
@@ -236,7 +257,7 @@ All items here are **(verify)** until checked on the machine.
 - SELinux is enforcing: files copied into `/usr/share/...` by the `--system` step need
   `sudo restorecon -R <dir>`, otherwise the greeter may fail to read them.
 - No X11 session: the KWin unit is `plasma-kwin_wayland`; XCursor files are still used by XWayland apps.
-- Build-time packages, if needed: `xcursorgen` (cursors), `python3` is preinstalled.
+- Build-time packages: none; `python3` is preinstalled (cursors are SVG, no `xcursorgen`).
 
 ## Reload cheat sheet
 

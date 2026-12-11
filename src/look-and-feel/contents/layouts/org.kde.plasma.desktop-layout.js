@@ -10,7 +10,7 @@ var panel = new Panel("org.kde.panel");
 panel.location = "top";
 panel.height = {{panel_height}};
 panel.hiding = "none";
-try { panel.floating = false; } catch (e) {}
+try { panel.floating = true; } catch (e) {}   // a gap on the left, right and top
 try { panel.lengthMode = "fill"; } catch (e) {}
 
 var kickoff = panel.addWidget("org.kde.plasma.kickoff");

@@ -1,0 +1,12 @@
+/*
+ * my-kde application style for Union.
+ *
+ * Breeze (Union) ships with Plasma and covers every widget; this style imports it and then
+ * restyles what carries the look. Anything we do not restyle keeps working and keeps
+ * following KDE's fixes. install.sh writes the real path of the installed Breeze style
+ * in place of @BREEZE_CSS@.
+ */
+
+@import "@BREEZE_CSS@/style.css";
+
+@import "overrides.css";

@@ -6,8 +6,9 @@
 #   ./install.sh --dry-run          show what would happen, touch nothing
 #   ./install.sh --no-apply         install files, do not change the active theme
 #   ./install.sh --layout           also replace the panel layout (backs up the old one)
-#   ./install.sh --system           login screen (asks for sudo)  [not yet implemented]
+#   ./install.sh --system           also theme the login screen (asks for sudo once)
 #   ./install.sh --uninstall        remove what was installed, restore previous settings
+#                                   (with --system: the login screen too)
 #   ./install.sh --list             list components
 #
 # Everything goes to ~/.local/share and ~/.config. Every file written is recorded in
@@ -27,7 +28,7 @@ STATE="${XDG_STATE_HOME:-$HOME/.local/state}/$NAME"
 MANIFEST="$STATE/manifest"
 BACKUP="$STATE/backup"
 
-ALL_COMPONENTS=(fonts colors plasma decoration icons konsole kate wallpaper plasmoids lookandfeel settings)
+ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons cursors konsole kate wallpaper plasmoids lookandfeel settings)
 
 DRY_RUN=0
 APPLY=1
@@ -181,8 +182,13 @@ kwin_reconfigure_effect() { run "$QDBUS" org.kde.KWin /Effects org.kde.kwin.Effe
 c_fonts() {
     install_tree "$BUILD/fonts/$NAME" "$DATA/fonts/$NAME"
     if (( CHANGED )); then run fc-cache -f "$DATA/fonts/$NAME" >/dev/null; fi
+    # rendering, through fontconfig so every toolkit draws text the same way
+    install_tree "$BUILD/fonts/60-$NAME.conf" "$CONF/fontconfig/conf.d/60-$NAME.conf"
     (( APPLY )) || return 0
-    local ui mono
+    setcfg kdeglobals General XftAntialias "true"
+    setcfg kdeglobals General XftHintStyle "hintslight"
+    setcfg kdeglobals General XftSubPixel "none"
+    local ui
     ui="$(python3 -c 'import json;p=json.load(open("'"$REPO"'/palette/my-kde.json"));f=p["fonts"];print(f["ui"],f["ui_size"],f["small_size"],f["mono"],f["mono_size"],sep="|")')"
     IFS='|' read -r UI_FONT UI_SIZE SMALL_SIZE MONO_FONT MONO_SIZE <<< "$ui"
     local tail=",-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
@@ -224,6 +230,22 @@ c_plasma() {
         run plasma-apply-desktoptheme "$NAME" >/dev/null
         ok "applied"
     fi
+    panel_float
+}
+
+# The my-kde bar floats: a gap on the left, right and top, rounded, with a soft shadow. Applies to
+# any panel holding our clock drawer (the panels --layout made, or one the user built with it).
+# The previous value is saved once, so --uninstall can put it back.
+panel_float() {
+    (( APPLY )) || return 0
+    local js out
+    js='var o=[];panels().forEach(function(p){if(p.widgets("org.mykde.clockdrawer").length){o.push(p.id+"="+(p.floating?1:0));p.floating=true;}});print(o.join(" "));'
+    if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<float the my-kde bar>"; return 0; fi
+    out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" 2>/dev/null || true)"
+    [[ -n "$out" ]] || return 0
+    [[ -e "$STATE/panel-floating.orig" ]] || printf '%s\n' "$out" > "$STATE/panel-floating.orig"
+    [[ "$out" == *"=0"* ]] && ok "the bar floats now"
+    return 0
 }
 
 c_decoration() {
@@ -250,6 +272,53 @@ c_decoration() {
     fi
 }
 
+# The Breeze (Union) style our application style is layered on, and the Union input format it
+# speaks. Printed as "DIR|VERSION"; nothing when Union is not installed.
+union_breeze() {
+    local d IFS=:
+    for d in ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
+        if [[ -f "$d/union/styles/breeze/contents/css/style.css" ]]; then
+            local v
+            v="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("input-version",""))' \
+                 "$d/union/styles/breeze/metadata.json" 2>/dev/null || true)"
+            printf '%s|%s\n' "$d/union/styles/breeze/contents/css" "$v"
+            return 0
+        fi
+    done
+}
+
+c_appstyle() {
+    # Our application style is CSS for Union, Plasma's style engine, layered on the Breeze (Union)
+    # style that ships with Plasma. Without Union, or when Union's CSS format moved on from the one
+    # this was written for, applications keep the classic Breeze style: the theme degrades to plain
+    # Breeze, it never breaks an application.
+    local found dir ver want
+    found="$(union_breeze)"
+    IFS='|' read -r dir ver <<< "$found"
+    want="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["input-version"])' "$BUILD/union/$NAME/metadata.json")"
+    if [[ -z "$dir" ]] || ! command -v union-styletool >/dev/null 2>&1; then
+        warn "Union is not installed, applications keep the Breeze style (Fedora: sudo dnf install plasma-union)"
+        (( APPLY )) && setcfg kdeglobals KDE widgetStyle Breeze
+        return 0
+    fi
+    if [[ "$ver" != "$want" ]]; then
+        warn "Union's CSS format is version ${ver:-unknown}, this style is written for $want; applications keep the Breeze style"
+        (( APPLY )) && setcfg kdeglobals KDE widgetStyle Breeze
+        return 0
+    fi
+    # the import of Breeze needs its real path on this machine
+    local tmp stage
+    tmp="$(mktemp -d)"; stage="$tmp/$NAME"
+    cp -r "$BUILD/union/$NAME" "$stage"
+    sed -i "s|@BREEZE_CSS@|$dir|" "$stage/contents/css/style.css"
+    install_tree "$stage" "$DATA/union/styles/$NAME"
+    rm -rf "$tmp"
+    (( APPLY )) || return 0
+    setcfg kdeglobals KDE unionStyle "$NAME" breeze
+    setcfg kdeglobals KDE widgetStyle Union
+    if (( CHANGED )); then ok "applied (running applications switch over; restart one if it does not)"; fi
+}
+
 c_icons() {
     install_tree "$BUILD/icons/$NAME" "$DATA/icons/$NAME"
     (( APPLY )) || return 0
@@ -265,11 +334,33 @@ c_icons() {
     fi
 }
 
+c_cursors() {
+    # scalable (SVG) cursors, drawn by KWin; X11 apps fall back to Breeze through Inherits
+    install_tree "$BUILD/cursors/$NAME-cursors" "$DATA/icons/$NAME-cursors"
+    (( APPLY )) || return 0
+    local before; before="$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme || true)"
+    setcfg kcminputrc Mouse cursorTheme "$NAME-cursors" breeze_cursors >/dev/null
+    if (( CHANGED )) || [[ "$before" != "$NAME-cursors" ]]; then
+        run plasma-apply-cursortheme "$NAME-cursors" >/dev/null 2>&1 || true
+        ok "applied"
+    fi
+}
+
 c_konsole() {
     install_tree "$BUILD/konsole/$NAME.colorscheme" "$DATA/konsole/$NAME.colorscheme"
     install_tree "$BUILD/konsole/$NAME.profile" "$DATA/konsole/$NAME.profile"
+    install_tree "$BUILD/konsole/$NAME-tab-close.svg" "$DATA/konsole/$NAME-tab-close.svg"
+    install_tree "$BUILD/konsole/$NAME-tab-close-hover.svg" "$DATA/konsole/$NAME-tab-close-hover.svg"
+    # the style sheet names its images by absolute path
+    local tmp; tmp="$(mktemp -d)"
+    sed "s|@KONSOLE_DIR@|$DATA/konsole|g" "$BUILD/konsole/$NAME-tabs.css" > "$tmp/$NAME-tabs.css"
+    install_tree "$tmp/$NAME-tabs.css" "$DATA/konsole/$NAME-tabs.css"
+    rm -rf "$tmp"
     (( APPLY )) || return 0
     setcfg konsolerc "Desktop Entry" DefaultProfile "$NAME.profile"
+    # tabs: the open one takes the terminal's colour (new windows pick this up)
+    setcfg konsolerc TabBar TabBarUseUserStyleSheet "true" "false"
+    setcfg konsolerc TabBar TabBarUserStyleSheetFile "file://$DATA/konsole/$NAME-tabs.css"
 }
 
 c_kate() {
@@ -340,7 +431,6 @@ c_lookandfeel() {
 c_settings() {
     # small behaviour settings that belong to the look
     (( APPLY )) || return 0
-    setcfg kdeglobals KDE widgetStyle Breeze
     setcfg kdeglobals KDE AnimationDurationFactor "0.8"
     setcfg kwinrc Plugins blurEnabled "true"
     setcfg kwinrc Plugins contrastEnabled "true"
@@ -349,6 +439,9 @@ c_settings() {
     # The launcher sits in the top-left corner, so that corner must not also open Overview:
     # reaching for the launcher would trigger it. Overview stays on Meta+W.
     setcfg kwinrc Effect-overview BorderActivate "9"
+    # nothing bounces or blinks for attention: launch feedback is the plain busy pointer
+    setcfg klaunchrc BusyCursorSettings Bouncing "false"
+    setcfg klaunchrc BusyCursorSettings Blinking "false"
     if (( CHANGED )); then
         kwin_reconfigure
         kwin_reconfigure_effect overview
@@ -449,7 +542,7 @@ uninstall() {
     CURRENT="uninstall"
     [[ -s "$MANIFEST" || -s "$BACKUP" ]] || { warn "nothing recorded, nothing to remove"; return 0; }
     # settings first, so the old theme names are back before files disappear
-    local line id old file groups key args g
+    local id old file groups key args g
     while IFS=$'\t' read -r id old; do
         [[ -n "$id" ]] || continue
         IFS='|' read -r file groups key <<< "$id"
@@ -495,6 +588,10 @@ uninstall() {
         run "$changer" "$other" >/dev/null 2>&1 || true
         run "$changer" "$icons" >/dev/null 2>&1 || true
     fi
+    # the cursor is pushed to the session, not only read from kcminputrc
+    local cursor
+    cursor="$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme --default breeze_cursors)"
+    [[ "$cursor" != "$NAME-cursors" ]] && { run plasma-apply-cursortheme "$cursor" >/dev/null 2>&1 || true; }
     # files go before the shell restarts, so it does not start against half-removed packages
     run systemctl --user stop plasma-plasmashell.service
     if [[ -f "$STATE/layout-applied" && -f "$STATE/plasma-org.kde.plasma.desktop-appletsrc.orig" ]]; then
@@ -515,6 +612,15 @@ uninstall() {
     if [[ -n "$wp" ]]; then
         sleep 3   # the shell has to be up to take a wallpaper
         run plasma-apply-wallpaperimage "${wp#file://}" >/dev/null 2>&1 || warn "could not put back wallpaper ${wp#file://}"
+    fi
+    # the bar's floating setting, as it was
+    if [[ -s "$STATE/panel-floating.orig" ]]; then
+        local pair js=""
+        for pair in $(cat "$STATE/panel-floating.orig"); do
+            js+="var p=panelById(${pair%%=*});if(p)p.floating=$([[ ${pair#*=} == 1 ]] && echo true || echo false);"
+        done
+        (( DRY_RUN )) || sleep 2
+        run "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" >/dev/null 2>&1 || true
     fi
     # desktops the layout added: remove the last ones (their windows move to the others)
     if [[ -f "$STATE/desktops.orig" ]]; then
@@ -554,12 +660,178 @@ snapshot_once() {
     step "saved your current panels, wallpaper and look-and-feel defaults"
 }
 
+# ------------------------------------------------------------------ login screen (root)
+#
+# Fedora 45 logs in with Plasma Login Manager. It has no theme packages: its greeter is a small
+# Plasma session of the `plasmalogin` user, reading that user's own kdeglobals and plasmarc, and the
+# wallpaper set in /etc/plasmalogin.conf. Theme and font files must be installed system-wide for it
+# to see them. So --system puts copies of the installed my-kde files in /usr/local/share, writes the
+# same settings System Settings' "Apply Plasma Settings" would, and sets the login wallpaper.
+# Everything it changes is backed up once in /var/lib/my-kde and listed in /var/lib/my-kde/manifest;
+# `--uninstall --system` puts it all back.
+
+SYS_SHARE=/usr/local/share
+SYS_STATE=/var/lib/my-kde
+
+# Runs as root (sent through sudo with declare -f). $1 install|uninstall, $2 the staging dir.
+sys_root() {
+    set -euo pipefail
+    local mode="$1" stage="$2" share=/usr/local/share state=/var/lib/my-kde
+    local home=/var/lib/plasmalogin conf=/etc/plasmalogin.conf
+    as_greeter() { runuser -u plasmalogin -- env HOME="$home" XDG_CONFIG_HOME="$home/.config" "$@"; }
+    if [[ "$mode" == uninstall ]]; then
+        [[ -d "$state" ]] || { echo "nothing recorded"; return 0; }
+        local f
+        for f in kdeglobals plasmarc kcminputrc; do
+            if [[ -f "$state/greeter/$f" ]]; then
+                install -o plasmalogin -g plasmalogin -m 600 "$state/greeter/$f" "$home/.config/$f"
+            elif [[ -e "$state/greeter/$f.absent" ]]; then
+                rm -f "$home/.config/$f"
+            fi
+        done
+        if [[ -f "$state/plasmalogin.conf" ]]; then cp "$state/plasmalogin.conf" "$conf"
+        elif [[ -e "$state/plasmalogin.conf.absent" ]]; then rm -f "$conf"; fi
+        while IFS= read -r f; do
+            [[ "$f" == "$share"/* || "$f" == "$home"/wallpapers/* ]] && rm -rf "$f"
+        done < "$state/manifest"
+        # folders this made, deepest first, if nothing else moved in
+        [[ -f "$state/dirs" ]] && sort -r "$state/dirs" | while IFS= read -r f; do rmdir "$f" 2>/dev/null || true; done
+        fc-cache -f /usr/local/share/fonts >/dev/null 2>&1 || true
+        rm -rf "$state"
+        echo "login screen back to how it was"
+        return 0
+    fi
+    # first time: keep what we are about to change
+    mkdir -p "$state/greeter"
+    touch "$state/manifest" "$state/dirs"
+    local f
+    for f in kdeglobals plasmarc kcminputrc; do
+        [[ -e "$state/greeter/$f" || -e "$state/greeter/$f.absent" ]] && continue
+        if [[ -f "$home/.config/$f" ]]; then cp "$home/.config/$f" "$state/greeter/$f"
+        else : > "$state/greeter/$f.absent"; fi
+    done
+    if [[ ! -e "$state/plasmalogin.conf" && ! -e "$state/plasmalogin.conf.absent" ]]; then
+        if [[ -f "$conf" ]]; then cp "$conf" "$state/plasmalogin.conf"; else : > "$state/plasmalogin.conf.absent"; fi
+    fi
+    # makes a folder, remembering every level that was not there yet
+    mkdirs() {
+        local d="$1" missing=()
+        while [[ ! -d "$d" ]]; do missing+=("$d"); d="$(dirname "$d")"; done
+        for d in "${missing[@]}"; do grep -qxF "$d" "$state/dirs" || echo "$d" >> "$state/dirs"; done
+        mkdir -p "$1"
+    }
+    # files: the greeter only sees system-wide ones
+    local rel
+    while IFS= read -r rel; do
+        rm -rf "${share:?}/$rel"
+        mkdirs "$(dirname "$share/$rel")"
+        cp -r "$stage/share/$rel" "$share/$rel"
+        chmod -R a+rX "$share/$rel"
+        grep -qxF "$share/$rel" "$state/manifest" || echo "$share/$rel" >> "$state/manifest"
+    done < "$stage/files"
+    fc-cache -f "$share/fonts" >/dev/null 2>&1 || true
+    command -v restorecon >/dev/null && restorecon -R "$share" >/dev/null 2>&1 || true
+    mkdirs "$home/wallpapers"
+    chown plasmalogin:plasmalogin "$home/wallpapers"
+    install -o plasmalogin -g plasmalogin -m 644 "$stage/wallpaper.jpg" "$home/wallpapers/my-kde.jpg"
+    grep -qxF "$home/wallpapers/my-kde.jpg" "$state/manifest" || echo "$home/wallpapers/my-kde.jpg" >> "$state/manifest"
+    # settings, as the greeter's own user so the files keep their owner
+    local file group key value args g
+    while IFS=$'\t' read -r file group key value; do
+        args=()
+        IFS='/' read -r -a gs <<< "$group"
+        for g in "${gs[@]}"; do args+=(--group "$g"); done
+        as_greeter kwriteconfig6 --file "$home/.config/$file" "${args[@]}" --key "$key" "$value"
+    done < "$stage/settings"
+    kwriteconfig6 --file "$conf" --group Greeter --group Wallpaper --group org.kde.image --group General \
+        --key Image "file://$home/wallpapers/my-kde.jpg"
+    echo "login screen themed"
+}
+
+system_greeter_ok() {
+    [[ -x /usr/libexec/plasma-login-greeter ]] && id plasmalogin >/dev/null 2>&1
+}
+
+system_install() {
+    CURRENT="system"
+    if ! system_greeter_ok; then
+        warn "no Plasma Login Manager here (SDDM is not supported yet); login screen left as it is"
+        return 0
+    fi
+    local need=("$DATA/plasma/desktoptheme/$NAME" "$DATA/fonts/$NAME" "$DATA/color-schemes/$NAME.colors"
+                "$DATA/icons/$NAME" "$DATA/wallpapers/$NAME/contents/lock/3840x2160.jpg")
+    local f
+    for f in "${need[@]}"; do
+        [[ -e "$f" ]] || die "install the theme for your user first (./install.sh), then --system: missing ${f/#$HOME/\~}"
+    done
+    local stage; stage="$(mktemp -d)"
+    mkdir -p "$stage/share"
+    # what goes to /usr/local/share, relative paths
+    local rels=("plasma/desktoptheme/$NAME" "fonts/$NAME" "color-schemes/$NAME.colors" "icons/$NAME")
+    [[ -d "$DATA/icons/$NAME-cursors" ]] && rels+=("icons/$NAME-cursors")
+    [[ -d "$DATA/union/styles/$NAME" ]] && rels+=("union/styles/$NAME")
+    for f in "${rels[@]}"; do
+        mkdir -p "$(dirname "$stage/share/$f")"
+        cp -r "$DATA/$f" "$stage/share/$f"
+        printf '%s\n' "$f" >> "$stage/files"
+    done
+    cp "$DATA/wallpapers/$NAME/contents/lock/3840x2160.jpg" "$stage/wallpaper.jpg"
+    # the settings "Apply Plasma Settings" would copy: colours, fonts, styles, icons
+    python3 - "$DATA/color-schemes/$NAME.colors" > "$stage/settings" <<'EOF'
+import sys
+group = None
+for line in open(sys.argv[1], encoding="utf-8"):
+    line = line.rstrip("\n")
+    if line.startswith("["):
+        group = line.strip("[]").replace("][", "/")
+        continue
+    if "=" not in line or group is None:
+        continue
+    if group.startswith(("Colors:", "ColorEffects:")) or group == "WM":
+        k, v = line.split("=", 1)
+        print("kdeglobals\t%s\t%s\t%s" % (group, k, v))
+EOF
+    local g key
+    {
+        printf 'kdeglobals\tGeneral\tColorScheme\t%s\n' "$NAME"
+        for key in font fixed menuFont toolBarFont smallestReadableFont XftAntialias XftHintStyle XftSubPixel; do
+            printf 'kdeglobals\tGeneral\t%s\t%s\n' "$key" "$(kreadconfig6 --file kdeglobals --group General --key "$key")"
+        done
+        printf 'kdeglobals\tWM\tactiveFont\t%s\n' "$(kreadconfig6 --file kdeglobals --group WM --key activeFont)"
+        printf 'kdeglobals\tKDE\twidgetStyle\t%s\n' "$(kreadconfig6 --file kdeglobals --group KDE --key widgetStyle --default Breeze)"
+        printf 'kdeglobals\tKDE\tunionStyle\t%s\n' "$(kreadconfig6 --file kdeglobals --group KDE --key unionStyle --default breeze)"
+        printf 'kdeglobals\tIcons\tTheme\t%s\n' "$NAME"
+        printf 'plasmarc\tTheme\tname\t%s\n' "$NAME"
+        printf 'kcminputrc\tMouse\tcursorTheme\t%s\n' "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme --default breeze_cursors)"
+    } >> "$stage/settings"
+    chmod -R a+rX "$stage"
+    step "login screen: files to $SYS_SHARE, settings to the greeter, wallpaper (asks for sudo)"
+    if (( DRY_RUN )); then
+        run sudo bash -c "sys_root install $stage"
+    else
+        sudo bash -c "$(declare -f sys_root); sys_root install '$stage'" || die "could not theme the login screen"
+        ok "login screen themed; you see it at the next login"
+    fi
+    rm -rf "$stage"
+}
+
+system_uninstall() {
+    CURRENT="system"
+    system_greeter_ok || return 0
+    step "login screen: put back as it was (asks for sudo)"
+    if (( DRY_RUN )); then run sudo bash -c "sys_root uninstall"; return 0; fi
+    sudo bash -c "$(declare -f sys_root); sys_root uninstall /nonexistent" || die "could not restore the login screen"
+}
+
 # ------------------------------------------------------------------ main
 
 preflight
 
 if (( UNINSTALL )); then
     uninstall
+    if (( SYSTEM )); then system_uninstall
+    elif [[ -d "$SYS_STATE" ]]; then warn "the login screen is still themed: ./install.sh --uninstall --system puts it back"
+    fi
     exit 0
 fi
 
@@ -576,7 +848,10 @@ for c in "${WANTED[@]}"; do
 done
 
 if (( LAYOUT )); then apply_layout; fi
-if (( SYSTEM )); then CURRENT="system"; warn "login screen theme is not written yet; nothing to do"; fi
+if (( SYSTEM )); then system_install
+elif [[ -d "$SYS_STATE" ]] && (( ! DRY_RUN )); then
+    CURRENT="system"; step "the login screen keeps its own copy: ./install.sh --system brings it up to date"
+fi
 
 CURRENT="done"
 if (( DRY_RUN )); then ok "dry run: nothing was changed"; else ok "my-kde is installed"; fi
