@@ -1,0 +1,9 @@
+[Unit]
+Description=my-kde: follow the global theme (watch kdeglobals)
+
+[Path]
+PathChanged=%h/.config/kdeglobals
+Unit=my-kde-follow.service
+
+[Install]
+WantedBy=default.target

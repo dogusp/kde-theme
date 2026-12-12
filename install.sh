@@ -30,13 +30,14 @@ STATE="${XDG_STATE_HOME:-$HOME/.local/state}/$NAME"
 MANIFEST="$STATE/manifest"
 BACKUP="$STATE/backup"
 
-ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons konsole kate vscode wallpaper plasmoids switcher dolphin lookandfeel settings)
+ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons konsole kate vscode jetbrains wallpaper plasmoids switcher dolphin lookandfeel settings follow)
 
 DRY_RUN=0
 APPLY=1
 LAYOUT=0
 SYSTEM=0
 UNINSTALL=0
+RESTART_SHELL=0   # set when widget code or the application style changed: the shell loads them only at start
 VARIANT=""      # dark | light; empty: the one last applied (STATE/variant), else dark
 WANTED=()
 
@@ -339,6 +340,11 @@ c_appstyle() {
     done
     rm -rf "$tmp"
     (( APPLY )) || return 0
+    # Union keeps compiled styles in ~/.cache/union; after a variant switch the shell kept drawing its
+    # menus from the other variant's entry (dark menus with light text)
+    local was; was="$(kreadconfig6 --file kdeglobals --group KDE --key unionStyle || true)"
+    # (the shell never reloads its style: it restarts at the end)
+    if (( CHANGED )) || [[ "$was" != "$PKG" ]]; then run rm -rf "$CACHE/union"; RESTART_SHELL=1; fi
     setcfg kdeglobals KDE unionStyle "$PKG" breeze
     setcfg kdeglobals KDE widgetStyle Union
     if (( CHANGED )); then ok "applied (running applications switch over; restart one if it does not)"; fi
@@ -376,6 +382,20 @@ c_konsole() {
     # tabs: the open one takes the terminal's colour (new windows pick this up)
     setcfg konsolerc TabBar TabBarUseUserStyleSheet "true" "false"
     setcfg konsolerc TabBar TabBarUserStyleSheetFile "file://$DATA/konsole/$PKG-tabs.css"
+    # open terminals too, where a session uses our other variant's profile
+    local other=$NAME svc ses
+    [[ "$PKG" == "$NAME" ]] && other="$NAME-light"
+    for svc in $("$QDBUS" 2>/dev/null | grep -o 'org\.kde\.konsole-[0-9]*'); do
+        for ses in $("$QDBUS" "$svc" 2>/dev/null | grep '^/Sessions/'); do
+            [[ "$("$QDBUS" "$svc" "$ses" org.kde.konsole.Session.profile 2>/dev/null)" == "$other" ]] || continue
+            run "$QDBUS" "$svc" "$ses" org.kde.konsole.Session.setProfile "$PKG" >/dev/null 2>&1 || true
+        done
+    done
+}
+
+# The name a package shows (My KDE Dark), written by tools/build.py beside the packages
+shown_name() {
+    awk -F'\t' -v id="$1" '$1 == id { print $2 }' "$BUILD/names.tsv"
 }
 
 c_kate() {
@@ -386,7 +406,7 @@ c_kate() {
     local rc
     for rc in katerc kwriterc; do
         setcfg "$rc" "KTextEditor Renderer" "Auto Color Theme Selection" "false" "true"
-        setcfg "$rc" "KTextEditor Renderer" "Color Theme" "$PKG"
+        setcfg "$rc" "KTextEditor Renderer" "Color Theme" "$(shown_name "$PKG")"
     done
 }
 
@@ -395,8 +415,8 @@ c_kate() {
 # the variant chosen here is selected in its settings.json (src/vscode/vscode.py backs up the old one).
 VSCODE_ID="mykde.my-kde-theme"
 c_vscode() {
-    local vsix="$BUILD/vscode/$NAME.vsix" cli found=0 label="$NAME" stamp
-    [[ "$VARIANT" == light ]] && label="$NAME Light"
+    local vsix="$BUILD/vscode/$NAME.vsix" cli found=0 label stamp
+    label="$(shown_name "$PKG")"
     for cli in code code-insiders codium; do
         command -v "$cli" >/dev/null 2>&1 || continue
         found=1
@@ -421,6 +441,35 @@ c_vscode() {
     done
     (( found )) || step "VS Code not installed, skipped"
     return 0
+}
+
+# JetBrains IDEs (PyCharm, RustRover, IntelliJ...): a theme plugin, data only, copied into each IDE
+# that has run once; only its theme choice is set (laf.xml, colors.scheme.xml), with "sync with OS"
+# on our two variants so a running IDE follows a dark/light switch.
+c_jetbrains() {
+    local ides
+    ides="$(python3 "$BUILD/jetbrains/jetbrains.py" list)"
+    if [[ -z "$ides" ]]; then
+        step "no JetBrains IDE has run on this machine yet, nothing to do"
+        return 0
+    fi
+    (( APPLY )) || return 0
+    if (( DRY_RUN )); then
+        step "would install the theme plugin into: $(echo "$ides" | tr '\n' ' ')"
+        return 0
+    fi
+    local path
+    while IFS= read -r path; do
+        step "write      ${path/#$HOME/\~}"
+        record "$path"
+    done < <(python3 "$BUILD/jetbrains/jetbrains.py" apply "$STATE" "$BUILD/jetbrains/$NAME-theme.jar" \
+                 "$NAME" "$NAME-light" "$VARIANT" "$(shown_name "$PKG")")
+    # the native launcher (bin/pycharm, bin/rustrover...) runs the JVM in its own process
+    if pgrep -f '/bin/(pycharm|rustrover|idea|clion|goland|webstorm|phpstorm|rubymine|rider|datagrip|dataspell)( |$)|com\.intellij\.idea\.Main' >/dev/null 2>&1; then
+        warn "a JetBrains IDE is running: restart it to load the theme (it follows dark/light by itself after that)"
+    else
+        ok "selected $(shown_name "$PKG") in $(echo "$ides" | wc -l) IDE(s)"
+    fi
 }
 
 c_wallpaper() {
@@ -460,10 +509,9 @@ c_plasmoids() {
         fi
         record "$dst"
     done
-    if (( restart && APPLY )); then
-        step "restarting plasmashell to load the new widget code"
-        run systemctl --user restart plasma-plasmashell.service
-    fi
+    # the shell loads widget code only at start: it restarts once, at the end
+    (( restart )) && RESTART_SHELL=1
+    return 0
 }
 
 c_switcher() {
@@ -527,6 +575,27 @@ c_lookandfeel() {
     done
     (( APPLY )) || return 0
     setcfg kdeglobals KDE LookAndFeelPackage "$LNF_PKG" >/dev/null
+}
+
+# The follower: when the global theme is switched anywhere but here (System Settings, Plasma's
+# light/dark switch), a systemd user unit applies what the look-and-feel package cannot (our
+# application style, Konsole, Kate, VS Code) and what the page skips (the colour scheme).
+UNITS="$CONF/systemd/user"
+c_follow() {
+    local stage; stage="$(mktemp -d)"
+    cp -r "$BUILD/follow" "$stage/follow"
+    rm -f "$stage/follow/my-kde-follow.path" "$stage/follow/my-kde-follow.service"
+    cp "$BUILD/names.tsv" "$stage/follow/names.tsv"
+    install_tree "$stage/follow" "$DATA/$NAME/follow"
+    rm -rf "$stage"
+    install_tree "$BUILD/follow/my-kde-follow.path" "$UNITS/my-kde-follow.path"
+    install_tree "$BUILD/follow/my-kde-follow.service" "$UNITS/my-kde-follow.service"
+    (( APPLY )) || return 0
+    # Plasma's own light/dark switch goes between our two packages
+    setcfg kdeglobals KDE DefaultDarkLookAndFeel "$LNF_ID"
+    setcfg kdeglobals KDE DefaultLightLookAndFeel "$LNF_ID.light"
+    run systemctl --user daemon-reload
+    run systemctl --user enable my-kde-follow.path >/dev/null 2>&1
 }
 
 c_settings() {
@@ -709,6 +778,7 @@ uninstall() {
     [[ "$cursor" != "$NAME-cursors" ]] && { run plasma-apply-cursortheme "$cursor" >/dev/null 2>&1 || true; }
     retire_cursors
     [[ -d "$STATE/dolphin" ]] && run python3 "$REPO/src/dolphin/dolphin.py" restore "$STATE"
+    [[ -d "$STATE/jetbrains" ]] && run python3 "$REPO/src/jetbrains/jetbrains.py" restore "$STATE"
     if [[ -s "$STATE/vscode-editors" ]]; then
         run python3 "$REPO/src/vscode/vscode.py" restore "$STATE"
         local cli
@@ -718,6 +788,8 @@ uninstall() {
             run "$cli" --uninstall-extension "$VSCODE_ID" >/dev/null 2>&1 || warn "$cli could not remove $VSCODE_ID"
         done < "$STATE/vscode-editors"
     fi
+    # the follower stops before its files go
+    run systemctl --user disable --now my-kde-follow.path >/dev/null 2>&1 || true
     # files go before the shell restarts, so it does not start against half-removed packages
     run systemctl --user stop plasma-plasmashell.service
     if [[ -f "$STATE/layout-applied" && -f "$STATE/plasma-org.kde.plasma.desktop-appletsrc.orig" ]]; then
@@ -730,6 +802,7 @@ uninstall() {
         step "remove     ${path/#$HOME/\~}"
         run rm -rf "$path"
     done < "$MANIFEST"
+    run systemctl --user daemon-reload >/dev/null 2>&1 || true
     run fc-cache -f >/dev/null 2>&1 || true
     run rm -rf "$CACHE"/icon-cache.kcache "$CACHE"/plasma_theme_*.kcache "$CACHE"/plasma-svgelements*
     run systemctl --user start plasma-plasmashell.service
@@ -1008,6 +1081,9 @@ fi
 
 snapshot_once
 
+# the follower would react to the writes below while they are half done: hold it until the end
+(( DRY_RUN )) || systemctl --user stop my-kde-follow.path >/dev/null 2>&1 || true
+
 CURRENT="build"
 step "python3 tools/build.py"
 python3 "$REPO/tools/build.py" >/dev/null
@@ -1021,7 +1097,23 @@ for c in "${WANTED[@]}"; do
     "c_$c"
 done
 (( APPLY && ! DRY_RUN )) && echo "$VARIANT" > "$STATE/variant"
+if [[ -e "$CONF/systemd/user/my-kde-follow.path" ]] && (( ! DRY_RUN )); then
+    systemctl --user start my-kde-follow.path >/dev/null 2>&1 || warn "the follower did not start (systemctl --user start my-kde-follow.path)"
+fi
 
+# The shell loads widget code and its application style only at start: one restart for both.
+if (( RESTART_SHELL && APPLY )); then
+    CURRENT="shell"; step "restart the shell (new widget code or application style)"
+    # again here: applications still running on the old style refill Union's cache in between
+    run rm -rf "$CACHE/union"
+    run systemctl --user restart plasma-plasmashell.service
+    if (( ! DRY_RUN )); then
+        for _ in $(seq 30); do   # up to 15 s, until it answers (the layout below talks to it)
+            "$QDBUS" org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break
+            sleep 0.5
+        done
+    fi
+fi
 if (( LAYOUT )); then apply_layout
 elif [[ ! -f "$STATE/layout-applied" ]] && (( ! DRY_RUN )); then
     CURRENT="layout"; step "your panels were left as they are: ./install.sh --layout puts in the top bar (backs them up first)"

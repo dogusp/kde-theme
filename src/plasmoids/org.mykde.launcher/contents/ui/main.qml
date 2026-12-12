@@ -29,6 +29,14 @@ PlasmoidItem {
     toolTipSubText: ""
 
     // one line glyph per kind of thing, in the text colour (see AppGlyph.js)
+    // Shorter names for the pinned tiles, where a long name is cut off; lists keep the full name.
+    readonly property var tileNames: ({ "systemsettings.desktop": "Settings" })
+    function tileName(id, name) {
+        // the id comes as "systemsettings.desktop", "applications:systemsettings.desktop" or a path
+        const base = (id || "").toString().split(/[\/:]/).pop()
+        return tileNames[base] || name
+    }
+
     function glyphFor(id, name, url) {
         const u = (url || "").toString();
         // apps are .desktop files, and their url is a file: one too
@@ -424,7 +432,7 @@ PlasmoidItem {
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 font: Kirigami.Theme.smallFont
-                text: tile.model.display
+                text: root.tileName(tile.model.favoriteId, tile.model.display)
             }
         }
     }

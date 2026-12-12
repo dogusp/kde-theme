@@ -1,0 +1,6 @@
+[Unit]
+Description=my-kde: apply the variant of the active global theme
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash %h/.local/share/{{name}}/follow/my-kde-follow.sh

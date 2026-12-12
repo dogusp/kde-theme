@@ -31,7 +31,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILD = os.path.join(ROOT, "build")
 HEX = re.compile(r"#[0-9a-fA-F]{6}\b")
 TOKEN = re.compile(r"\{\{[a-z_]+\}\}")
-TEXT_EXT = (".css", ".qml", ".js", ".svg", ".json", ".xml", ".desktop", ".theme", ".colors", ".conf")
+TEXT_EXT = (".css", ".qml", ".js", ".svg", ".json", ".xml", ".desktop", ".theme", ".colors", ".conf",
+            ".sh", ".service", ".path", ".icls")
 
 problems = []
 
@@ -219,7 +220,7 @@ def check_output():
         try:
             if path.endswith(".json") or text.lstrip().startswith("{"):  # Kate's .theme is JSON
                 json.loads(text)
-            elif path.endswith((".svg", ".xml")):
+            elif path.endswith((".svg", ".xml", ".icls")):
                 xml.dom.minidom.parseString(text.encode("utf-8"))
             elif path.endswith((".desktop", ".theme", ".colors", ".colorscheme", ".profile")):
                 cp = configparser.RawConfigParser(strict=False, interpolation=None)

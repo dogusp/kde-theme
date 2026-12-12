@@ -38,6 +38,11 @@ def load_palette(variant="dark"):
         p = json.load(f)
     p["variant"] = variant
     p["lnf_id"] = LNF_ID
+    p["family_id"] = p["name"]   # the id of what both variants share (the wallpaper package)
+    # the family name ("My KDE") labels what both variants share (Alt+Tab, the wallpaper, the VS Code
+    # extension); every per-variant package shows its variant too ("My KDE Dark", "My KDE Light")
+    p["family_name"] = p["display_name"]
+    p["display_name"] = "%s %s" % (p["family_name"], variant.capitalize())
     if variant != "dark":
         v = p["variants"][variant]
         p["colors"], p["ansi"], p["roles"] = dict(v["colors"]), v["ansi"], v["roles"]
@@ -45,7 +50,6 @@ def load_palette(variant="dark"):
         # see-through surfaces show the wallpaper; on a light ground a dark wallpaper reads as smudges
         p["opacity"] = dict(p["opacity"], **v.get("opacity", {}))
         p["name"] = "%s-%s" % (p["name"], variant)
-        p["display_name"] = "%s %s" % (p["display_name"], variant.capitalize())
         p["lnf_id"] = "%s.%s" % (LNF_ID, variant)
     for role, token in p["roles"].items():
         p["colors"][role] = p["colors"][token]
@@ -343,7 +347,7 @@ def build_kate(p):
         "WordWrapMarker": c["border"],
     }
     theme = {
-        "metadata": {"name": p["name"], "revision": 1, "copyright": [p["author"]], "license": p["license"]},
+        "metadata": {"name": p["display_name"], "revision": 1, "copyright": [p["author"]], "license": p["license"]},
         "text-styles": styles,
         "editor-colors": editor,
     }
@@ -595,17 +599,14 @@ def tabbar_svg():
             % (STYLESHEET % _SHEET, "\n".join(parts)))
 
 
-def slider_svg():
-    """widgets/slider: groove, the filled part of it, and the handle.
-
-    Breeze's slider paints the filled part with Highlight, which in this palette is the quiet selection
-    tint and barely shows against the groove. The filled part is a value, so it carries the accent.
-    """
-    R = 3                                   # groove: 6px thick, fully rounded ends
+def _track_parts(rest, filled):
+    """A 6 px track with fully rounded ends, as 9-slice frames: `rest` the empty part (the text colour,
+    faint), `filled` the value (the accent). Shared by the slider and the bar meters."""
+    R = 3
     E = 4
     parts = []
-    styles = {"groove": 'class="ColorScheme-Text" fill="currentColor" fill-opacity="0.16"',
-              "groove-highlight": 'class="ColorScheme-ButtonFocus" fill="currentColor"'}
+    styles = {rest: 'class="ColorScheme-Text" fill="currentColor" fill-opacity="0.16"',
+              filled: 'class="ColorScheme-ButtonFocus" fill="currentColor"'}
     for row, (prefix, style) in enumerate(styles.items()):
         oy = row * 20
         cells = {"topleft": (0, oy, R, R), "top": (R + 1, oy, E, R), "topright": (R + E + 2, oy, R, R),
@@ -618,6 +619,28 @@ def slider_svg():
             else:
                 shape = '<rect x="%g" y="%g" width="%g" height="%g" %s/>' % (x, y, w, h, style)
             parts.append('<g id="%s-%s">%s%s</g>' % (prefix, name, _pin(x, y, w, h), shape))
+    return parts
+
+
+def bar_meter_svg():
+    """widgets/bar_meter_horizontal and _vertical: progress bars (the volume and brightness OSD,
+    the battery and disk meters). Breeze fills them with Highlight, our quiet selection tint, which
+    nearly vanished on its track (seen in the volume OSD); the filled part is a value, like the
+    slider's, so it carries the accent."""
+    parts = _track_parts("bar-inactive", "bar-active")
+    parts.append('<rect id="hint-bar-size" x="40" y="0" width="6" height="6" fill="#000" fill-opacity="0"/>')
+    parts.append('<rect id="hint-tile-center" x="40" y="10" width="4" height="4" fill="#000" fill-opacity="0"/>')
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40">\n%s\n%s\n</svg>\n'
+            % (STYLESHEET % _SHEET, "\n".join(parts)))
+
+
+def slider_svg():
+    """widgets/slider: groove, the filled part of it, and the handle.
+
+    Breeze's slider paints the filled part with Highlight, which in this palette is the quiet selection
+    tint and barely shows against the groove. The filled part is a value, so it carries the accent.
+    """
+    parts = _track_parts("groove", "groove-highlight")
     D = 20                                  # handle diameter
     handle = ('<circle cx="%%g" cy="%%g" r="%g" class="ColorScheme-ButtonBackground" fill="currentColor"/>'
               '<circle cx="%%g" cy="%%g" r="%g" class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-opacity="0.30" stroke-width="1"/>'
@@ -798,6 +821,8 @@ def build_plasma_style(p):
     ]
     write(os.path.join(out, "widgets", "tabbar.svg"), tabbar_svg())
     write(os.path.join(out, "widgets", "slider.svg"), slider_svg())
+    for orient in ("horizontal", "vertical"):
+        write(os.path.join(out, "widgets", "bar_meter_%s.svg" % orient), bar_meter_svg())
     write(os.path.join(out, "widgets", "button.svg"),
           button_frames_svg(rad["control"], p["state"]["hover"], p["state"]["press"]))
     for fname, ids in PLASMA_ICONS.items():
@@ -845,7 +870,7 @@ def build_wallpaper(p):
         shutil.rmtree(out)
     os.makedirs(os.path.join(out, "contents", "images"))
     shutil.copyfile(os.path.join(src, "bloom.jpg"), os.path.join(out, "contents", "images", "%dx%d.jpg" % (WALLPAPER_W, WALLPAPER_H)))
-    meta = {"KPlugin": {"Id": name, "Name": "%s · Bloom" % p["display_name"],
+    meta = {"KPlugin": {"Id": name, "Name": "%s · Bloom" % p["family_name"],
                         "License": p["license"], "Authors": [{"Name": p["author"]}]}}
     write(os.path.join(out, "metadata.json"), json.dumps(meta, indent=2) + "\n")
 
@@ -929,7 +954,7 @@ def build_icons(p):
 def _subst_tree(src, dst, p):
     c = p["colors"]
     tokens = {"{{%s}}" % k: v for k, v in c.items()}
-    tokens.update({"{{name}}": p["name"], "{{display_name}}": p["display_name"], "{{version}}": p["version"],
+    tokens.update({"{{name}}": p["name"], "{{display_name}}": p["display_name"], "{{family_name}}": p["family_name"], "{{family_id}}": p["family_id"], "{{version}}": p["version"],
                    "{{lnf_id}}": p["lnf_id"], "{{description}}": p["description"],
                    "{{ui_font}}": p["fonts"]["ui"], "{{mono_font}}": p["fonts"]["mono"],
                    "{{panel_height}}": str(p["panel"]["height"]), "{{author}}": p["author"]})
@@ -943,7 +968,8 @@ def _subst_tree(src, dst, p):
         for fname in sorted(files):
             s = os.path.join(root, fname)
             d = os.path.join(dst, rel, fname)
-            if fname.endswith((".qml", ".js", ".json", ".xml", ".svg", ".conf", ".desktop", ".txt", ".css", "defaults")):
+            if fname.endswith((".qml", ".js", ".json", ".xml", ".svg", ".conf", ".desktop", ".txt", ".css", "defaults",
+                               ".sh", ".service", ".path")):
                 with open(s, encoding="utf-8") as f:
                     text = f.read()
                 for k, v in tokens.items():
@@ -1038,7 +1064,15 @@ def build_union(p):
 
 
 def build_lookandfeel(p):
-    _subst_tree(os.path.join(SRC, "look-and-feel"), os.path.join(BUILD, "look-and-feel", p["lnf_id"]), p)
+    out = os.path.join(BUILD, "look-and-feel", p["lnf_id"])
+    _subst_tree(os.path.join(SRC, "look-and-feel"), out, p)
+    # System Settings shows these on the Global Theme page; without them it shows Breeze's. They are
+    # the README's screenshots (docs/screenshots), taken in the VM: one picture, two uses.
+    shots = os.path.join(ROOT, "docs", "screenshots")
+    previews = os.path.join(out, "contents", "previews")
+    os.makedirs(previews, exist_ok=True)
+    shutil.copyfile(os.path.join(shots, "%s-preview.png" % p["variant"]), os.path.join(previews, "preview.png"))
+    shutil.copyfile(os.path.join(shots, "%s.jpg" % p["variant"]), os.path.join(previews, "fullscreenpreview.jpg"))
 
 
 def build_fonts(p):
@@ -1523,7 +1557,7 @@ def build_vscode(p):
                        "path": "./" + fname})
     desc = "The my-kde palette for VS Code: Ion (dark) and Ion Mist (light), the same colours as the desktop."
     package = {
-        "name": VSCODE_NAME, "displayName": p["display_name"], "description": desc,
+        "name": VSCODE_NAME, "displayName": p["family_name"], "description": desc,
         "version": p["version"], "publisher": VSCODE_PUBLISHER, "license": p["license"],
         "engines": {"vscode": "^1.70.0"}, "categories": ["Themes"],
         "contributes": {"themes": themes},
@@ -1549,7 +1583,7 @@ def build_vscode(p):
     <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/>
   </Assets>
 </PackageManifest>
-""" % (VSCODE_NAME, p["version"], VSCODE_PUBLISHER, p["display_name"], desc)
+""" % (VSCODE_NAME, p["version"], VSCODE_PUBLISHER, p["family_name"], desc)
     types = """<?xml version="1.0" encoding="utf-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension=".json" ContentType="application/json"/><Default Extension=".vsixmanifest" ContentType="text/xml"/></Types>
 """
@@ -1572,6 +1606,287 @@ def build_vscode(p):
     shutil.copy(os.path.join(SRC, "vscode", "vscode.py"), os.path.join(out, "vscode.py"))
 
 
+# --------------------------------------------------------------------------
+# JetBrains IDEs (PyCharm, RustRover, IntelliJ...): a theme plugin, data only. A jar (a zip) holding
+# plugin.xml, one *.theme.json per variant (the IDE's own UI) and one .icls (the editor), with the
+# same syntax colours as Kate and VS Code.
+
+JETBRAINS_ID = "org.mykde.theme"
+
+
+def _hx(c):
+    return c.lstrip("#")[:6].upper()
+
+
+def jetbrains_icls(p):
+    c, a, b = p["colors"], p["ansi"]["normal"], p["ansi"]["bright"]
+    ed = c["editor"]
+    dark = p["variant"] == "dark"
+    colors = {
+        "CARET_COLOR": c["accent"], "CARET_ROW_COLOR": c["bg1"],
+        "CONSOLE_BACKGROUND_KEY": ed, "GUTTER_BACKGROUND": ed, "NOTIFICATION_BACKGROUND": c["bg2"],
+        "DOCUMENTATION_COLOR": c["bg1"], "LOOKUP_COLOR": c["bg1"], "ANNOTATIONS_COLOR": c["faint"],
+        "LINE_NUMBERS_COLOR": c["faint"], "LINE_NUMBER_ON_CARET_ROW_COLOR": c["fg_soft"],
+        "INDENT_GUIDE": c["border"], "SELECTED_INDENT_GUIDE": c["border_strong"],
+        "VISUAL_INDENT_GUIDE": c["border"], "RIGHT_MARGIN_COLOR": c["border"], "WHITESPACES": c["border"],
+        "TEARLINE_COLOR": c["border"], "SELECTED_TEARLINE_COLOR": c["border_strong"],
+        "METHOD_SEPARATORS_COLOR": c["border"], "FOLDED_TEXT_BORDER_COLOR": c["border"],
+        "SELECTION_BACKGROUND": c["selection"], "SELECTION_FOREGROUND": "",
+        "ADDED_LINES_COLOR": c["positive"], "MODIFIED_LINES_COLOR": c["neutral"],
+        "DELETED_LINES_COLOR": c["negative"], "WHITESPACES_MODIFIED_LINES_COLOR": c["neutral"],
+        "IGNORED_ADDED_LINES_BORDER_COLOR": c["positive"], "IGNORED_MODIFIED_LINES_BORDER_COLOR": c["neutral"],
+        "IGNORED_DELETED_LINES_BORDER_COLOR": c["negative"],
+        "ScrollBar.Mac.thumbColor": c["border"], "ScrollBar.Mac.Transparent.thumbColor": c["border"],
+    }
+    # attribute: (foreground, background, font: 1 bold 2 italic, effect colour, effect type)
+    # effect types: 1 underline, 2 wave, 3 strike-through
+    def at(fg=None, bg=None, font=0, effect=None, etype=None):
+        return (fg, bg, font, effect, etype)
+    attrs = {
+        "TEXT": at(c["fg"], ed),
+        "DEFAULT_IDENTIFIER": at(c["fg"]), "DEFAULT_LOCAL_VARIABLE": at(c["fg"]),
+        "DEFAULT_GLOBAL_VARIABLE": at(c["fg"]), "DEFAULT_PARAMETER": at(c["fg"]),
+        "DEFAULT_INSTANCE_FIELD": at(c["fg"]), "DEFAULT_REASSIGNED_LOCAL_VARIABLE": at(c["fg"]),
+        "DEFAULT_REASSIGNED_PARAMETER": at(c["fg"]),
+        "DEFAULT_KEYWORD": at(a[5]),
+        "DEFAULT_FUNCTION_DECLARATION": at(a[4]), "DEFAULT_FUNCTION_CALL": at(a[4]),
+        "DEFAULT_INSTANCE_METHOD": at(a[4]), "DEFAULT_STATIC_METHOD": at(a[4]),
+        "DEFAULT_CLASS_NAME": at(a[6]), "DEFAULT_CLASS_REFERENCE": at(a[6]),
+        "DEFAULT_INTERFACE_NAME": at(a[6]), "DEFAULT_PREDEFINED_SYMBOL": at(a[6]),
+        "DEFAULT_STRING": at(a[2]), "DEFAULT_VALID_STRING_ESCAPE": at(a[6]),
+        "DEFAULT_INVALID_STRING_ESCAPE": at(c["negative"], None, 0, c["negative"], 2),
+        "DEFAULT_NUMBER": at(a[3]), "DEFAULT_CONSTANT": at(a[3]), "DEFAULT_STATIC_FIELD": at(a[3]),
+        "DEFAULT_METADATA": at(a[3]),
+        "DEFAULT_LINE_COMMENT": at(c["faint"], None, 2), "DEFAULT_BLOCK_COMMENT": at(c["faint"], None, 2),
+        "DEFAULT_DOC_COMMENT": at(c["muted"]), "DEFAULT_DOC_COMMENT_TAG": at(c["muted"], None, 1),
+        "DEFAULT_DOC_COMMENT_TAG_VALUE": at(a[6]), "DEFAULT_DOC_MARKUP": at(c["fg_soft"]),
+        "DEFAULT_OPERATION_SIGN": at(c["fg_soft"]), "DEFAULT_BRACES": at(c["fg_soft"]),
+        "DEFAULT_BRACKETS": at(c["fg_soft"]), "DEFAULT_PARENTHS": at(c["fg_soft"]),
+        "DEFAULT_COMMA": at(c["fg_soft"]), "DEFAULT_DOT": at(c["fg_soft"]), "DEFAULT_SEMICOLON": at(c["fg_soft"]),
+        "DEFAULT_LABEL": at(a[1]), "DEFAULT_TAG": at(a[5]), "DEFAULT_ATTRIBUTE": at(a[4]),
+        "DEFAULT_ENTITY": at(a[6]), "DEFAULT_TEMPLATE_LANGUAGE_COLOR": at(c["fg"], c["bg1"]),
+        # Python: decorators like Kate's attributes, self and keyword arguments quieter
+        "PY.DECORATOR": at(a[3]), "PY.BUILTIN_NAME": at(a[6]), "PY.PREDEFINED_DEFINITION": at(a[4]),
+        "PY.PREDEFINED_USAGE": at(a[6]), "PY.SELF_PARAMETER": at(c["muted"], None, 2),
+        "PY.KEYWORD_ARGUMENT": at(c["fg_soft"]), "PY.FUNC_DEFINITION": at(a[4]),
+        "PY.CLASS_DEFINITION": at(a[6]), "PY.STRING.B": at(a[2]), "PY.STRING.U": at(a[2]),
+        # Rust: macros like Kate's preprocessor, lifetimes quieter
+        "org.rust.MACRO": at(a[3]), "org.rust.LIFETIME": at(a[1], None, 2), "org.rust.ATTRIBUTE": at(a[3]),
+        "org.rust.SELF_PARAMETER": at(a[5]), "org.rust.MUT_BINDING": at(c["fg"], None, 0, c["border_strong"], 1),
+        "org.rust.TYPE_PARAMETER": at(a[6]), "org.rust.ENUM_VARIANT": at(a[3]),
+        # diagnostics
+        "ERRORS_ATTRIBUTES": at(None, None, 0, c["negative"], 2),
+        "WRONG_REFERENCES_ATTRIBUTES": at(c["negative"]),
+        "WARNING_ATTRIBUTES": at(None, None, 0, c["neutral"], 2),
+        "WEAK_WARNING_ATTRIBUTES": at(None, None, 0, c["faint"], 2),
+        "INFO_ATTRIBUTES": at(None, None, 0, c["accent"], 2),
+        "DEPRECATED_ATTRIBUTES": at(None, None, 0, c["muted"], 3),
+        "MARKED_FOR_REMOVAL_ATTRIBUTES": at(None, None, 0, c["negative"], 3),
+        "NOT_USED_ELEMENT_ATTRIBUTES": at(c["faint"]),
+        "BAD_CHARACTER": at(None, mix(c["negative"], ed, 0.7)),
+        "TODO_DEFAULT_ATTRIBUTES": at(c["accent"], None, 2),
+        # find, caret, braces
+        "SEARCH_RESULT_ATTRIBUTES": at(None, mix(c["accent"], ed, 0.75)),
+        "TEXT_SEARCH_RESULT_ATTRIBUTES": at(None, mix(c["accent"], ed, 0.55)),
+        "WRITE_SEARCH_RESULT_ATTRIBUTES": at(None, mix(c["neutral"], ed, 0.7)),
+        "IDENTIFIER_UNDER_CARET_ATTRIBUTES": at(None, c["bg3"]),
+        "WRITE_IDENTIFIER_UNDER_CARET_ATTRIBUTES": at(None, mix(c["neutral"], ed, 0.8)),
+        "MATCHED_BRACE_ATTRIBUTES": at(None, c["selection"], 1),
+        "UNMATCHED_BRACE_ATTRIBUTES": at(None, mix(c["negative"], ed, 0.7)),
+        "HYPERLINK_ATTRIBUTES": at(c["accent"], None, 0, c["accent"], 1),
+        "FOLLOWED_HYPERLINK_ATTRIBUTES": at(c["link_visited"], None, 0, c["link_visited"], 1),
+        "FOLDED_TEXT_ATTRIBUTES": at(c["muted"], c["bg3"]),
+        "INLAY_DEFAULT": at(c["muted"], c["bg2"]), "INLINE_PARAMETER_HINT": at(c["muted"], c["bg2"]),
+        "INLINE_PARAMETER_HINT_HIGHLIGHTED": at(c["fg"], c["bg3"]),
+        "BREAKPOINT_ATTRIBUTES": at(None, mix(c["negative"], ed, 0.8)),
+        "EXECUTIONPOINT_ATTRIBUTES": at(None, mix(c["accent"], ed, 0.7)),
+        "LIVE_TEMPLATE_ATTRIBUTES": at(None, None, 0, c["accent"], 0),
+        # diff and VCS
+        "DIFF_INSERTED": at(None, mix(c["positive"], ed, 0.82)),
+        "DIFF_MODIFIED": at(None, mix(c["accent"], ed, 0.82)),
+        "DIFF_DELETED": at(None, mix(c["negative"], ed, 0.82)),
+        "DIFF_CONFLICT": at(None, mix(c["neutral"], ed, 0.8)),
+        # console: the terminal's ANSI colours
+        "CONSOLE_NORMAL_OUTPUT": at(c["fg"]), "CONSOLE_ERROR_OUTPUT": at(c["negative"]),
+        "CONSOLE_USER_INPUT": at(a[2]), "CONSOLE_SYSTEM_OUTPUT": at(c["muted"]),
+        "LOG_ERROR_OUTPUT": at(c["negative"]), "LOG_WARNING_OUTPUT": at(c["neutral"]),
+        "LOG_INFO_OUTPUT": at(c["fg"]), "LOG_DEBUG_OUTPUT": at(c["muted"]), "LOG_VERBOSE_OUTPUT": at(c["faint"]),
+    }
+    names = ("BLACK", "RED", "GREEN", "YELLOW", "BLUE", "MAGENTA", "CYAN", "GRAY")
+    for i, n in enumerate(names):
+        attrs["CONSOLE_%s_OUTPUT" % n] = at(a[i])
+    for i, n in enumerate(("DARKGRAY", "RED_BRIGHT", "GREEN_BRIGHT", "YELLOW_BRIGHT", "BLUE_BRIGHT",
+                           "MAGENTA_BRIGHT", "CYAN_BRIGHT", "WHITE")):
+        attrs["CONSOLE_%s_OUTPUT" % n] = at(b[i])
+
+    out = ['<scheme name="%s" version="142" parent_scheme="%s">' % (p["display_name"], "Darcula" if dark else "Default"),
+           "  <metaInfo>", '    <property name="ide">idea</property>',
+           '    <property name="originalScheme">%s</property>' % p["display_name"], "  </metaInfo>",
+           "  <colors>"]
+    for k in sorted(colors):
+        out.append('    <option name="%s" value="%s" />' % (k, _hx(colors[k]) if colors[k] else ""))
+    out.append("  </colors>")
+    out.append("  <attributes>")
+    for k in sorted(attrs):
+        fg, bg, font, effect, etype = attrs[k]
+        out.append('    <option name="%s">' % k)
+        out.append("      <value>")
+        if fg:
+            out.append('        <option name="FOREGROUND" value="%s" />' % _hx(fg))
+        if bg:
+            out.append('        <option name="BACKGROUND" value="%s" />' % _hx(bg))
+        if font:
+            out.append('        <option name="FONT_TYPE" value="%d" />' % font)
+        if effect:
+            out.append('        <option name="EFFECT_COLOR" value="%s" />' % _hx(effect))
+            out.append('        <option name="EFFECT_TYPE" value="%d" />' % etype)
+        out.append("      </value>")
+        out.append("    </option>")
+    out.append("  </attributes>")
+    out.append("</scheme>")
+    return "\n".join(out) + "\n"
+
+
+def _alpha(c, a):
+    return "%s%02X" % (c[:7].upper(), round(a * 255))
+
+
+def jetbrains_theme(p):
+    """The IDE's own UI. Parent: JetBrains' "Islands" theme, which draws every surface from about a
+    hundred semantic colour names (text-default, tool-window-bg, selection-bg-active...); redefining
+    those from the palette restyles all of it without copying its 850 keys."""
+    c, s = p["colors"], p["state"]
+    ed = c["editor"]
+    dark = p["variant"] == "dark"
+    soft = lambda col, t: mix(col, ed, t)
+    hover, press = _alpha(c["fg"], s["hover"]), _alpha(c["fg"], s["press"])
+    colors = {
+        "transparent": _alpha(ed, 0),
+        # text
+        "text-default": c["fg"], "editor-text": c["fg"], "text-muted": c["fg_soft"],
+        "text-secondary": c["muted"], "text-disabled": c["faint"],
+        "text-over-accent": ed, "text-over-accent-inverted": c["fg"],
+        "text-link": c["accent"], "text-error": c["negative"], "text-warning": c["neutral"],
+        "text-success": c["positive"],
+        # layers: editor and tool windows are the editor's ground, the frame is the window colour,
+        # popups the view colour (as in the rest of the desktop)
+        "layer-0-bg": ed, "layer-0-bg-inline": c["bg1"] if dark else c["bg1"],
+        "layer-0-border": c["border"], "layer-0-border-inline": c["border"],
+        "layer-1-bg": c["bg2"], "layer-1-bg-inline": c["bg3"],
+        "layer-1-border": c["border"], "layer-1-border-inline": c["border_strong"],
+        "layer-2-bg": c["bg3"], "layer-2-bg-inline": c["bg3"],
+        "layer-2-border": c["border_strong"], "layer-2-border-inline": c["border_strong"],
+        "main-window-bg": c["bg1"], "main-window-border": c["border"],
+        "main-window-bg-alt": c["bg1"], "tool-window-bg-alt": ed, "editor-border-alt": c["border"],
+        # accents: filled controls take the palette's control fill with the ground as text
+        "accent-brand-bg": c["control_fill"], "accent-brand-border": c["accent"],
+        "accent-brand-bg-secondary": soft(c["accent"], 0.78), "accent-brand-border-secondary": soft(c["accent"], 0.5),
+        "accent-error-bg": c["negative"], "accent-error-border": c["negative"],
+        "accent-error-bg-secondary": soft(c["negative"], 0.82), "accent-error-border-secondary": soft(c["negative"], 0.5),
+        "accent-warning-bg": c["neutral"], "accent-warning-border": c["neutral"],
+        "accent-warning-bg-secondary": soft(c["neutral"], 0.82), "accent-warning-border-secondary": soft(c["neutral"], 0.5),
+        "accent-success-bg": c["positive"], "accent-success-border": c["positive"],
+        "accent-success-bg-secondary": soft(c["positive"], 0.82), "accent-success-border-secondary": soft(c["positive"], 0.5),
+        "accent-neutral-bg": c["muted"],
+        # the theme's one hover: the text colour at state.hover / state.press
+        "core-bg-transparent-hovered": hover, "core-bg-transparent-pressed": press,
+        "core-border-transparent": _alpha(c["fg"], s["press"]),
+        "selection-bg-active": c["selection"], "selection-bg-active-muted": c["selection_inactive"],
+        "selection-bg-inactive": c["selection_inactive"], "selection-bg-hovered": hover,
+        "tab-selected-bg-active": c["selection"], "tab-selected-bg-inactive": c["bg3"],
+        "tab-selected-border-active": c["accent"], "tab-selected-border-inactive": c["border_strong"],
+        "tab-file-color-mask-bg": _alpha(ed, 0.5),
+        "toolbar-selected-bg": c["selection"], "toolbar-selected-bg-hovered": soft(c["accent"], 0.6),
+        "control-bg-raised": c["bg3"], "control-border": c["border_strong"],
+        "control-border-disabled": c["border"], "control-border-raised": c["border_strong"],
+        "control-border-over-accent": _alpha(ed, 0.3), "control-bg-small": c["bg3"],
+        "control-bg-small-disabled": c["bg2"], "control-border-small": c["border_strong"],
+        "control-error-border-secondary": soft(c["negative"], 0.4),
+        "control-warning-border-secondary": soft(c["neutral"], 0.4),
+        "toolbar-run-bg-hovered": soft(c["positive"], 0.2), "toolbar-stop-bg-hovered": soft(c["negative"], 0.2),
+        "toggle-on-notch": ed, "toggle-off-notch": c["fg_soft"], "icon-over-accent": ed,
+        "icon-default-stroke": c["fg_soft"], "icon-disabled": c["faint"], "icon-green-stroke": c["positive"],
+        "tree-indent-guide-border": c["border"], "search-match-bg": soft(c["accent"], 0.55),
+        "presentation-assistant-bg": c["bg2"],
+        "got-it-bg": c["bg3"], "got-it-border": c["border_strong"], "got-it-text-link": c["accent"],
+        "got-it-text-step": c["muted"], "got-it-shortcut-bg": soft(c["accent"], 0.78),
+        "got-it-contrast-button-bg": c["control_fill"],
+    }
+    r = p["radius"]
+    return {
+        "name": p["display_name"],
+        "dark": dark,
+        "author": p["author"],
+        "parentTheme": "Islands Dark" if dark else "Islands Light",
+        # by name: the scheme itself is registered in plugin.xml (bundledColorScheme); a path here is
+        # not found by 2026.3 ("refers to unknown color scheme")
+        "editorScheme": p["display_name"],
+        "colors": {k: v.upper() if v.startswith("#") else v for k, v in colors.items()},
+        # the islands' corners from the radius scale (Swing arcs are diameters)
+        "ui": {
+            "Island.arc": 2 * r["window"], "Island.arc.compact": 2 * r["control"],
+            # Islands Light fills "learning" balloons (the trial notice, onboarding tips) with the
+            # brand colour while our got-it colours draw a quiet one: draw both alike, as Islands Dark does
+            "Tooltip.Learning": {
+                "background": "got-it-bg", "borderColor": "got-it-border",
+                "foreground": "text-default", "Header.foreground": "text-default",
+                "stepNumberForeground": "got-it-text-step", "secondaryActionForeground": "got-it-text-link",
+                "linkForeground": "got-it-text-link", "linkUnderlineDefaultColor": "got-it-text-link",
+                "linkUnderlineHoveredColor": "got-it-text-link", "spanBackground": "got-it-shortcut-bg",
+                "spanForeground": "text-default", "codeBorderColor": "got-it-border",
+                "iconFillColor": "got-it-bg", "iconBorderColor": "icon-over-accent",
+            },
+        },
+    }
+
+
+def build_jetbrains(p):
+    out = os.path.join(BUILD, "jetbrains")
+    if os.path.isdir(out):
+        shutil.rmtree(out)
+    files, providers = {}, []
+    for v in VARIANTS:
+        pv = load_palette(v)
+        files["themes/%s.theme.json" % pv["name"]] = json.dumps(jetbrains_theme(pv), indent=2) + "\n"
+        # a bundled scheme is an .icls named .xml, found by its path without the extension
+        files["colorSchemes/%s.xml" % pv["name"]] = jetbrains_icls(pv)
+        providers.append('    <themeProvider id="%s" path="/themes/%s.theme.json" targetUi="islands"/>'
+                         % (pv["name"], pv["name"]))
+        providers.append('    <bundledColorScheme id="%s" path="colorSchemes/%s"/>' % (pv["display_name"], pv["name"]))
+    files["META-INF/plugin.xml"] = """<idea-plugin>
+  <id>%s</id>
+  <name>%s</name>
+  <version>%s</version>
+  <vendor>%s</vendor>
+  <description>The my-kde palette for JetBrains IDEs: My KDE Dark and My KDE Light, the same colours as the desktop, Kate and VS Code.</description>
+  <idea-version since-build="253"/>
+  <depends>com.intellij.modules.platform</depends>
+  <extensions defaultExtensionNs="com.intellij">
+%s
+  </extensions>
+</idea-plugin>
+""" % (JETBRAINS_ID, p["family_name"], p["version"], p["author"], "\n".join(providers))
+    for name, text in files.items():
+        write(os.path.join(out, "plugin", name), text)
+    # a fixed timestamp and order keep the archive byte-identical between builds
+    with zipfile.ZipFile(os.path.join(out, "%s-theme.jar" % p["name"]), "w") as z:
+        for name in sorted(files):
+            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            z.writestr(info, files[name].encode("utf-8"))
+    shutil.copy(os.path.join(SRC, "jetbrains", "jetbrains.py"), os.path.join(out, "jetbrains.py"))
+
+
+def build_follow(p):
+    """The follower (src/follow): a script and two systemd user units that make Konsole, Kate,
+    VS Code and the rest follow when the global theme is switched outside install.sh. It reads
+    VS Code's settings with the same vscode.py install.sh uses."""
+    out = os.path.join(BUILD, "follow")
+    _subst_tree(os.path.join(SRC, "follow"), out, p)
+    shutil.copyfile(os.path.join(SRC, "vscode", "vscode.py"), os.path.join(out, "vscode.py"))
+
+
 COMPONENTS = {
     "aurorae": build_aurorae,
     "union": build_union,
@@ -1587,6 +1902,8 @@ COMPONENTS = {
     "lookandfeel": build_lookandfeel,
     "fonts": build_fonts,
     "vscode": build_vscode,
+    "jetbrains": build_jetbrains,
+    "follow": build_follow,
 }
 
 # built once per palette variant (my-kde, my-kde-light); the rest is shared and reads its colours
@@ -1604,6 +1921,9 @@ def main(argv):
         print("build: unknown component(s): %s (see --list)" % ", ".join(unknown), file=sys.stderr)
         return 2
     palettes = {v: load_palette(v) for v in VARIANTS}
+    # install.sh selects Kate's and VS Code's theme by its shown name, not by the package id
+    write(os.path.join(BUILD, "names.tsv"), "".join("%s\t%s\n" % (pv["name"], pv["display_name"])
+                                                    for pv in palettes.values()))
     for w in wanted:
         for v in (VARIANTS if w in PER_VARIANT else ("dark",)):
             COMPONENTS[w](palettes[v])

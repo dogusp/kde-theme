@@ -21,6 +21,18 @@ All notable changes to this project are written down here. The format follows
 - Plasma style `widgets/button.svg`: buttons in Plasma popups (the launcher's "All apps", tray popups,
   the usage popup) hover with the theme's soft fill instead of Breeze's outline.
 - `docs/DESIGN.md`: the design system and the quality checklist.
+- The desktop follows a theme switch made anywhere (System Settings › Global Theme, Plasma's
+  light/dark switch), not only `./install.sh --light` / `--dark`: a small `systemd --user` unit
+  (`follow` component) applies what the Global Theme page cannot: the application style, the colour
+  scheme, Konsole (open terminals too), Kate, KWrite and VS Code.
+- Plasma style progress bars (`widgets/bar_meter_*.svg`): the volume and brightness OSD and Plasma's
+  progress bars fill with the accent.
+- JetBrains theme (`jetbrains` component): a plugin with "My KDE Dark" and "My KDE Light" for every
+  JetBrains IDE that has run (PyCharm, RustRover, IntelliJ IDEA...; Flatpak too), built on Islands
+  with the palette's colours and Kate's syntax colours for the editor and console. The install selects
+  it and the IDE follows Plasma's dark/light switch; no other IDE setting is changed, and
+  `--uninstall` restores the previous theme. Tested with PyCharm 2026.3 and RustRover 2026.3.
+- Global Theme previews: System Settings shows the theme's own screenshots instead of Breeze's.
 - Separator widget (`org.mykde.separator`) between the launcher and the desktop dots, and between
   usage and the tray. Both new widgets reach the bar with `./install.sh --layout`.
 
@@ -29,15 +41,27 @@ All notable changes to this project are written down here. The format follows
   Plasma's buttons, the bar widgets, the launcher, Konsole tabs and Alt+Tab.
 - Icon-only buttons in apps are rounded squares like every other control, not circles.
 - The launcher shows the selection tint only for keyboard choice; the pointer gets the neutral lift.
+- Themes show as "My KDE Dark" and "My KDE Light" in System Settings, Kate and VS Code (were "my-kde"
+  and "my-kde Light"); what both variants share (Alt+Tab, the wallpaper, the VS Code extension) is
+  "My KDE". Package ids stay `my-kde` and `my-kde-light`.
 - Squarer corners everywhere, from one radius scale in the palette (`popup` 10, `panel` 10, `window` 8,
   `tooltip` 6, `control` 6, `small` 4, `tiny` 3). About 30 hand-written corners in the application
   style, the bar widgets, Alt+Tab and Konsole's tabs now take their value from it.
 - Status colours spread in lightness, same hues (dark `#36c888` `#feca6e` `#f15e5f`, light `#20905c`
   `#8f5c0c` `#a11620`), so positive, neutral and negative stay apart for red-green colour blindness.
+- The launcher's System Settings tile reads "Settings": the full name was cut off.
 - Light variant: the bar is nearly opaque (0.92) and its desktop dots are darker, so the launcher
   and the dots read as clearly as in the dark variant.
 
 ### Fixed
+- Choosing My KDE Dark or Light in System Settings › Global Theme reset the desktop wallpaper and the
+  lock screen to Fedora's default: the look-and-feel packages now name the Bloom wallpaper.
+- After a variant switch the desktop's right-click menu (and every plasmashell menu) kept the other
+  variant's style under the new colours, so the light variant showed a dark menu with dark text.
+  Union's compiled-style cache is cleared and the shell restarted once at the end of a switch.
+- Open terminals kept the old variant's colours after a switch; they change with it now.
+- The volume/brightness OSD and Plasma's progress bars filled with the quiet selection tint (Breeze's
+  `Highlight`), barely visible; they use the accent now.
 - `install.sh` run from a shell without a session (ssh, a TTY) made `plasmashell --version` abort, and
   Plasma showed a "plasmashell crashed" notification; the version check now runs offscreen.
 - After `--light` / `--dark` the launcher button could keep the other variant's cached icon (a pale

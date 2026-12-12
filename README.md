@@ -3,9 +3,14 @@
 [![CI](https://github.com/dogusp/kde-theme/actions/workflows/ci.yml/badge.svg)](https://github.com/dogusp/kde-theme/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 
-A KDE Plasma 6 theme written end to end in this repo: colours, Plasma style, window decoration,
-application style, icons, terminal, editors (Kate and VS Code), wallpaper, fonts and the top bar widgets all come from one palette
+A developer-friendly KDE Plasma 6 theme, written end to end in this repo for long days at the screen:
+colours, Plasma style, window decoration, application style, icons, terminal, editors and IDEs (Kate,
+VS Code, JetBrains IDEs), wallpaper, fonts and the top bar widgets all come from one palette
 (`palette/my-kde.json`). No store downloads, no Kvantum, no third-party widgets.
+
+Made for development work: syntax colours shared by Kate, VS Code and JetBrains IDEs, Dolphin set up
+as a two-pane commander with Midnight Commander keys, Konsole in the same colours, Geist Mono for code.
+Tested with PyCharm 2026.3, RustRover 2026.3 and VS Code 1.150 on Fedora 45.
 
 Target: Fedora 45 KDE Plasma Edition (Plasma 6.8, Wayland). Dark, with a light variant (`--light`).
 
@@ -28,7 +33,7 @@ cd kde-theme
 | `./install.sh colors konsole` | only the named components (`--list` shows them) |
 | `./install.sh --dry-run` | print what would be written and run, change nothing |
 | `./install.sh --no-apply` | install files only, keep the active theme |
-| `./install.sh --light` / `--dark` | switch variant; remembered, so a plain `./install.sh` keeps it. Both are installed, so System Settings › Global Theme can switch too, but Konsole and Kate follow only this switch |
+| `./install.sh --light` / `--dark` | switch variant; remembered, so a plain `./install.sh` keeps it. Both are installed, so System Settings › Global Theme (or Plasma's light/dark switch) switches everything too: the follower applies what that page cannot (application style, Konsole, Kate, VS Code); JetBrains IDEs follow by themselves |
 | `./install.sh --layout` | also apply the top bar layout |
 | `./install.sh --system` | also theme the login screen (asks for `sudo`; see below) |
 | `./install.sh --uninstall` | remove everything installed, restore previous settings and panels |
@@ -82,6 +87,8 @@ When a window is maximised the bar docks flush to the edge.
 | plasmoids (top bar widgets, launcher) | `src/plasmoids/` | `~/.local/share/plasma/plasmoids/` |
 | switcher (Alt+Tab: window previews in a row) | `src/switcher/` | `~/.local/share/kwin/tabbox/my-kde/` |
 | dolphin (a developer's commander, settings only) | `src/dolphin/` | `~/.config/dolphinrc`, Dolphin's view, toolbar/shortcut, places and window state files |
+| jetbrains (JetBrains IDEs, if any has run) | generated | a theme plugin, `my-kde-theme.jar`, in each IDE's plugins folder |
+| follow (a theme switch in System Settings reaches every component) | `src/follow/` | `~/.local/share/my-kde/follow/`, `~/.config/systemd/user/my-kde-follow.{path,service}` |
 | lookandfeel (defaults, top bar layout, splash) | `src/look-and-feel/` | `~/.local/share/plasma/look-and-feel/org.mykde.desktop/` |
 
 The Plasma style also carries the tray icons (`icons/*.svg`): panel applets look there before the icon
@@ -102,10 +109,19 @@ The lock screen is Plasma's own, dressed by the theme: the Bloom wallpaper, our 
 Plasma blurs the picture there and, in the light variant, brightens it and writes the clock in dark
 text.
 
-VS Code gets "my-kde" and "my-kde Light", built from the palette with Kate's syntax colours. The
+VS Code gets "My KDE Dark" and "My KDE Light", built from the palette with Kate's syntax colours. The
 install picks the one for the active variant in `settings.json` (only when that file is plain JSON,
 without comments; otherwise choose it under *Preferences › Color Theme*). Nothing happens when no VS Code is
 installed.
+
+JetBrains IDEs (PyCharm, RustRover, IntelliJ IDEA, CLion, GoLand and the rest; Flatpak too) get a
+theme plugin with "My KDE Dark" and "My KDE Light": the interface on top of JetBrains' own Islands
+theme, the editor and console in the palette's colours, the same syntax colours as Kate and VS Code.
+The install drops the plugin into every IDE that has run once and selects the theme; the IDE then
+follows Plasma's dark/light switch by itself. Nothing else in the IDE (fonts, keymap, plugins) is
+touched, and `--uninstall` puts the previous theme back. Restart a running IDE to load it. JetBrains
+shows a "Cannot update plugin" notice for any plugin installed outside its marketplace: dismiss it,
+or pick "none" under *Choose where to get updates from*.
 
 Night Light is on, on Plasma's own schedule: warmer colours after sunset are easier on the eyes over
 a long day. Turn it off under *System Settings › Display & Monitor › Night Light* if you prefer;

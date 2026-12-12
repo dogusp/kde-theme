@@ -2,7 +2,7 @@
   "KPackageStructure": "KWin/WindowSwitcher",
   "KPlugin": {
     "Id": "{{name}}",
-    "Name": "{{display_name}}",
+    "Name": "{{family_name}}",
     "Description": "Window previews in a row; the chosen one is ringed in the accent.",
     "Icon": "preferences-system-windows-switcher-thumbnail-grid",
     "Authors": [{ "Name": "Dogus Peynirci" }],

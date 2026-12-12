@@ -67,7 +67,10 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   - `widgets/panel-background.svg`, `widgets/background.svg`, `widgets/tooltip.svg`,
     `widgets/button.svg`, `widgets/lineedit.svg`, `widgets/scrollbar.svg`, `widgets/slider.svg`,
     `widgets/tasks.svg`, `widgets/viewitem.svg`, `widgets/tabbar.svg`, `widgets/frame.svg`,
-    `widgets/plasmoidheading.svg`, `widgets/menubaritem.svg`, `widgets/arrows.svg`, ...
+    `widgets/plasmoidheading.svg`, `widgets/menubaritem.svg`, `widgets/arrows.svg`,
+    `widgets/bar_meter_horizontal.svg` / `_vertical.svg` (progress bars, the volume OSD: elements
+    `bar-inactive-*` and `bar-active-*`, `hint-bar-size`, `hint-tile-center`; without it Breeze's
+    fills with `Highlight`), ...
   - `dialogs/background.svg` (popups), `opaque/` and `translucent/` variants of the same files
     (used when compositing is off / when blur is on).
   - Missing files fall back to the default theme (Breeze), so start small and override incrementally.
@@ -111,6 +114,19 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   `@import` of Breeze's style is ignored by every Breeze rule (measured 2026-12-12: `--scrollbar-size`
   set after Breeze kept Breeze's 20 px; set before, it applied). Put overriding variables in a file
   imported *before* Breeze (`tokens.css`); a variable that refers to another may still be read later.
+- **Switching `unionStyle`: running apps follow, plasmashell does not.** Dolphin and Konsole reload
+  their style when the palette changes (so write `unionStyle` *before* applying the colour scheme).
+  plasmashell loads its style once, and Union keeps compiled styles in `~/.cache/union`, which apps
+  still running on the old style refill: after a switch the desktop menu was the old variant's CSS
+  with the new palette's text (dark menu, invisible dark text). Remedy, measured 2026-12-12: delete
+  `~/.cache/union` and restart `plasma-plasmashell.service`, both at the very end of the switch.
+- **System Settings › Global Theme applies only part of a look-and-feel package**: it skipped
+  `unionStyle` and kept the colour scheme install.sh had set, and nothing in the package reaches
+  Konsole, Kate or VS Code. A `systemd --user` path unit on `~/.config/kdeglobals` that reads
+  `LookAndFeelPackage` lets the theme finish the job (`src/follow/`). `DefaultDarkLookAndFeel` /
+  `DefaultLightLookAndFeel` in `kdeglobals [KDE]` pick the packages of Plasma's light/dark switch.
+- **A running Konsole session keeps its profile** after `DefaultProfile` changes; switch it over D-Bus:
+  `qdbus6 org.kde.konsole-<pid> /Sessions/<n> org.kde.konsole.Session.setProfile <name>`.
 
 ## 3. Window decoration (Aurorae)
 
@@ -336,3 +352,29 @@ All items here are **(verify)** until checked on the machine.
   and fell back to Breeze silently.
 - When unsure about a format, read the shipped Breeze equivalent under `/usr/share/` on the machine: it is
   the authoritative reference for the installed Plasma version.
+
+## JetBrains IDEs (theme plugin, data only)
+
+Checked on PyCharm 2026.3.1 and RustRover 2026.3.2 (build 263), Islands as the default UI.
+
+- A theme plugin is a jar (zip) with `META-INF/plugin.xml`, `themes/<name>.theme.json` and the editor
+  scheme. Dropped into `~/.local/share/JetBrains/<IDE><version>/` it loads at the next start (log:
+  "Loaded custom plugins"). Flatpak IDEs keep theirs under `~/.var/app/<id>/data/JetBrains/...`.
+- `plugin.xml`: `<themeProvider id=".." path="/themes/x.theme.json" targetUi="islands"/>` and
+  `<bundledColorScheme id="<scheme name>" path="colorSchemes/x"/>`. The scheme is an `.icls` **named
+  `.xml`**, and `path` has no extension. Without `id` the IDE warns "id is not specified"; with an
+  `.icls` file `loadBytes` throws a NullPointerException ("Plugin to blame") and the editor stays on the
+  default scheme with "color scheme is missing". `editorScheme` in the theme JSON is the scheme's name,
+  not a path ("refers to unknown color scheme").
+- `parentTheme: "Islands Dark"` / `"Islands Light"` and override only Islands' semantic colours
+  (`text-default`, `layer-0-bg`, `accent-brand-bg`, `got-it-bg`...): the 850 component keys follow.
+  Islands Light paints "learning" balloons (trial notice, onboarding tips: `Tooltip.Learning.*`) with
+  the brand colour, Islands Dark with the got-it colours; mixing them gives white text on a light
+  balloon, so set `Tooltip.Learning` in `ui` too.
+- Selection: `options/laf.xml` (`LafManager`, `autodetect="true"` plus `preferred-light-laf` /
+  `preferred-dark-laf` theme ids makes the IDE follow Plasma's dark/light over D-Bus) and
+  `options/colors.scheme.xml` (`global_color_scheme name`). Write them only while the IDE is closed.
+- The native launcher is the process (`pgrep -x pycharm`); `pkill -f` on its path also matches the
+  shell that runs the command.
+- Every start shows "Cannot update plugin: unable to identify where ... was installed from" for a
+  plugin outside the marketplace; nothing in the jar avoids it.

@@ -11,6 +11,9 @@ unionStyle={{name}}
 [plasmarc][Theme]
 name={{name}}
 
+[Wallpaper]
+Image={{family_id}}
+
 [kcminputrc][Mouse]
 cursorTheme=breeze_cursors
 

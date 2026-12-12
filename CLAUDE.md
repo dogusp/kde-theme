@@ -72,6 +72,8 @@ Components and where they install (details in the skill):
 | Window switcher (Alt+Tab, QML) | `~/.local/share/kwin/tabbox/` |
 | Dolphin commander (settings and shortcuts; no files of its own) | `~/.config/dolphinrc`, `~/.local/share/dolphin/view_properties/global/`, `~/.local/share/kxmlgui5/dolphin/`, `~/.local/share/user-places.xbel`, `~/.local/state/dolphinstaterc` |
 | Own plasmoids and KWin scripts/effects | via `kpackagetool6` |
+| JetBrains color theme (a plugin jar; only for IDEs that have run once, Flatpak too) | `~/.local/share/JetBrains/<IDE>/my-kde-theme.jar`, `laf.xml` and `colors.scheme.xml` in the IDE's `options/` |
+| Follower (a `systemd --user` path unit: a theme switch in System Settings reaches every component) | `~/.local/share/my-kde/follow/`, `~/.config/systemd/user/my-kde-follow.{path,service}` |
 | Login screen (root, `--system`): Plasma Login Manager, our installed files copied system-wide + greeter settings | `/usr/local/share/`, `/var/lib/plasmalogin/.config/`, `/etc/plasmalogin.conf` |
 
 The application style is **our own CSS for Union**, Plasma's data-driven style engine (package
@@ -119,7 +121,8 @@ GTK.
 
 ## Design decisions
 
-- **Name: `my-kde`** (2026-12-10). Used as the package name for every component (`my-kde.colors`,
+- **Name: `my-kde`** (2026-12-10; 2026-12-12 the shown names became "My KDE Dark" and "My KDE Light",
+  "My KDE" for shared packages, ids unchanged). Used as the package name for every component (`my-kde.colors`,
   `desktoptheme/my-kde`, `aurorae/themes/my-kde`, ...); the look-and-feel id is
   `org.mykde.desktop`.
 - **Target: Fedora 45 KDE Plasma Edition** (2026-12-10). Wayland only; X11 is not a target. Fedora specifics
@@ -244,6 +247,15 @@ GTK.
   Info Center's sidebar followed the same day (the user asked); Wayland and X.Org keep theirs.
 - **VS Code follows the palette** (2026-12-12): a generated extension with both variants, Kate's token
   colours, installed only where VS Code is.
+- **JetBrains IDEs follow the palette** (2026-12-12; the user develops in Python and Rust with
+  PyCharm and RustRover): a generated theme plugin, both variants, on top of JetBrains' Islands theme
+  (only its semantic colours are overridden), editor and console in Kate's token colours. The install
+  only selects the theme (`laf.xml`, with autodetect so the IDE follows Plasma's dark/light) and the
+  editor scheme; **nothing else in the IDE is touched** (the user's rule: "only the theme"). The
+  title bar's project-colour gradient is JetBrains' own setting and stays.
+- **README screenshots double as the Global Theme previews** (2026-12-12): one scene per variant
+  (PyCharm and Dolphin side by side), shot in the VM, scaled on Windows into `docs/screenshots/`;
+  the look-and-feel packages copy them, so System Settings no longer shows Breeze's preview.
 - **Squarer corners, one scale** (2026-12-12, the user found the theme too round and asked for it
   everywhere): `popup` 10, `panel` 10, `window` 8, `tooltip` 6, `control` 6, `small` 4, `tiny` 3 (was
   14/12/10/10/8). Every corner in the theme comes from these tokens; pills and circles stay round.
