@@ -10,6 +10,10 @@ All notable changes to this project are written down here. The format follows
 - Application icons in the theme's duotone line style for 49 KDE apps (Dolphin, Konsole, Kate, KWrite,
   Discover, System Monitor, Okular, Gwenview, Spectacle, Ark, the PIM suite, games and more), so
   KRunner, Alt+Tab and Discover list them in one style. Third-party apps keep their own logos.
+- Info Center icons in the same style: every module in its sidebar (CPU, memory, audio, network,
+  disks, SMART, sensors, USB, graphics, KWin, Samba), through the device icons they use
+  (`video-display`, `battery`, `memory`, `cpu`, `drive-multidisk`, `drive-harddisk`...). Wayland and
+  X.Org keep their logos.
 - Usage widget on the bar (`org.mykde.sysmon`): CPU, memory and network rates, with graphs of the last
   three minutes in its popup, read from Plasma's own sensors.
 - Plasma style `widgets/button.svg`: buttons in Plasma popups (the launcher's "All apps", tray popups,
@@ -23,6 +27,10 @@ All notable changes to this project are written down here. The format follows
   Plasma's buttons, the bar widgets, the launcher, Konsole tabs and Alt+Tab.
 - Icon-only buttons in apps are rounded squares like every other control, not circles.
 - The launcher shows the selection tint only for keyboard choice; the pointer gets the neutral lift.
+
+### Fixed
+- Scrollbars in QtQuick apps (Info Center, System Settings pages) were 14 px wide: Union's Breeze rule
+  never saw our `--scrollbar-size`. The width is now set in our own rule; they are as thin as Dolphin's.
 
 ## [0.2.0] - 2026-12-12
 

@@ -87,7 +87,7 @@ Rules that follow from the table:
 
 | Surface | Made by | Notes |
 | --- | --- | --- |
-| Qt apps (Dolphin, Konsole, Kate, Settings) | Union CSS over Union's Breeze style | `src/union/contents/css/overrides.css`; a rule that does not match draws Breeze, so check it live |
+| Qt apps (Dolphin, Konsole, Kate, Settings) | Union CSS over Union's Breeze style | `src/union/contents/css/overrides.css`; a rule that does not match draws Breeze, so check it live. A `:root` variable may not reach Breeze's own rules (`--scrollbar-size` did not): set the property in our rule and measure it |
 | Plasma popups, tray popups, bar | Plasma style SVGs we generate (`build_plasma_style`) + `FallbackTheme=default` | any `widgets/*.svg` we do not ship falls back to **Breeze**; that is how the outlined "All apps" hover appeared. When a Plasma element looks foreign, first check whether we ship that SVG |
 | Our widgets | QML under `src/plasmoids/` | colours and states only from `Palette.js` |
 | Window frame | Aurorae SVG (`decoration_svg`) | Firefox-style buttons, centred title, 4 px frame for round bottom corners |

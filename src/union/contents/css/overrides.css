@@ -414,6 +414,10 @@ tabwidget {
 /* ---- scrollbars: thin, no track, a pill that firms up under the pointer ---- */
 
 scrollbar {
+    /* sizes are set here, not through --scrollbar-size: Breeze's rule reads the variable where it
+       is written, so our :root value never reached it (the handle drew 14 px wide) */
+    width: 12px;
+    height: 12px;
     padding: 3px;
 
     &.horizontal,
@@ -443,6 +447,8 @@ scrollbar {
     }
 
     &.noninteractive {
+        width: 8px;
+        height: 8px;
         padding: 2px;
 
         & > handle {
