@@ -7,6 +7,8 @@ All notable changes to this project are written down here. The format follows
 ## [Unreleased]
 
 ### Added
+- `check.py` checks that the status colours differ in lightness (6 L*), also under simulated
+  protanopia and deuteranopia.
 - Application icons in the theme's duotone line style for 49 KDE apps (Dolphin, Konsole, Kate, KWrite,
   Discover, System Monitor, Okular, Gwenview, Spectacle, Ark, the PIM suite, games and more), so
   KRunner, Alt+Tab and Discover list them in one style. Third-party apps keep their own logos.
@@ -30,6 +32,8 @@ All notable changes to this project are written down here. The format follows
 - Squarer corners everywhere, from one radius scale in the palette (`popup` 10, `panel` 10, `window` 8,
   `tooltip` 6, `control` 6, `small` 4, `tiny` 3). About 30 hand-written corners in the application
   style, the bar widgets, Alt+Tab and Konsole's tabs now take their value from it.
+- Status colours spread in lightness, same hues (dark `#36c888` `#feca6e` `#f15e5f`, light `#20905c`
+  `#8f5c0c` `#a11620`), so positive, neutral and negative stay apart for red-green colour blindness.
 - Light variant: the bar is nearly opaque (0.92) and its desktop dots are darker, so the launcher
   and the dots read as clearly as in the dark variant.
 

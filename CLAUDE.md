@@ -250,3 +250,8 @@ GTK.
 - **The light bar is nearly opaque** (2026-12-12): at 0.78 the dark wallpaper turned it mid-grey and the
   launcher's blue and the empty desktop dots faded (the user's report); light `panel` opacity is 0.92,
   and on the light bar the desktop dots are one step darker (`faint` empty, `muted` holding windows).
+- **Status colours differ in lightness** (2026-12-12, option B of the status canvas): the three sat at
+  nearly one lightness and merged for red-green colour blindness (light variant: 0.1 L* apart). Same
+  hues, spread: dark `positive #36c888`, `neutral #feca6e`, `negative #f15e5f`; light `#20905c`,
+  `#8f5c0c`, `#a11620`. `check.py` fails below 6 L* between any two, in normal vision and simulated
+  protanopia and deuteranopia. The terminal's ANSI colours are separate and unchanged.

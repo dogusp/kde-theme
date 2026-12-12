@@ -23,9 +23,9 @@
     "selection": "#2b4366",
     "selection_inactive": "#262e3a",
     "control_fill": "#4c7fc4",
-    "positive": "#3fcf8e",
-    "neutral": "#f2b84b",
-    "negative": "#ff6b6b"
+    "positive": "#36c888",
+    "neutral": "#feca6e",
+    "negative": "#f15e5f"
   },
 
   "ansi": {
@@ -57,9 +57,9 @@
         "selection": "#c9d8f0",
         "selection_inactive": "#d6dce4",
         "control_fill": "#3a70c8",
-        "positive": "#1b8d59",
-        "neutral": "#a56c16",
-        "negative": "#c43d3d"
+        "positive": "#20905c",
+        "neutral": "#8f5c0c",
+        "negative": "#a11620"
       },
       "ansi": {
         "normal": ["#232831", "#bf3a3a", "#17784b", "#915f13", "#2a62bc", "#894dbf", "#17737f", "#6e7682"],

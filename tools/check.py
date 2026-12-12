@@ -119,6 +119,40 @@ def contrast(a, b):
     return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
 
 
+# Machado, Oliveira & Fernandes 2009, severity 1.0, on linear RGB
+CVD = {
+    "protanopia": ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998)),
+    "deuteranopia": ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413), (-0.011820, 0.042940, 0.968881)),
+}
+STATUS_SEPARATION = 6.0  # L*, between any two status colours, in normal vision and both simulations
+
+
+def lstar(hexcolour):
+    y = luminance(hexcolour)
+    return 116 * (y ** (1 / 3) if y > 0.008856 else 7.787 * y + 16 / 116) - 16
+
+
+def simulate(hexcolour, m):
+    c = [int(hexcolour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    o = [min(1.0, max(0.0, sum(m[i][j] * c[j] for j in range(3)))) for i in range(3)]
+    o = [12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055 for x in o]
+    return "#%02x%02x%02x" % tuple(round(x * 255) for x in o)
+
+
+def check_status(name, c):
+    """positive, neutral and negative must differ in lightness, not hue alone: a red-green colour-blind
+    reader tells them apart only by how light they are."""
+    keys = ("positive", "neutral", "negative")
+    for vision, m in [("normal vision", None)] + list(CVD.items()):
+        cols = {k: c[k] if m is None else simulate(c[k], m) for k in keys}
+        for a, b in ((0, 1), (0, 2), (1, 2)):
+            gap = abs(lstar(cols[keys[a]]) - lstar(cols[keys[b]]))
+            if gap < STATUS_SEPARATION:
+                fail("status colours (%s, %s): %s and %s are %.1f L* apart, need %.1f"
+                     % (name, vision, keys[a], keys[b], gap, STATUS_SEPARATION))
+
+
 def check_contrast():
     path = os.path.join(ROOT, "palette", "my-kde.json")
     with open(path, encoding="utf-8") as f:
@@ -126,6 +160,7 @@ def check_contrast():
     sets = [("dark", p)] + list(p.get("variants", {}).items())
     for name, v in sets:
         c = v["colors"]
+        check_status(name, c)
         for fg, grounds, low, high in CONTRAST:
             for g in grounds:
                 r = contrast(c[fg], c[g])

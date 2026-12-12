@@ -29,7 +29,7 @@ every choice below.
 | Grounds | `bg0` bar, `bg1` window, `bg2` view, `bg3` raised/hover fields, `editor` | each surface sits one step from its neighbour |
 | Lines | `border` hairlines and separators, `border_strong` hovered field edges, slider/check outlines | |
 | Text | `fg` body, `fg_soft` secondary values, `muted` captions and labels, `faint` disabled and hints | body text 7:1 to 16:1, secondary 4.5:1 (checked by `check.py`) |
-| Meaning | `accent` focus, current, links; `selection` selected items (a tint, not the accent); `positive` `neutral` `negative` status | status at least 3:1 |
+| Meaning | `accent` focus, current, links; `selection` selected items (a tint, not the accent); `positive` `neutral` `negative` status | status at least 3:1, and at least 6 L* apart from each other, also under simulated red-green colour blindness (`check.py`) |
 | State | `state.hover` 0.07, `state.press` 0.11 | text colour at this opacity over what is under it |
 | Radius | `popup` 10, `panel` 10, `window` 8, `tooltip` 6, `control` 6, `small` 4, `tiny` 3 | every corner in the theme is one of these (2026-12-12: the scale was 14/12/10/10/8 and some 30 corners were hand-written; the user found it too round) |
 | Opacity | `panel` 0.78 (light 0.92), `popup` 0.86, `terminal` 0.96 (light 1.0) | translucent surfaces over KWin blur; the light bar is nearly opaque, the dark wallpaper turned it mid-grey |
@@ -140,7 +140,6 @@ outputs parse), `bash -n install.sh`.
 - Notifications, the volume/brightness OSD, KRunner results, Discover, System Settings pages.
 - Motion: every hover and open uses Plasma's short duration; nothing blinks or bounces.
 - Night Light on: status colours still distinguishable when the screen is warm.
-- Colour-blind check of `positive` / `neutral` / `negative` (they should differ in lightness too).
 
 ## 10. Working method
 
