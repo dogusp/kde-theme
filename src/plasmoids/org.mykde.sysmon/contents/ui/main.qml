@@ -159,7 +159,7 @@ PlasmoidItem {
         Rectangle {
             anchors.fill: parent
             anchors.margins: 3
-            radius: 8
+            radius: {{radius_control}}
             color: Kirigami.Theme.textColor
             opacity: root.expanded ? Pal.state.press : (compact.containsMouse ? Pal.state.hover : 0)
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }

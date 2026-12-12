@@ -117,7 +117,7 @@ PlasmoidItem {
         Rectangle {
             anchors.fill: parent
             anchors.margins: 3
-            radius: 8
+            radius: {{radius_control}}
             color: Kirigami.Theme.textColor
             opacity: root.expanded ? Pal.state.press : (compact.containsMouse ? Pal.state.hover : 0)
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
@@ -127,6 +127,10 @@ PlasmoidItem {
             width: Kirigami.Units.iconSizes.small
             height: width
             source: "my-kde-launcher"
+            // coloured here, not by the icon theme: after a --light/--dark switch Plasma can keep
+            // drawing the other variant's cached icon, which on the light bar was a pale blue
+            isMask: true
+            color: Kirigami.Theme.focusColor
             active: compact.containsMouse
         }
     }
@@ -371,7 +375,7 @@ PlasmoidItem {
     component Highlight: Rectangle {
         property bool current: false
         property bool hovered: false
-        radius: 8
+        radius: {{radius_control}}
         color: hovered ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, Pal.state.hover)
              : Pal.c("selection", Kirigami.Theme.backgroundColor)
         opacity: hovered ? 1 : (current ? 0.55 : 0)
@@ -401,7 +405,7 @@ PlasmoidItem {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Kirigami.Units.gridUnit * 2.2
                 height: width
-                radius: 10
+                radius: {{radius_control}}
                 color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.06)
                 border.width: 1
                 border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.08)

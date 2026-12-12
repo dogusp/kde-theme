@@ -5,7 +5,13 @@
  * restyles what carries the look. Anything we do not restyle keeps working and keeps
  * following KDE's fixes. install.sh writes the real path of the installed Breeze style
  * in place of @BREEZE_CSS@.
+ *
+ * tokens.css comes first: in Union the FIRST definition of a variable wins, so a value set
+ * after Breeze's variables.css is ignored by every Breeze rule (measured: --scrollbar-size
+ * set after Breeze kept Breeze's 20 px; set before, it took effect).
  */
+
+@import "tokens.css";
 
 @import "@BREEZE_CSS@/style.css";
 

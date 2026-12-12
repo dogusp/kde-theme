@@ -98,10 +98,13 @@ PlasmoidItem {
                         width: parent.current ? 18 : 6
                         height: 6
                         radius: 3
-                        // current: accent pill; holding windows: faint text; empty: dim
+                        // current: accent pill; holding windows: faint text; empty: dim. On the light
+                        // bar each step is one darker: the same lightness gap reads weaker there
+                        readonly property bool lightBar: Kirigami.Theme.backgroundColor.hslLightness > 0.5
                         color: parent.current ? Kirigami.Theme.focusColor
-                             : parent.containsMouse ? Pal.c("muted", Kirigami.Theme.backgroundColor)
-                             : parent.busy ? Pal.c("faint", Kirigami.Theme.backgroundColor) : Pal.c("border_strong", Kirigami.Theme.backgroundColor)
+                             : parent.containsMouse ? (lightBar ? Kirigami.Theme.textColor : Pal.c("muted", Kirigami.Theme.backgroundColor))
+                             : parent.busy ? Pal.c(lightBar ? "muted" : "faint", Kirigami.Theme.backgroundColor)
+                             : Pal.c(lightBar ? "faint" : "border_strong", Kirigami.Theme.backgroundColor)
                         Behavior on width { NumberAnimation { duration: Kirigami.Units.shortDuration } }
                     }
                 }

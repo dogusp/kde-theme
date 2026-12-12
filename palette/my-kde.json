@@ -69,7 +69,8 @@
         "editor": "bg2"
       },
       "opacity": {
-        "terminal": 1.0
+        "terminal": 1.0,
+        "panel": 0.92
       }
     }
   },
@@ -95,11 +96,14 @@
   },
 
   "radius": {
-    "window": 10,
-    "popup": 14,
-    "tooltip": 10,
-    "control": 8,
-    "panel": 12
+    "comment": "Corner radii, px. popup: menus, popups, dialogs; panel: the bar; window: windows, cards, Alt+Tab; tooltip; control: buttons, fields, list rows, tiles; small: items inside a control (menu rows, chips, spin buttons, focus frame); tiny: check boxes. Circles and pills (radios, switches, sliders, scroll handles, progress, desktop dots) stay round and are not here.",
+    "popup": 10,
+    "panel": 10,
+    "window": 8,
+    "tooltip": 6,
+    "control": 6,
+    "small": 4,
+    "tiny": 3
   },
 
   "panel": {

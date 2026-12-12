@@ -31,8 +31,8 @@ every choice below.
 | Text | `fg` body, `fg_soft` secondary values, `muted` captions and labels, `faint` disabled and hints | body text 7:1 to 16:1, secondary 4.5:1 (checked by `check.py`) |
 | Meaning | `accent` focus, current, links; `selection` selected items (a tint, not the accent); `positive` `neutral` `negative` status | status at least 3:1 |
 | State | `state.hover` 0.07, `state.press` 0.11 | text colour at this opacity over what is under it |
-| Radius | `control` 8, `window` 10, `tooltip` 10, `popup` 14, `panel` 12 | |
-| Opacity | `panel` 0.78, `popup` 0.86, `terminal` 0.96 | translucent surfaces over KWin blur |
+| Radius | `popup` 10, `panel` 10, `window` 8, `tooltip` 6, `control` 6, `small` 4, `tiny` 3 | every corner in the theme is one of these (2026-12-12: the scale was 14/12/10/10/8 and some 30 corners were hand-written; the user found it too round) |
+| Opacity | `panel` 0.78 (light 0.92), `popup` 0.86, `terminal` 0.96 (light 1.0) | translucent surfaces over KWin blur; the light bar is nearly opaque, the dark wallpaper turned it mid-grey |
 | Fonts | Inter (UI) 10/9 pt, Geist Mono 11 pt (code, numbers, file lists) | numbers that change sit in the monospace face, so they do not jitter |
 
 ## 3. Interaction states
@@ -55,8 +55,12 @@ Rules that follow from the table:
 
 ## 4. Shapes
 
-- **Every control is a rounded rectangle with `radius.control` (8 px)**: buttons, tool buttons,
-  icon-only buttons (2026-12-12: they were circles in apps), list rows (6-8 px), bar items.
+- **Every control is a rounded rectangle with `radius.control` (6 px)**: buttons, tool buttons,
+  icon-only buttons (2026-12-12: they were circles in apps), list rows, bar items, tiles. Items inside a
+  control (menu rows, chips, spin buttons, the focus frame) take `radius.small`, check boxes `radius.tiny`.
+  No radius is written by hand: QML uses `{{radius_*}}`, Union CSS `var(--mk-radius-*)`.
+- **Pills and circles stay round** whatever the scale: radios, switches, slider and scroll handles,
+  progress bars, the desktop dots.
 - **Circles are reserved for window buttons** (minimise, maximise, close) and the small buttons that
   stand for them: Firefox-style, a 17.5 px solid disc in the glyph's colour, close in the soft pink of
   `close_soft()`. This includes the launcher's lock, sleep and power buttons and tab close buttons.
@@ -74,7 +78,7 @@ Rules that follow from the table:
 
 ## 6. Layout and the bar
 
-- The bar floats (gap on three sides, 12 px corners, soft shadow) and docks flush when a window is
+- The bar floats (Plasma's own 8 px gap on three sides, `radius.panel` corners, soft shadow) and docks flush when a window is
   maximised. Groups: launcher | desktop dots, active app ... clock drawer (centred) ... usage | tray.
 - **Separators** (`org.mykde.separator`) are an 18 px line in `border`, the same as the line before
   the active app's name. Use them to close a group, not between every item.
@@ -87,7 +91,7 @@ Rules that follow from the table:
 
 | Surface | Made by | Notes |
 | --- | --- | --- |
-| Qt apps (Dolphin, Konsole, Kate, Settings) | Union CSS over Union's Breeze style | `src/union/contents/css/overrides.css`; a rule that does not match draws Breeze, so check it live. A `:root` variable may not reach Breeze's own rules (`--scrollbar-size` did not): set the property in our rule and measure it |
+| Qt apps (Dolphin, Konsole, Kate, Settings) | Union CSS over Union's Breeze style | `src/union/contents/css/overrides.css`; a rule that does not match draws Breeze, so check it live. **Union keeps the first definition of a variable**: our values live in `tokens.css`, imported *before* Breeze; a variable set in `overrides.css` reaches only our own rules |
 | Plasma popups, tray popups, bar | Plasma style SVGs we generate (`build_plasma_style`) + `FallbackTheme=default` | any `widgets/*.svg` we do not ship falls back to **Breeze**; that is how the outlined "All apps" hover appeared. When a Plasma element looks foreign, first check whether we ship that SVG |
 | Our widgets | QML under `src/plasmoids/` | colours and states only from `Palette.js` |
 | Window frame | Aurorae SVG (`decoration_svg`) | Firefox-style buttons, centred title, 4 px frame for round bottom corners |

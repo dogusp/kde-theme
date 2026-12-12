@@ -148,7 +148,7 @@ PlasmoidItem {
         // A quiet pill that is always there: the clock reads as one object, not loose text.
         Rectangle {
             anchors.fill: parent
-            radius: 8
+            radius: {{radius_control}}
             color: Kirigami.Theme.textColor
             opacity: compact.containsMouse || root.expanded ? 0.05 + Pal.state.hover : 0.05
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
@@ -291,7 +291,7 @@ PlasmoidItem {
                         // active app: selection tint; pointed at: a faint lift
                         Rectangle {
                             anchors.fill: parent
-                            radius: 9
+                            radius: {{radius_control}}
                             color: slot.isApp ? Pal.c("selection", Kirigami.Theme.backgroundColor)
                                  : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, Pal.state.hover)
                             opacity: slot.isApp ? 0.55 : (slot.isCurrent ? 1 : 0)
@@ -299,7 +299,7 @@ PlasmoidItem {
                         // keyboard focus on a tile that is not the active one
                         Rectangle {
                             anchors.fill: parent
-                            radius: 9
+                            radius: {{radius_control}}
                             color: "transparent"
                             visible: slot.isCurrent && shelf.activeFocus && !slot.containsMouse && !slot.isApp
                             border.width: 1

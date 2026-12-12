@@ -1,0 +1,104 @@
+/*
+ * my-kde: the variables Breeze's rules read, and our own (--mk-*).
+ *
+ * Loaded BEFORE Breeze (style.css): in Union the first definition of a variable wins, so these
+ * values reach Breeze's own rules too. A variable set anywhere later is ignored.
+ * Generated from the palette by tools/build.py: every colour below is a palette token.
+ */
+
+:root {
+    --corner-radius: {{radius_control}}px;
+    --mk-radius-popup: {{radius_popup}}px;
+    --mk-radius-window: {{radius_window}}px;
+    --mk-radius-tooltip: {{radius_tooltip}}px;
+    --mk-radius-control: {{radius_control}}px;
+    --mk-radius-small: {{radius_small}}px;
+    --mk-radius-tiny: {{radius_tiny}}px;
+
+    --mk-bg0: {{bg0}};
+    --mk-bg1: {{bg1}};
+    --mk-bg2: {{bg2}};
+    --mk-bg3: {{bg3}};
+    --mk-border: {{border}};
+    --mk-border-strong: {{border_strong}};
+    --mk-fg: {{fg}};
+    --mk-fg-soft: {{fg_soft}};
+    --mk-muted: {{muted}};
+    --mk-close: {{close_soft}};
+    --mk-faint: {{faint}};
+    --mk-accent: {{accent}};
+    --mk-selection: {{selection}};
+    --mk-selection-inactive: {{selection_inactive}};
+
+    --mk-hover: modify-color({{fg}} set-alpha {{state_hover}});
+    --mk-press: modify-color({{fg}} set-alpha {{state_press}});
+    --mk-checked: modify-color({{fg}} set-alpha 0.09);
+    --mk-ring: modify-color({{accent}} set-alpha 0.35);
+
+    /* Breeze variables other rules read */
+    --focus-color: var(--mk-ring);
+    --focus-outline: 2px solid var(--mk-ring);
+    --highlight-hover-color: var(--mk-hover);
+    --scrollbar-size: 12px;
+    --non-interactive-scrollbar-size: 8px;
+    --popup-shadow-size: 24px;
+    --button-shadow: none;
+    --dialog-shadow: 0px 12px 40px 0px rgba(0, 0, 0, 0.5);
+    --shadow-color: rgba(0, 0, 0, 0.35);
+
+    /* Breeze derives its hover, press and outline colours by mixing in the selection colour,
+       which is what makes a control read as Breeze (a blue frame under the pointer). Every one
+       of those knobs is pointed at our own quiet fills, so a rule written only upstream still
+       draws in the my-kde language. */
+    --button-active-highlight-color: mix({{bg3}}, {{fg}}, 0.06);
+    --button-active-border-highlight-color: var(--mk-border-strong);
+    --button-active-checked-color: var(--mk-selection);
+    --button-active-header-highlight-color: var(--mk-hover);
+    --button-active-header-checked-color: var(--mk-checked);
+    --button-active-focus-color: var(--mk-ring);
+    --button-inactive-highlight-color: mix({{bg3}}, {{fg}}, 0.04);
+    --button-inactive-checked-color: var(--mk-selection-inactive);
+    --button-border-highlight: 1px solid var(--mk-border-strong);
+    --focus-highlight-color: var(--mk-selection);
+    --window-highlight-color: var(--mk-selection);
+    --view-highlight-color: var(--mk-selection);
+    --window-border-highlight-color: var(--mk-border-strong);
+
+    --combobox-popup-background-color: var(--mk-bg2);
+    --combobox-popup-highlight-color: var(--mk-selection);
+    --combobox-popup-text-color: var(--mk-fg);
+
+    --card-background-color: var(--mk-bg2);
+    --card-border-color: var(--mk-border);
+    --card-hover-color: mix({{bg2}}, {{fg}}, 0.04);
+    --card-pressed-color: mix({{bg2}}, {{fg}}, 0.08);
+    --chip-background-color: var(--mk-bg3);
+
+    --tooltip-background-color: var(--mk-bg3);
+    --tooltip-border-color: var(--mk-border);
+    --tooltip-text-color: var(--mk-fg-soft);
+
+    --bar-active-background-color: var(--mk-bg3);
+    --bar-active-border-color: var(--mk-bg3);
+    --bar-track-active-background-color: var(--mk-accent);
+    --bar-track-active-border-color: var(--mk-accent);
+    --bar-handle-active-background-color: var(--mk-fg-soft);
+    --bar-handle-active-border-color: var(--mk-fg-soft);
+    --bar-handle-active-highlight-color: var(--mk-fg);
+    --bar-handle-active-highlight-border-color: var(--mk-fg);
+
+    --tab-background-color: transparent;
+    --tab-text-color: var(--mk-muted);
+    --tab-open-background-color: var(--mk-bg2);
+    --tab-open-text-color: var(--mk-fg);
+    --tab-highlight-border: 2px solid var(--mk-accent);
+
+    --indicator-color: modify-color({{fg}} set-alpha 0.25);
+    --indicator-press-color: modify-color({{fg}} set-alpha 0.5);
+    --indicator-current-color: var(--mk-accent);
+}
+
+:root {
+    --tab-highlight-size: 2px;
+    --tab-default-height: 30px;
+}

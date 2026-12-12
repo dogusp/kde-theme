@@ -149,6 +149,7 @@ GTK.
   without rebuilding: no C++ Qt style, no KDecoration plugin. Applications are styled with Union CSS,
   windows with Aurorae; Aurorae gets rounded bottom corners from a 4 px frame in the window colour.
 - **The bar floats** (2026-12-11): a gap on the left, right and top, 12 px corners, a soft shadow.
+  The gap is Plasma's own (8 px) and is not ours to change from data.
 - **Union everywhere** (2026-12-11): every control Union can style is restyled; nothing may look like Breeze.
   The default (Enter) button is not tinted: Qt Widgets marks every auto-default dialog button as
   highlighted, so a tint lands on Cancel too (seen in the file dialog); check boxes, radios and switches fill with
@@ -243,3 +244,9 @@ GTK.
   Info Center's sidebar followed the same day (the user asked); Wayland and X.Org keep theirs.
 - **VS Code follows the palette** (2026-12-12): a generated extension with both variants, Kate's token
   colours, installed only where VS Code is.
+- **Squarer corners, one scale** (2026-12-12, the user found the theme too round and asked for it
+  everywhere): `popup` 10, `panel` 10, `window` 8, `tooltip` 6, `control` 6, `small` 4, `tiny` 3 (was
+  14/12/10/10/8). Every corner in the theme comes from these tokens; pills and circles stay round.
+- **The light bar is nearly opaque** (2026-12-12): at 0.78 the dark wallpaper turned it mid-grey and the
+  launcher's blue and the empty desktop dots faded (the user's report); light `panel` opacity is 0.92,
+  and on the light bar the desktop dots are one step darker (`faint` empty, `muted` holding windows).

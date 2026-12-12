@@ -105,6 +105,13 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   as colors: switch to `default` and back) or restart plasmashell:
   `systemctl --user restart plasma-plasmashell`.
 
+### Union application style (note)
+
+- **Union CSS: the first definition of a variable wins.** A `:root { --x: ... }` written after
+  `@import` of Breeze's style is ignored by every Breeze rule (measured 2026-12-12: `--scrollbar-size`
+  set after Breeze kept Breeze's 20 px; set before, it applied). Put overriding variables in a file
+  imported *before* Breeze (`tokens.css`); a variable that refers to another may still be read later.
+
 ## 3. Window decoration (Aurorae)
 
 - Path: `~/.local/share/aurorae/themes/<Name>/`.

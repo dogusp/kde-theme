@@ -27,10 +27,21 @@ All notable changes to this project are written down here. The format follows
   Plasma's buttons, the bar widgets, the launcher, Konsole tabs and Alt+Tab.
 - Icon-only buttons in apps are rounded squares like every other control, not circles.
 - The launcher shows the selection tint only for keyboard choice; the pointer gets the neutral lift.
+- Squarer corners everywhere, from one radius scale in the palette (`popup` 10, `panel` 10, `window` 8,
+  `tooltip` 6, `control` 6, `small` 4, `tiny` 3). About 30 hand-written corners in the application
+  style, the bar widgets, Alt+Tab and Konsole's tabs now take their value from it.
+- Light variant: the bar is nearly opaque (0.92) and its desktop dots are darker, so the launcher
+  and the dots read as clearly as in the dark variant.
 
 ### Fixed
-- Scrollbars in QtQuick apps (Info Center, System Settings pages) were 14 px wide: Union's Breeze rule
-  never saw our `--scrollbar-size`. The width is now set in our own rule; they are as thin as Dolphin's.
+- `install.sh` run from a shell without a session (ssh, a TTY) made `plasmashell --version` abort, and
+  Plasma showed a "plasmashell crashed" notification; the version check now runs offscreen.
+- After `--light` / `--dark` the launcher button could keep the other variant's cached icon (a pale
+  blue on the light bar); its colour now comes from the theme at run time.
+- None of the 52 variables our application style sets reached Breeze's own rules: Union keeps the first
+  definition of a variable, and ours came after Breeze's. They now live in `tokens.css`, imported before
+  Breeze. Visible results: thin scrollbars in QtQuick apps (Info Center, System Settings), 30 px tabs,
+  and our values for cards, frames, menus and tab lines wherever Breeze drew them.
 
 ## [0.2.0] - 2026-12-12
 

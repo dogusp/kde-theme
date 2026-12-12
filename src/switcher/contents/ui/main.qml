@@ -70,14 +70,14 @@ KWin.TabBoxSwitcher {
                         Rectangle {
                             anchors.fill: parent
                             anchors.margins: main.pad / 2
-                            radius: 10
+                            radius: {{radius_window}}
                             visible: cell.containsMouse && !cell.current
                             color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, Pal.state.hover)
                         }
                         Rectangle {
                             anchors.fill: parent
                             anchors.margins: main.pad / 2
-                            radius: 10
+                            radius: {{radius_window}}
                             visible: cell.current
                             color: Pal.c("selection", Kirigami.Theme.backgroundColor)
                             opacity: 0.55
@@ -85,7 +85,7 @@ KWin.TabBoxSwitcher {
                         Rectangle {
                             anchors.fill: parent
                             anchors.margins: main.pad / 2
-                            radius: 10
+                            radius: {{radius_window}}
                             visible: cell.current
                             color: "transparent"
                             border.width: 1.5
@@ -103,7 +103,7 @@ KWin.TabBoxSwitcher {
                                 Layout.preferredHeight: main.thumbHeight
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: 6
+                                    radius: {{radius_small}}
                                     color: Qt.rgba(0, 0, 0, 0.25)
                                     visible: cell.model.minimized
                                 }

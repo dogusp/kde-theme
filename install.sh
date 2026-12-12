@@ -105,7 +105,9 @@ preflight() {
     QDBUS="$(command -v qdbus6 || command -v qdbus-qt6 || command -v qdbus || true)"
     [[ -n "$QDBUS" ]] || die "no qdbus found (qdbus6 / qdbus-qt6); on Fedora: sudo dnf install qt6-qttools"
     local ver
-    ver="$(plasmashell --version 2>/dev/null | awk '{print $2}')"
+    # offscreen: without it, a shell with no session (ssh, a TTY) makes plasmashell abort while
+    # looking for a display, and Plasma then shows a "plasmashell crashed" notification
+    ver="$(QT_QPA_PLATFORM=offscreen plasmashell --version 2>/dev/null | awk '{print $2}')" || true
     [[ "${ver%%.*}" == "6" ]] || die "needs Plasma 6, found: ${ver:-none}"
     step "Plasma $ver, ${XDG_SESSION_TYPE:-unknown} session"
     local d found=0

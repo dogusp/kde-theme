@@ -250,8 +250,8 @@ QTabBar::close-button:hover {
 QTabBar::tab:hover {
     color: %(fg)s;
     background: %(hover)s;
-    border-top-left-radius: 7px;
-    border-top-right-radius: 7px;
+    border-top-left-radius: %(radius)spx;
+    border-top-right-radius: %(radius)spx;
 }
 QTabBar::tab:selected {
     color: %(fg)s;
@@ -259,11 +259,11 @@ QTabBar::tab:selected {
     border: 1px solid %(border)s;
     border-top: 2px solid %(accent)s;
     border-bottom: 1px solid %(editor)s;
-    border-top-left-radius: 7px;
-    border-top-right-radius: 7px;
+    border-top-left-radius: %(radius)spx;
+    border-top-right-radius: %(radius)spx;
     margin-bottom: -1px;
 }
-""" % dict(c, hover=hover, close="@KONSOLE_DIR@/%s-tab-close.svg" % name,
+""" % dict(c, hover=hover, radius=p["radius"]["control"], close="@KONSOLE_DIR@/%s-tab-close.svg" % name,
            close_hover="@KONSOLE_DIR@/%s-tab-close-hover.svg" % name))
     # the window buttons' look: a muted x; on hover a soft pink circle with the x dark in it
     for suffix, ink, disc in (("", c["muted"], ""),
@@ -933,7 +933,7 @@ def _subst_tree(src, dst, p):
                    "{{lnf_id}}": p["lnf_id"], "{{description}}": p["description"],
                    "{{ui_font}}": p["fonts"]["ui"], "{{mono_font}}": p["fonts"]["mono"],
                    "{{panel_height}}": str(p["panel"]["height"]), "{{author}}": p["author"]})
-    tokens.update({"{{radius_%s}}" % k: str(v) for k, v in p["radius"].items()})
+    tokens.update({"{{radius_%s}}" % k: str(v) for k, v in p["radius"].items() if k != "comment"})
     tokens.update({"{{state_%s}}" % k: str(v) for k, v in p["state"].items() if k != "comment"})
     tokens["{{close_soft}}"] = close_soft(c)
     if os.path.isdir(dst):
