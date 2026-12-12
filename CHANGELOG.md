@@ -6,6 +6,8 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+
 ### Added
 - `check.py` checks that the status colours differ in lightness (6 L*), also under simulated
   protanopia and deuteranopia.
