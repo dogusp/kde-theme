@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:{{fg}};}.ColorScheme-NegativeText{color:{{negative}};}</style>
+<path fill="{{accent}}" fill-opacity="0.30" d="M13 8l3 3 1.5-1.5-3-3z"/>
+<path class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l11.5-11.5M13 8l3 3M17.5 3.5v3M16 5h3M20 9.5v2M19 10.5h2M8.5 4.5v2M7.5 5.5h2"/>
+</svg>

@@ -18,6 +18,7 @@
     --mk-fg: {{fg}};
     --mk-fg-soft: {{fg_soft}};
     --mk-muted: {{muted}};
+    --mk-close: {{close_soft}};
     --mk-faint: {{faint}};
     --mk-accent: {{accent}};
     --mk-selection: {{selection}};
@@ -356,15 +357,52 @@ tabbutton {
     }
 
     & > closebutton {
-        color: var(--mk-faint);
-        icon-color: var(--mk-faint);
+        color: var(--mk-muted);
+        icon-color: var(--mk-muted);
 
         &:hovered,
         &:pressed {
-            color: var(--mk-fg);
-            icon-color: var(--mk-fg);
-            background-color: var(--mk-press);
+            color: var(--mk-bg1);
+            icon-color: var(--mk-bg1);
+            background-color: var(--mk-close);
+            border-radius: var(--icon-size-small);
         }
+    }
+}
+
+/* ---- small window buttons (tab close, dock and sub-window title bars): the look of our window
+   decoration, taken from Firefox. A muted glyph; on hover a solid circle in that colour with the glyph
+   dark inside it; close turns soft pink. ---- */
+
+closebutton,
+floatbutton,
+minimizebutton,
+maximizebutton,
+normalbutton,
+shadebutton,
+helpbutton {
+    color: var(--mk-muted);
+    icon-color: var(--mk-muted);
+    background-color: transparent;
+    border: none;
+
+    &:hovered,
+    &:pressed {
+        color: var(--mk-bg1);
+        icon-color: var(--mk-bg1);
+        background-color: var(--mk-muted);
+        border-radius: var(--small-element-size);
+    }
+
+    &:pressed {
+        background-color: var(--mk-fg-soft);
+    }
+}
+
+closebutton {
+    &:hovered,
+    &:pressed {
+        background-color: var(--mk-close);
     }
 }
 
@@ -1094,4 +1132,19 @@ monthgrid label {
         background-color: var(--mk-selection);
         color: var(--mk-fg);
     }
+}
+
+/* ---- toolbars: icon-only buttons are round, like the window buttons, and drop the small arrow that
+   marks a long-press menu (back/forward history still opens on a long press or right click) ---- */
+
+toolbutton[display="icon-only"] {
+    border-radius: var(--large-element-size);
+}
+
+/* `visibility: hidden` does not take here (tried 2026-12-11); a zero-size indicator with no icon does */
+toolbutton.with-inline-arrow > indicator {
+    width: 0px;
+    height: 0px;
+    padding: 0px;
+    icon-name: "";
 }

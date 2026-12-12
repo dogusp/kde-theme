@@ -70,7 +70,9 @@ When a window is maximised the bar docks flush to the edge.
 | konsole | generated | `~/.local/share/konsole/` |
 | kate | generated | `~/.local/share/org.kde.syntax-highlighting/themes/` |
 | wallpaper (desktop and lock screen) | `src/wallpaper/` | `~/.local/share/wallpapers/my-kde/` |
-| plasmoids | `src/plasmoids/` | `~/.local/share/plasma/plasmoids/` |
+| plasmoids (top bar widgets, launcher) | `src/plasmoids/` | `~/.local/share/plasma/plasmoids/` |
+| switcher (Alt+Tab: window previews in a row) | `src/switcher/` | `~/.local/share/kwin/tabbox/my-kde/` |
+| dolphin (a developer's commander, settings only) | `src/dolphin/` | `~/.config/dolphinrc`, Dolphin's view, toolbar/shortcut, places and window state files |
 | lookandfeel (defaults, top bar layout, splash) | `src/look-and-feel/` | `~/.local/share/plasma/look-and-feel/org.mykde.desktop/` |
 
 The Plasma style also carries the tray icons (`icons/*.svg`): panel applets look there before the icon
@@ -89,6 +91,33 @@ four corners read round without a compiled decoration.
 
 The lock screen is Plasma's own, dressed by the theme: the darker Charger image, our fonts and
 colours.
+
+Dolphin is set up as a commander for a developer: it opens with two panes, lists every folder as
+details (name, size, modified, permissions) in Geist Mono with compact rows, folders first and dot files
+shown, and marks git state on each file. The path is always typed text, and the view choices (icons, compact, details, zoom, sort, hidden
+files) open from the ☰ menu with one click: Dolphin's own view button, a split button with an arrow,
+is taken off the toolbar so the ☰ menu picks them up. Up (↑) sits after back and forward, in the space left of the path; the button at the start of the path opens the places (home first). There is no side panel: the
+two panes take the whole window, and the places list (Remote and Recent hidden) opens on `F9` when you
+want it. Dolphin saves its window layout when it quits, so close it before the first install for the
+panel to start closed; the installer says so when Dolphin is running. `F4` opens a terminal at the bottom that
+follows the folder; it starts closed, as in an IDE, and Dolphin remembers the last state. Keys, Midnight
+Commander style:
+
+| Key | Does |
+| --- | --- |
+| `F2` | rename |
+| `F3` | split / unsplit |
+| `F4` | terminal panel, open / close |
+| `F5` / `F6` | copy / move the selection to the other pane |
+| `F7` | new folder (the folder tree panel moves to `Shift+F7`) |
+| `F8` | move to trash (`Del` too) |
+| `F9` | places panel, open / close |
+| `Tab` | the other pane |
+| `Ctrl+L` | type a path |
+| `Ctrl+R` | reload |
+
+Git state needs KDE's `dolphin-plugins`, which Fedora's KDE edition installs. Restart Dolphin after an
+install to see the changes; `--uninstall` puts back each setting and shortcut it changed.
 
 The mouse pointer stays Breeze's own: a pointer is read by habit, all day, and the familiar one
 works best. An install of an earlier version that shipped its own cursors is put back to it.

@@ -16,11 +16,31 @@ All notable changes to this project are written down here. The format follows
 - Own launcher on the bar's grid button and on Meta: search first (apps, files, settings), pinned apps,
   recent files, all apps, user and power; line glyphs instead of colour icons. Replaces Kickoff in the
   `--layout` panel.
+- Alt+Tab window switcher: live window previews in a row, the chosen one ringed in the accent.
+- System Settings icons: every category and module in the sidebar draws with a duotone line icon in
+  the palette instead of Breeze's colour icons.
+- More app glyphs for the launcher, Alt+Tab and the shelf (calendar, contacts, feeds, archives,
+  calculator, games, keys, help, cameras, remote desktop, spreadsheets, slides and more); Alt+Tab picks
+  the glyph from the app part of the window title only.
+- Apps that draw their own title bar (Firefox, GTK header bars) get the same minimise, maximise and
+  close glyphs as our window decoration, through the icon theme.
+- Line icons for the common toolbar actions (back, forward, up, home, view modes, split, find, menu,
+  copy, paste, new tab, undo, redo, save, delete, refresh, configure) instead of Breeze's.
+- Dolphin as a developer's commander (`dolphin` component): two panes, a details list in the monospace
+  face with permissions, dot files, git state, an editable path, no side panel (places on F9, without Remote and Recent), the
+  view choices in the ☰ menu instead of a split button, an up button next to back and forward, a terminal on F4 (closed until asked for), and F5 copy /
+  F6 move / F7 new folder / F8 trash / Tab other pane. Uninstall puts back only what it changed.
 - "Get New…" store buttons are hidden (KDE kiosk `ghns=false`); uninstall restores them.
 
 ### Changed
 - The top bar floats: a gap on the left, right and top, rounded corners, a soft shadow; it docks when
   a window is maximised.
+- Window buttons, tab close buttons (apps and Konsole), dock title bar buttons and the launcher's icon
+  buttons look like Firefox's: a muted glyph, a solid circle
+  with a dark glyph on hover, a soft pink one for close.
+- The window title sits in the middle of the title bar.
+- Toolbar buttons with a long-press menu (back, forward) no longer show the small arrow under them;
+  icon-only toolbar buttons are round.
 - The clock stays vertically centred; the window marks rest on the pill's lower edge.
 - Document and Konsole tabs are a medium height.
 - One 24-hour clock: the time format (`LC_TIME` only) is set to `en_GB.UTF-8`, so the lock and login

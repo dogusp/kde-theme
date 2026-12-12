@@ -1,0 +1,14 @@
+{
+  "KPackageStructure": "KWin/WindowSwitcher",
+  "KPlugin": {
+    "Id": "{{name}}",
+    "Name": "{{display_name}}",
+    "Description": "Window previews in a row; the chosen one is ringed in the accent.",
+    "Icon": "preferences-system-windows-switcher-thumbnail-grid",
+    "Authors": [{ "Name": "Dogus Peynirci" }],
+    "License": "GPL-3.0-or-later",
+    "Version": "{{version}}",
+    "Website": "https://github.com/dogusp/kde-theme"
+  },
+  "X-Plasma-API": "declarativeappletscript"
+}

@@ -62,11 +62,13 @@ Components and where they install (details in the skill):
 | Plasma style (panel, popup, tooltip SVGs) | `~/.local/share/plasma/desktoptheme/` |
 | Window decoration (Aurorae, SVG) | `~/.local/share/aurorae/themes/` |
 | Application style (CSS for Union, layered on its Breeze style) | `~/.local/share/union/styles/` |
-| Global theme (L&F: splash, lock screen, logout, defaults) | `~/.local/share/plasma/look-and-feel/` |
+| Global theme (L&F: splash, defaults, panel layout) | `~/.local/share/plasma/look-and-feel/` |
 | Icons (`Inherits=breeze`, only the overridden ones) | `~/.local/share/icons/` |
 | Konsole colors + profile | `~/.local/share/konsole/` |
 | Kate/KWrite color theme | `~/.local/share/org.kde.syntax-highlighting/themes/` |
 | Wallpaper | `~/.local/share/wallpapers/` |
+| Window switcher (Alt+Tab, QML) | `~/.local/share/kwin/tabbox/` |
+| Dolphin commander (settings and shortcuts; no files of its own) | `~/.config/dolphinrc`, `~/.local/share/dolphin/view_properties/global/`, `~/.local/share/kxmlgui5/dolphin/`, `~/.local/share/user-places.xbel`, `~/.local/state/dolphinstaterc` |
 | Own plasmoids and KWin scripts/effects | via `kpackagetool6` |
 | Login screen (root, `--system`): Plasma Login Manager, our installed files copied system-wide + greeter settings | `/usr/local/share/`, `/var/lib/plasmalogin/.config/`, `/etc/plasmalogin.conf` |
 
@@ -147,5 +149,34 @@ GTK.
   The lock and login screens follow the time format, so only `LC_TIME` is set to `en_GB.UTF-8` in
   `plasma-localerc` (language, numbers and money untouched); takes effect at the next login.
 - **Motion: Plasma's defaults** (2026-12-11), only slightly quicker (`AnimationDurationFactor 0.8`).
-Open: how loud selection is (full accent, dark blue tint, or neutral
-gray). Previews: https://claude.ai/artifact/1nY6VTXeENitSH1vQYt11K
+- **Selection: the dark blue tint** (2026-12-11), as it is now; not the full accent, not grey.
+- **Sounds: Plasma's own** (2026-12-11). The theme ships no sound theme.
+- **Logout screen and volume/brightness OSD: Plasma's own** (2026-12-11). In Plasma 6 they live in the
+  shell package and in compiled code, not in the look-and-feel package; replacing them means shadowing
+  the whole desktop shell, which breaks on upgrades. Both already draw with our Plasma style (checked).
+- **Lock screen: Plasma's own, dressed by the theme** (2026-12-11). Plasma 6.8's `kscreenlocker_greet` loads
+  its QML only from the shell package; a `lockscreen/` folder in the look-and-feel package is ignored
+  (probed: the greeter still ran `/usr/share/plasma/shells/.../lockscreen`). It takes our wallpaper,
+  fonts, Plasma style and 24-hour clock, which is all a data-only theme can change there.
+- **Window buttons as Firefox draws them** (2026-12-11): the user liked Firefox's title bar buttons and
+  asked for them everywhere, matched exactly. A muted glyph; on hover a solid 17.5 px circle in that colour
+  with the glyph cut dark into it; close turns a soft pink derived from `negative`. It is the theme's
+  standard for every small window-like button: Aurorae, the icon theme's `window-*` icons (apps that draw
+  their own title bar), tab close buttons (Union and Konsole), dock and sub-window title bar buttons
+  (Union) and the launcher's icon buttons. The pink comes from `close_soft()` in `tools/build.py`.
+- **Window title centred** (2026-12-11): the title sits in the middle of the title bar (Aurorae
+  `TitleAlignment=Center`).
+- **Dolphin is a developer's commander** (2026-12-11, the user picked every option): two panes, details
+  in Geist Mono (kept after seeing it against Inter) with size, modified and permissions, dot files shown, git state (`dolphin-plugins`,
+  already on Fedora's KDE edition, so nothing to install), the path as typed text, no side panel
+  (2026-12-12: the places panel starts closed, once, and F9 brings it back with Remote and Recent hidden;
+  its rows are drawn by KIO's own delegate, which Union cannot inset or pad, and the user found it
+  amateurish; a folder tree, alone or under places like Windows' navigation pane, was tried twice and
+  dropped), a terminal on F4 that starts closed (the IDE standard: the user
+  found it open by default odd), and Midnight Commander keys (F5 copy and F6
+  move to the other pane, F7 new folder, F8 trash, Tab the other pane). Dolphin's own uses of those keys
+  move: reload to Ctrl+R, the folder panel to Shift+F7. View choices (mode, sort, zoom, hidden files) open from the ☰ menu: Dolphin's
+  view button is a split button with an arrow and the user wants one click, no arrow; off the toolbar,
+  the ☰ menu takes them in. Up follows back and forward (← → ↑), filling the bare space left of the
+  path, which Dolphin keeps aligned with the file view; a home button was there too and went when the
+  places panel closed, since the path's own places button (shown only without the panel) starts with home.

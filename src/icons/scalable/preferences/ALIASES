@@ -1,0 +1,23 @@
+# alias -> source (copied at build time; -symbolic aliases lose the duotone fill)
+emblem-music-symbolic.svg -> preferences-desktop-sound.svg
+input-keyboard-virtual.svg -> input-keyboard.svg
+network-wired-symbolic.svg -> network-wired.svg
+network-wireless-symbolic.svg -> network-wireless-hotspot.svg
+preferences-desktop-baloo.svg -> plasma-search.svg
+preferences-desktop-display-randr.svg -> preferences-desktop-display.svg
+preferences-desktop-keyboard.svg -> input-keyboard.svg
+preferences-desktop-peripherals.svg -> preferences-desktop-mouse.svg
+preferences-desktop-search.svg -> plasma-search.svg
+preferences-desktop-touchscreen.svg -> preferences-desktop-gestures-touch.svg
+preferences-online-accounts.svg -> network-connect.svg
+preferences-system-disks.svg -> drive-removable-media.svg
+preferences-system-network.svg -> network-wireless-hotspot.svg
+preferences-system-network-connection.svg -> preferences-desktop-thunderbolt.svg
+preferences-system-network-proxy.svg -> preferences-desktop-locale.svg
+preferences-system-session-services.svg -> preferences-system.svg
+preferences-system-users.svg -> preferences-desktop-user.svg
+preferences-system-windows-actions.svg -> preferences-system-windows.svg
+preferences-web-browser-shortcuts.svg -> plasma-search.svg
+redshift-status-on.svg -> lighttable.svg
+system-log-out.svg -> preferences-system-login.svg
+xorg.svg -> preferences-desktop-display.svg

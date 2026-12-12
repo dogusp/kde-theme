@@ -474,15 +474,39 @@ PlasmoidItem {
     }
 
     component FootButton: PC3.ToolButton {
+        id: foot
         property string glyph
         property string tip
-        icon.source: Qt.resolvedUrl("glyphs/" + glyph + ".svg")
-        icon.color: Kirigami.Theme.textColor
+        readonly property bool lit: hovered || down || visualFocus
+        // the window buttons' look (taken from Firefox): a muted glyph, on hover a solid circle in
+        // that colour with the glyph dark inside it. Drawn here: the Plasma button ignores icon.color.
+        contentItem: Item {
+            Kirigami.Icon {
+                anchors.centerIn: parent
+                width: Kirigami.Units.iconSizes.small
+                height: width
+                source: Qt.resolvedUrl("glyphs/" + foot.glyph + ".svg")
+                isMask: true
+                color: foot.lit ? Kirigami.Theme.backgroundColor : "{{muted}}"
+            }
+        }
         display: PC3.AbstractButton.IconOnly
         text: tip
         Accessible.name: tip
         PC3.ToolTip.text: tip
         PC3.ToolTip.visible: hovered
         PC3.ToolTip.delay: Kirigami.Units.toolTipDelay
+        implicitWidth: Kirigami.Units.gridUnit * 2
+        implicitHeight: implicitWidth
+        background: Item {
+            Rectangle {
+                anchors.centerIn: parent
+                width: Kirigami.Units.gridUnit * 1.6
+                height: width
+                radius: width / 2
+                color: foot.down ? "{{fg_soft}}" : "{{muted}}"
+                visible: foot.lit
+            }
+        }
     }
 }

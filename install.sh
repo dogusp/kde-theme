@@ -28,7 +28,7 @@ STATE="${XDG_STATE_HOME:-$HOME/.local/state}/$NAME"
 MANIFEST="$STATE/manifest"
 BACKUP="$STATE/backup"
 
-ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons konsole kate wallpaper plasmoids lookandfeel settings)
+ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons konsole kate wallpaper plasmoids switcher dolphin lookandfeel settings)
 
 DRY_RUN=0
 APPLY=1
@@ -402,6 +402,53 @@ c_plasmoids() {
     fi
 }
 
+c_switcher() {
+    # Alt+Tab: a KWin window switcher package (QML), chosen in kwinrc
+    local pkg="$BUILD/switcher/$NAME" dst="$DATA/kwin/tabbox/$NAME"
+    if [[ -e "$dst" ]] && diff -rq "$pkg" "$dst" >/dev/null 2>&1; then
+        step "unchanged  ${dst/#$HOME/\~}"
+    elif [[ -e "$dst" ]]; then
+        step "upgrade    ${dst/#$HOME/\~}"; run kpackagetool6 --type KWin/WindowSwitcher --upgrade "$pkg" >/dev/null
+        CHANGED=1
+    else
+        step "install    ${dst/#$HOME/\~}"; run kpackagetool6 --type KWin/WindowSwitcher --install "$pkg" >/dev/null
+        CHANGED=1
+    fi
+    record "$dst"
+    (( APPLY )) || return 0
+    setcfg kwinrc TabBox LayoutName "$NAME" thumbnail_grid
+    if (( CHANGED )); then kwin_reconfigure; ok "applied"; fi
+}
+
+# Dolphin as a developer's commander (the user's pick, 2026-12-11): two panes, details in the
+# monospace face, dot files, git state, an editable path, a terminal on F4 (closed by default),
+# Midnight/Total Commander keys (F5 copy and F6 move to the other pane, F7 new folder, F8 trash,
+# Tab to the other pane). Single keys go through setcfg; shortcuts and places sections
+# through src/dolphin/dolphin.py, which backs up only what it changes.
+c_dolphin() {
+    (( APPLY )) || return 0
+    command -v dolphin >/dev/null 2>&1 || { step "Dolphin not installed, skipped"; return 0; }
+    local file group key value def
+    while IFS=$'\t' read -r file group key value def; do
+        [[ "$file" == "@VIEWPROPS@" ]] && file="$DATA/dolphin/view_properties/global/.directory"
+        setcfg "$file" "$group" "$key" "$value" "$def"
+    done < "$BUILD/dolphin/settings.tsv"
+    # the git column needs KDE's own dolphin-plugins (a Fedora package of its own)
+    if ! ls /usr/lib*/qt6/plugins/dolphin/vcs/fileviewgitplugin.so >/dev/null 2>&1; then
+        warn "git state in Dolphin needs dolphin-plugins: sudo dnf install dolphin-plugins"
+    fi
+    local done=""
+    if (( DRY_RUN )); then
+        step "would set Dolphin's shortcuts, panels and places sections"
+    else
+        mkdir -p "$STATE"
+        done="$(python3 "$BUILD/dolphin/dolphin.py" apply "$STATE")" || die "dolphin.py failed"
+    fi
+    if (( CHANGED )) || [[ -n "$done" ]]; then
+        ok "applied${done:+ ($done)}; restart Dolphin to see it"
+    fi
+}
+
 c_lookandfeel() {
     local pkg="$BUILD/look-and-feel/$LNF_ID" dst="$DATA/plasma/look-and-feel/$LNF_ID"
     if [[ -e "$dst" ]] && diff -rq "$pkg" "$dst" >/dev/null 2>&1; then
@@ -592,6 +639,7 @@ uninstall() {
     cursor="$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme --default breeze_cursors)"
     [[ "$cursor" != "$NAME-cursors" ]] && { run plasma-apply-cursortheme "$cursor" >/dev/null 2>&1 || true; }
     retire_cursors
+    [[ -d "$STATE/dolphin" ]] && run python3 "$REPO/src/dolphin/dolphin.py" restore "$STATE"
     # files go before the shell restarts, so it does not start against half-removed packages
     run systemctl --user stop plasma-plasmashell.service
     if [[ -f "$STATE/layout-applied" && -f "$STATE/plasma-org.kde.plasma.desktop-appletsrc.orig" ]]; then
@@ -894,7 +942,10 @@ for c in "${WANTED[@]}"; do
     "c_$c"
 done
 
-if (( LAYOUT )); then apply_layout; fi
+if (( LAYOUT )); then apply_layout
+elif [[ ! -f "$STATE/layout-applied" ]] && (( ! DRY_RUN )); then
+    CURRENT="layout"; step "your panels were left as they are: ./install.sh --layout puts in the top bar (backs them up first)"
+fi
 if (( SYSTEM )); then system_install
 elif [[ -d "$SYS_STATE" ]] && (( ! DRY_RUN )); then
     CURRENT="system"; step "the login screen keeps its own copy: ./install.sh --system brings it up to date"

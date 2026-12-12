@@ -1,0 +1,6 @@
+# alias -> source (copied at build time). No -symbolic aliases here: these are stroked, and GTK fills
+# every shape of a -symbolic icon, which would turn them into solid blobs (see DECO_GLYPHS_FILLED).
+open-menu.svg -> application-menu.svg
+hamburger-menu.svg -> application-menu.svg
+system-search.svg -> edit-find.svg
+settings-configure.svg -> configure.svg

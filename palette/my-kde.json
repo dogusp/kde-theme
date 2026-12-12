@@ -25,8 +25,7 @@
     "control_fill": "#4c7fc4",
     "positive": "#3fcf8e",
     "neutral": "#f2b84b",
-    "negative": "#ff6b6b",
-    "close_hover": "#d9534f"
+    "negative": "#ff6b6b"
   },
 
   "ansi": {

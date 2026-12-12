@@ -45,6 +45,11 @@ def mix(a, b, t):
     return "#%02x%02x%02x" % tuple(round(x + (y - x) * t) for x, y in zip(ra, rb))
 
 
+def close_soft(c):
+    """Close-button pink, measured off Firefox's title bar: `negative` softened toward `fg`, laid on `bg1`."""
+    return mix(c["bg1"], mix(c["negative"], c["fg"], 0.35), 0.6)
+
+
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -211,6 +216,8 @@ QTabBar::tab:first {
 }
 QTabBar::close-button {
     image: url(%(close)s);
+    width: 16px;
+    height: 16px;
     subcontrol-position: right;
     margin-right: 4px;
 }
@@ -235,11 +242,13 @@ QTabBar::tab:selected {
 }
 """ % dict(c, hover=hover, close="@KONSOLE_DIR@/%s-tab-close.svg" % name,
            close_hover="@KONSOLE_DIR@/%s-tab-close-hover.svg" % name))
-    for suffix, ink in (("", c["faint"]), ("-hover", c["fg"])):
+    # the window buttons' look: a muted x; on hover a soft pink circle with the x dark in it
+    for suffix, ink, disc in (("", c["muted"], ""),
+                              ("-hover", c["bg1"], '<circle cx="8" cy="8" r="7" fill="%s"/>' % close_soft(c))):
         write(os.path.join(BUILD, "konsole", "%s-tab-close%s.svg" % (name, suffix)),
-              '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">'
-              '<path d="M5 5l6 6M11 5l-6 6" fill="none" stroke="%s" stroke-width="1.4" stroke-linecap="round"/></svg>\n'
-              % ink)
+              '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">%s'
+              '<path d="M5.5 5.5l5 5M10.5 5.5l-5 5" fill="none" stroke="%s" stroke-width="1.4" stroke-linecap="round"/></svg>\n'
+              % (disc, ink))
 
 
 # --------------------------------------------------------------------------
@@ -750,6 +759,18 @@ def build_icons(p):
                         # symbolic means monochrome: lines and status badges, no duotone fill
                         text = re.sub(r'<[^>]*fill-opacity="0\.30"[^>]*/>\s*', "", text)
                     write(os.path.join(out, rel, alias), text)
+    # window buttons drawn by apps themselves (Firefox, GTK header bars) ask the icon theme for these;
+    # they take the same glyphs as our Aurorae buttons (as filled outlines, see DECO_GLYPHS_FILLED), so every title bar has one set of buttons
+    for kind, icon in (("minimize", "window-minimize"), ("maximize", "window-maximize"),
+                       ("restore", "window-restore"), ("close", "window-close")):
+        svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">\n'
+               '<style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:%s;}</style>\n'
+               '<path class="ColorScheme-Text" transform="translate(2 2)" fill="currentColor" fill-rule="evenodd" d="%s"/>\n</svg>\n'
+               % (c["fg"], DECO_GLYPHS_FILLED[kind]))
+        for suffix in ("", "-symbolic"):
+            write(os.path.join(out, "scalable/actions", icon + suffix + ".svg"), svg)
+    if "scalable/actions" not in dirs:
+        dirs.append("scalable/actions")
     dirs.sort()
     sections = [("Icon Theme", [
         ("Name", p["display_name"]), ("Comment", p["description"]),
@@ -758,6 +779,7 @@ def build_icons(p):
     ])]
     contexts = {"apps": "Applications", "places": "Places", "status": "Status", "actions": "Actions",
                 "devices": "Devices", "mimetypes": "MimeTypes", "categories": "Categories", "emblems": "Emblems"}
+    # anything else (preferences/) is Applications: KIconLoader skips a directory whose context it does not know
     for d in dirs:
         size_part, ctx = d.split("/", 1)
         ctx_name = contexts.get(ctx.split("/")[0], "Applications")
@@ -779,6 +801,7 @@ def _subst_tree(src, dst, p):
                    "{{ui_font}}": p["fonts"]["ui"], "{{mono_font}}": p["fonts"]["mono"],
                    "{{panel_height}}": str(p["panel"]["height"]), "{{author}}": p["author"]})
     tokens.update({"{{radius_%s}}" % k: str(v) for k, v in p["radius"].items()})
+    tokens["{{close_soft}}"] = close_soft(c)
     if os.path.isdir(dst):
         shutil.rmtree(dst)
     for root, _, files in os.walk(src):
@@ -813,6 +836,50 @@ def build_plasmoids(p):
                 d = os.path.join(out, "contents", "ui", rel, fname)
                 os.makedirs(os.path.dirname(d), exist_ok=True)
                 shutil.copyfile(os.path.join(root, fname), d)
+
+
+def build_dolphin(p):
+    """Dolphin as a commander: settings.tsv (file, group, key, value, program default) for
+    install.sh's setcfg, plus the helper for the parts that are not single keys."""
+    out = os.path.join(BUILD, "dolphin")
+    mono = p["fonts"]["mono"]
+    rows = [
+        # two panes, a path you can type into, the whole path in the title
+        ("dolphinrc", "General", "SplitView", "true", "false"),
+        ("dolphinrc", "General", "EditableUrl", "true", "false"),
+        ("dolphinrc", "General", "ShowFullPath", "true", "false"),
+        ("dolphinrc", "General", "GlobalViewProps", "true", "true"),
+        # dense list rows in the monospace face
+        ("dolphinrc", "DetailsMode", "UseSystemFont", "false", "true"),
+        ("dolphinrc", "DetailsMode", "ViewFont", "%s,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" % mono, ""),
+        ("dolphinrc", "DetailsMode", "IconSize", "16", ""),
+        # with previews on, details draws at the preview size (48 by default), not the icon size
+        ("dolphinrc", "DetailsMode", "PreviewSize", "16", ""),
+        # git state on every file (dolphin-plugins)
+        ("dolphinrc", "VersionControl", "enabledPlugins", "Git", ""),
+        # every folder: details, folders first, dot files shown
+        ("@VIEWPROPS@", "Dolphin", "ViewMode", "1", ""),
+        ("@VIEWPROPS@", "Dolphin", "ZoomLevel", "0", ""),
+        ("@VIEWPROPS@", "Dolphin", "SortFoldersFirst", "true", "true"),
+        ("@VIEWPROPS@", "Dolphin", "VisibleRoles",
+         "Details_text,Details_size,Details_modificationtime,Details_permissions,CustomizedDetails", ""),
+        ("@VIEWPROPS@", "Settings", "HiddenFilesShown", "true", "false"),
+    ]
+    write(os.path.join(out, "settings.tsv"), "".join("\t".join(r) + "\n" for r in rows))
+    shutil.copyfile(os.path.join(SRC, "dolphin", "dolphin.py"), os.path.join(out, "dolphin.py"))
+
+
+def build_switcher(p):
+    # Alt+Tab (KWin window switcher package); it shares the bar's line glyphs
+    out = os.path.join(BUILD, "switcher", p["name"])
+    _subst_tree(os.path.join(SRC, "switcher"), out, p)
+    shared = os.path.join(SRC, "plasmoids", "_shared")
+    for root, _, files in os.walk(shared):
+        rel = os.path.relpath(root, shared)
+        for fname in sorted(files):
+            d = os.path.join(out, "contents", "ui", rel, fname)
+            os.makedirs(os.path.dirname(d), exist_ok=True)
+            shutil.copyfile(os.path.join(root, fname), d)
 
 
 def build_union(p):
@@ -1014,19 +1081,40 @@ DECO_GLYPHS = {
     "help": '<path d="M4.5 4.5a1.5 1.5 0 1 1 2 1.4c-.4.2-.5.5-.5.9v.4M6 9h.01"/>',
 }
 
+# The same glyphs as filled outlines (stroke 1.5, round caps, expanded by hand). GTK repaints symbolic
+# icons by forcing `fill` on every shape and ignores strokes, so icons that GTK apps and Firefox load
+# must be filled shapes; a stroked square turns solid and a stroked line disappears.
+DECO_GLYPHS_FILLED = {
+    "minimize": "M2.5 5.25h7a.75 .75 0 0 1 0 1.5h-7a.75 .75 0 0 1 0-1.5z",
+    "maximize": "M4 1.75h4a2.25 2.25 0 0 1 2.25 2.25v4A2.25 2.25 0 0 1 8 10.25H4A2.25 2.25 0 0 1 1.75 8V4A2.25 2.25 0 0 1 4 1.75z"
+                "M4 3.25a.75 .75 0 0 0-.75 .75v4c0 .41.34 .75 .75 .75h4c.41 0 .75-.34 .75-.75V4A.75 .75 0 0 0 8 3.25z",
+    "restore": "M3.75 3.25h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z"
+               "M3.75 4.75a.5 .5 0 0 0-.5 .5v3c0 .28.22 .5 .5 .5h3a.5 .5 0 0 0 .5-.5v-3a.5 .5 0 0 0-.5-.5z"
+               "M4.5 1.75h3.5a2.25 2.25 0 0 1 2.25 2.25v3.5a.75 .75 0 0 1-1.5 0V4a.75 .75 0 0 0-.75-.75H4.5a.75 .75 0 0 1 0-1.5z",
+    "close": "M2.47 2.47a.75 .75 0 0 1 1.06 0L6 4.94l2.47-2.47a.75 .75 0 1 1 1.06 1.06L7.06 6l2.47 2.47a.75 .75 0 1 1-1.06 1.06"
+             "L6 7.06 3.53 9.53a.75 .75 0 0 1-1.06-1.06L4.94 6 2.47 3.53a.75 .75 0 0 1 0-1.06z",
+}
+
 
 def button_svg(kind, p):
     c = p["colors"]
     w, h, g = DECO["button_w"], DECO["button_h"], DECO["glyph"]
     gx, gy = (w - g) / 2, (h - g) / 2
+    # Measured off Firefox's own title bar (2026-12-11, the user wants it matched exactly): a muted glyph;
+    # on hover a solid circle in that glyph colour with the glyph cut dark into it; close turns a soft
+    # pink derived from `negative`. The circle is 17.5 px across, close to the glyph.
+    close = close_soft(c)
+    close_down = mix(close, c["bg1"], 0.2)
+    hover = (close, 1.0) if kind == "close" else (c["muted"], 1.0)
+    down = (close_down, 1.0) if kind == "close" else (c["fg_soft"], 1.0)
     states = [
         # name, glyph colour, background (colour, opacity) or None
-        ("active", c["fg_soft"], None),
+        ("active", c["muted"], None),
         ("inactive", c["faint"], None),
-        ("hover", c["fg"], (c["close_hover"], 1.0) if kind == "close" else (c["fg"], 0.08)),
-        ("hover-inactive", c["fg"], (c["close_hover"], 1.0) if kind == "close" else (c["fg"], 0.08)),
-        ("pressed", c["fg"], (c["close_hover"], 0.8) if kind == "close" else (c["fg"], 0.14)),
-        ("pressed-inactive", c["fg"], (c["close_hover"], 0.8) if kind == "close" else (c["fg"], 0.14)),
+        ("hover", c["bg1"], hover),
+        ("hover-inactive", c["bg1"], hover),
+        ("pressed", c["bg1"], down),
+        ("pressed-inactive", c["bg1"], down),
         ("deactivated", c["border_strong"], None),
         ("deactivated-inactive", c["border_strong"], None),
     ]
@@ -1035,7 +1123,7 @@ def button_svg(kind, p):
         ox = i * (w + 10)
         back = ""
         if bg:
-            back = '<rect x="0" y="0" width="%d" height="%d" rx="6" fill="%s" fill-opacity="%.2f"/>' % (w, h, bg[0], bg[1])
+            back = '<circle cx="%g" cy="%g" r="8.75" fill="%s" fill-opacity="%.2f"/>' % (w / 2, h / 2, bg[0], bg[1])
         parts.append('<g id="%s-center" transform="translate(%d 0)"><rect width="%d" height="%d" fill="none"/>%s'
                      '<g transform="translate(%g %g)" fill="none" stroke="%s" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">%s</g></g>'
                      % (state, ox, w, h, back, gx, gy, ink, DECO_GLYPHS[kind]))
@@ -1059,7 +1147,7 @@ def build_aurorae(p):
     write(os.path.join(out, name + "rc"), ini([
         ("General", [("ActiveTextColor", _hex_rgb(c["fg"])), ("InactiveTextColor", _hex_rgb(c["muted"])),
                      ("UseTextShadow", "false"), ("HaloActive", "false"), ("HaloInactive", "false"),
-                     ("TitleAlignment", "Left"), ("TitleVerticalAlignment", "Center"),
+                     ("TitleAlignment", "Center"), ("TitleVerticalAlignment", "Center"),
                      ("Animation", "120"), ("DecorationPosition", "0"), ("Shadow", "true")]),
         ("Layout", [("BorderLeft", str(fr)), ("BorderRight", str(fr)), ("BorderBottom", str(fr)), ("BorderTop", "0"),
                     ("TitleEdgeTop", "0"), ("TitleEdgeBottom", "0"), ("TitleEdgeLeft", "14"), ("TitleEdgeRight", "8"),
@@ -1089,6 +1177,8 @@ COMPONENTS = {
     "wallpaper": build_wallpaper,
     "icons": build_icons,
     "plasmoids": build_plasmoids,
+    "switcher": build_switcher,
+    "dolphin": build_dolphin,
     "lookandfeel": build_lookandfeel,
     "fonts": build_fonts,
 }

@@ -142,6 +142,11 @@ confirmed on the target machine yet; confirm them there and drop the marker.
 - `index.theme`: `[Icon Theme] Name=, Inherits=breeze, Directories=scalable/apps,scalable/places,...`
   and one group per directory (`[scalable/apps] Size=48 MinSize=8 MaxSize=512 Type=Scalable
   Context=Applications`). Only ship overridden icons; everything else falls through to `breeze`.
+- `Context=` must be one KIconLoader knows (Applications, Actions, Devices, Places, Status, MimeTypes,
+  Categories, Emblems, ...). An unknown one such as `Preferences` makes it skip the whole directory
+  silently; `kiconfinder6 <icon>` shows which file actually wins.
+- System Settings icon names: categories in `/usr/share/systemsettings/categories/*.desktop`; module
+  icons sit in the CBOR metadata of `/usr/lib64/qt6/plugins/plasma/kcms/systemsettings*/*.so`.
 - Monochrome symbolic icons should use the same `ColorScheme-Text` stylesheet trick as Plasma SVGs so
   they follow the color scheme.
 - Apply: `kwriteconfig6 --file kdeglobals --group Icons --key Theme <Name> --notify`, or the
@@ -243,6 +248,26 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   `stereo/*.oga`), `kdeglobals [Sounds] Theme=<Name>`.
 - Animation speed: `kdeglobals [KDE] AnimationDurationFactor` (smaller is faster, 0 disables).
 - Widget style stays `kdeglobals [KDE] widgetStyle=Breeze`.
+
+## 13. App settings (Dolphin as the example)
+
+- Keys and defaults: `/usr/share/config.kcfg/<app>_*.kcfg`. Dolphin: `dolphinrc` ([General] SplitView,
+  EditableUrl, ShowFullPath, GlobalViewProps; [DetailsMode] ViewFont, UseSystemFont, IconSize,
+  **PreviewSize**: with previews on, details rows draw at PreviewSize (48), not IconSize; [VersionControl]
+  enabledPlugins=Git). With GlobalViewProps=true every folder reads
+  `~/.local/share/dolphin/view_properties/global/.directory` ([Dolphin] ViewMode 1 = details, ZoomLevel,
+  VisibleRoles `Details_text,Details_size,...,CustomizedDetails`; [Settings] HiddenFilesShown).
+- Shortcuts: `~/.local/share/kxmlgui5/<app>/<app>ui.rc` with only `<ActionProperties>`, `version` lower
+  than the built-in file: KXMLGUI keeps the built-in menus and toolbars, merges the shortcuts and then
+  rewrites the file as a full copy. A key still bound to another action shows "Ambiguous shortcut" and
+  does nothing, so move the old owner too. Action names: grep the merged file; reload is
+  `view_redisplay` (KStandardAction), not `redisplay`.
+- Dock panels live in the binary `State=` of `~/.local/state/<app>staterc` (base64,
+  QMainWindow::saveState). A dock item is `0xfb`, QString name (UTF-16BE with length), then 17 bytes:
+  uchar flags (1 = shown), int pos, int size, int min, int max.
+- Places sections: `~/.local/share/user-places.xbel`, `<GroupState-<Group>-IsHidden>`; groups Places,
+  Remote, RecentlySaved, SearchFor, Devices, RemovableDevices, Tags. Shared with the file dialogs.
+- Dolphin is single-instance: restart it (`kill` + start) to re-read all this; open tabs come back.
 
 ## Fedora (target: Fedora 45 KDE Plasma Edition, Wayland)
 
