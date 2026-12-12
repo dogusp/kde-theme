@@ -119,7 +119,8 @@ theme plugin with "My KDE Dark" and "My KDE Light": the interface on top of JetB
 theme, the editor and console in the palette's colours, the same syntax colours as Kate and VS Code.
 The install drops the plugin into every IDE that has run once and selects the theme; the IDE then
 follows Plasma's dark/light switch by itself. Nothing else in the IDE (fonts, keymap, plugins) is
-touched, and `--uninstall` puts the previous theme back. Restart a running IDE to load it. JetBrains
+touched, and `--uninstall` puts the previous theme back. The title bar the IDE draws itself gets the
+same window buttons as every other window and no per-project colour gradient. Restart a running IDE to load it. JetBrains
 shows a "Cannot update plugin" notice for any plugin installed outside its marketplace: dismiss it,
 or pick "none" under *Choose where to get updates from*.
 

@@ -6,6 +6,11 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- JetBrains IDEs: the title bar they draw themselves matches the theme's window decoration: our
+  minimize, maximize and close buttons (hover circle, soft pink close) instead of JetBrains' Breeze
+  look-alikes, and one window colour instead of the per-project gradient.
+
 ## [0.3.0] - 2026-12-12
 
 ### Added

@@ -251,8 +251,10 @@ GTK.
   PyCharm and RustRover): a generated theme plugin, both variants, on top of JetBrains' Islands theme
   (only its semantic colours are overridden), editor and console in Kate's token colours. The install
   only selects the theme (`laf.xml`, with autodetect so the IDE follows Plasma's dark/light) and the
-  editor scheme; **nothing else in the IDE is touched** (the user's rule: "only the theme"). The
-  title bar's project-colour gradient is JetBrains' own setting and stays.
+  editor scheme; **nothing else in the IDE is touched** (the user's rule: "only the theme").
+  2026-12-12, the user asked: the IDE's own title bar looks like ours, from the theme alone. Its
+  window buttons are swapped by icon path for our Aurorae buttons (same glyphs, hover circle, soft
+  pink close) and the per-project colour gradient is flattened to the window colour.
 - **README screenshots double as the Global Theme previews** (2026-12-12): one scene per variant
   (PyCharm and Dolphin side by side), shot in the VM, scaled on Windows into `docs/screenshots/`;
   the look-and-feel packages copy them, so System Settings no longer shows Breeze's preview.

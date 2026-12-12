@@ -374,6 +374,10 @@ Checked on PyCharm 2026.3.1 and RustRover 2026.3.2 (build 263), Islands as the d
 - Selection: `options/laf.xml` (`LafManager`, `autodetect="true"` plus `preferred-light-laf` /
   `preferred-dark-laf` theme ids makes the IDE follow Plasma's dark/light over D-Bus) and
   `options/colors.scheme.xml` (`global_color_scheme name`). Write them only while the IDE is closed.
+- The IDE draws its own title bar on Linux. Its buttons are icons, `linux/theme/kde/<kind><State>.svg`
+  (`gnome/` outside KDE; kinds minimize, maximize, restore, close; states "", Hover, Pressed, Inactive;
+  each with a `_dark` twin), 20x20. The theme JSON's `icons` map swaps them by path. The corner
+  gradient is `RecentProject.Color1..9.MainToolbarGradientStart` in `ui`.
 - The native launcher is the process (`pgrep -x pycharm`); `pkill -f` on its path also matches the
   shell that runs the command.
 - Every start shows "Cannot update plugin: unable to identify where ... was installed from" for a

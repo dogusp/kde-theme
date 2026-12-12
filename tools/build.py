@@ -1751,6 +1751,44 @@ def _alpha(c, a):
     return "%s%02X" % (c[:7].upper(), round(a * 255))
 
 
+# JetBrains draws its own title bar on Linux, with buttons from its icon set (linux/theme/kde/... under
+# KDE, .../gnome/... elsewhere), one file per state. A theme may swap icons by path, so the plugin ships
+# our Aurorae buttons in that shape: the same glyph, the 17.5 px hover circle, the soft pink close.
+JB_BUTTON_STATES = ("", "Hover", "Pressed", "Inactive")
+
+
+def jetbrains_button_svg(kind, state, p):
+    c = p["colors"]
+    g = DECO["glyph"]
+    close = close_soft(c)
+    back, ink = None, c["muted"]
+    if state == "Hover":
+        back, ink = (close if kind == "close" else c["muted"]), c["bg1"]
+    elif state == "Pressed":
+        back, ink = (mix(close, c["bg1"], 0.2) if kind == "close" else c["fg_soft"]), c["bg1"]
+    elif state == "Inactive":
+        ink = c["faint"]
+    circle = '<circle cx="10" cy="10" r="8.75" fill="%s"/>' % back if back else ""
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">%s'
+            '<g transform="translate(%g %g)" fill="none" stroke="%s" stroke-width="1.5" stroke-linecap="round" '
+            'stroke-linejoin="round">%s</g></svg>\n' % (circle, (20 - g) / 2, (20 - g) / 2, ink, DECO_GLYPHS[kind]))
+
+
+def jetbrains_button_icons(p):
+    """{path in the jar: svg} and the theme's icon map for the title bar buttons of one variant."""
+    files, icons = {}, {}
+    for kind in ("minimize", "maximize", "restore", "close"):
+        for state in JB_BUTTON_STATES:
+            ours = "/titlebar/%s/%s%s.svg" % (p["name"], kind, state)
+            files[ours[1:]] = jetbrains_button_svg(kind, state, p)
+            # the IDE asks for name_dark.svg in a dark theme; ours already fit their variant
+            files[ours[1:].replace(".svg", "_dark.svg")] = files[ours[1:]]
+            for desktop in ("kde", "gnome"):
+                for suffix in ("", "_dark"):
+                    icons["/linux/theme/%s/%s%s%s.svg" % (desktop, kind, state, suffix)] = ours.replace(".svg", suffix + ".svg")
+    return files, icons
+
+
 def jetbrains_theme(p):
     """The IDE's own UI. Parent: JetBrains' "Islands" theme, which draws every surface from about a
     hundred semantic colour names (text-default, tool-window-bg, selection-bg-active...); redefining
@@ -1823,8 +1861,11 @@ def jetbrains_theme(p):
         "editorScheme": p["display_name"],
         "colors": {k: v.upper() if v.startswith("#") else v for k, v in colors.items()},
         # the islands' corners from the radius scale (Swing arcs are diameters)
+        "icons": jetbrains_button_icons(p)[1],
         "ui": {
             "Island.arc": 2 * r["window"], "Island.arc.compact": 2 * r["control"],
+            # one title bar colour, as Aurorae draws it: no per-project gradient in the corner
+            **{"RecentProject.Color%d.MainToolbarGradientStart" % i: c["bg1"].upper() for i in range(1, 10)},
             # Islands Light fills "learning" balloons (the trial notice, onboarding tips) with the
             # brand colour while our got-it colours draw a quiet one: draw both alike, as Islands Dark does
             "Tooltip.Learning": {
@@ -1850,6 +1891,7 @@ def build_jetbrains(p):
         files["themes/%s.theme.json" % pv["name"]] = json.dumps(jetbrains_theme(pv), indent=2) + "\n"
         # a bundled scheme is an .icls named .xml, found by its path without the extension
         files["colorSchemes/%s.xml" % pv["name"]] = jetbrains_icls(pv)
+        files.update(jetbrains_button_icons(pv)[0])
         providers.append('    <themeProvider id="%s" path="/themes/%s.theme.json" targetUi="islands"/>'
                          % (pv["name"], pv["name"]))
         providers.append('    <bundledColorScheme id="%s" path="colorSchemes/%s"/>' % (pv["display_name"], pv["name"]))
