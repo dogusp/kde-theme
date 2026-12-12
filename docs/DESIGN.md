@@ -94,6 +94,7 @@ Rules that follow from the table:
 | Terminal | Konsole scheme + tab CSS | hover from `state.hover` |
 | Alt+Tab | `src/switcher` QML | same hover and selection as the launcher |
 | Editors | Kate theme, VS Code extension | token colours shared |
+| Icons (`src/icons/`) | hand-written 24 px SVGs, built with the palette | one duotone line style everywhere: a 1.75 px stroke in `fg` (`ColorScheme-Text`, so it follows the scheme) and one soft `accent` fill at 0.30. Applications (`apps/`) are drawn the same way: they show in KRunner, Alt+Tab and Discover, beside our controls. Third-party apps keep their own logos (Firefox, LibreOffice, VS Code, Fedora's tools); anything we do not draw falls back to Breeze |
 
 ## 8. Known limits (Plasma draws these in compiled code)
 

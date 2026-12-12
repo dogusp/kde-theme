@@ -7,6 +7,9 @@ All notable changes to this project are written down here. The format follows
 ## [Unreleased]
 
 ### Added
+- Application icons in the theme's duotone line style for 49 KDE apps (Dolphin, Konsole, Kate, KWrite,
+  Discover, System Monitor, Okular, Gwenview, Spectacle, Ark, the PIM suite, games and more), so
+  KRunner, Alt+Tab and Discover list them in one style. Third-party apps keep their own logos.
 - Usage widget on the bar (`org.mykde.sysmon`): CPU, memory and network rates, with graphs of the last
   three minutes in its popup, read from Plasma's own sensors.
 - Plasma style `widgets/button.svg`: buttons in Plasma popups (the launcher's "All apps", tray popups,

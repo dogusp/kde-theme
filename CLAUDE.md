@@ -236,5 +236,9 @@ GTK.
   the neutral lift, the selection tint only for the keyboard (user's pick). We ship our own
   `widgets/button.svg`: without it Plasma fell back to Breeze's outlined hover. Tray icons keep
   Plasma's icon-only hover (compiled QML).
+- **App icons: the duotone line style** (2026-12-12, option A of the icon canvas; a neutral tile and
+  tiles tinted by kind were shown too): KDE apps get our own `apps/` icons in the same style as the
+  System Settings sidebar, so KRunner, Alt+Tab and Discover read as one set. Brands are left alone
+  (the user's call): Firefox, LibreOffice, VS Code and Fedora's own tools keep their logos.
 - **VS Code follows the palette** (2026-12-12): a generated extension with both variants, Kate's token
   colours, installed only where VS Code is.
