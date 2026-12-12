@@ -15,6 +15,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PC3
 import org.kde.kirigami as Kirigami
+import "Palette.js" as Pal
 import org.kde.coreaddons as KCoreAddons
 import org.kde.plasma.private.kicker as Kicker
 import org.kde.plasma.private.sessions as Sessions
@@ -303,7 +304,7 @@ PlasmoidItem {
             PC3.Label {
                 visible: panel.searching && resultList.count === 0 && !runnerModel.querying
                 Layout.alignment: Qt.AlignHCenter
-                color: "{{muted}}"
+                color: Pal.c("muted", Kirigami.Theme.backgroundColor)
                 text: i18n("Nothing found")
             }
 
@@ -362,7 +363,7 @@ PlasmoidItem {
         font.weight: Font.DemiBold
         font.capitalization: Font.AllUppercase
         font.letterSpacing: 0.4
-        color: "{{muted}}"
+        color: Pal.c("muted", Kirigami.Theme.backgroundColor)
     }
 
     // selection: the shelf's tint; pointed at: a faint lift
@@ -370,7 +371,7 @@ PlasmoidItem {
         property bool current: false
         property bool hovered: false
         radius: 8
-        color: current ? "{{selection}}"
+        color: current ? Pal.c("selection", Kirigami.Theme.backgroundColor)
              : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.07)
         opacity: current ? 0.55 : (hovered ? 1 : 0)
     }
@@ -466,7 +467,7 @@ PlasmoidItem {
                 Layout.maximumWidth: row.width * 0.45
                 elide: Text.ElideMiddle
                 font: Kirigami.Theme.smallFont
-                color: "{{muted}}"
+                color: Pal.c("muted", Kirigami.Theme.backgroundColor)
                 text: row.model.description || ""
                 visible: text.length > 0 && text !== row.model.display
             }
@@ -487,7 +488,7 @@ PlasmoidItem {
                 height: width
                 source: Qt.resolvedUrl("glyphs/" + foot.glyph + ".svg")
                 isMask: true
-                color: foot.lit ? Kirigami.Theme.backgroundColor : "{{muted}}"
+                color: foot.lit ? Kirigami.Theme.backgroundColor : Pal.c("muted", Kirigami.Theme.backgroundColor)
             }
         }
         display: PC3.AbstractButton.IconOnly
@@ -504,7 +505,7 @@ PlasmoidItem {
                 width: Kirigami.Units.gridUnit * 1.6
                 height: width
                 radius: width / 2
-                color: foot.down ? "{{fg_soft}}" : "{{muted}}"
+                color: foot.down ? Pal.c("fg_soft", Kirigami.Theme.backgroundColor) : Pal.c("muted", Kirigami.Theme.backgroundColor)
                 visible: foot.lit
             }
         }

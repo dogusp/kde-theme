@@ -7,6 +7,10 @@ All notable changes to this project are written down here. The format follows
 ## [Unreleased]
 
 ### Added
+- Light variant, "Ion Mist" (`./install.sh --light`, `--dark` back): a soft light grey with the same
+  blue accent, never pure white. Colour scheme, Plasma style, window decoration, application style,
+  icons, Konsole, Kate and a global theme of its own; the bar's widgets and Alt+Tab follow whichever
+  is active.
 - Application style: own CSS for Union (Plasma 6.8's style engine), layered on its Breeze style, for
   Qt Widgets and Qt Quick apps alike.
 - Login screen for Plasma Login Manager (`./install.sh --system`), with backup and

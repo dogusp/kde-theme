@@ -5,6 +5,8 @@
 #   ./install.sh colors plasma      only the named components
 #   ./install.sh --dry-run          show what would happen, touch nothing
 #   ./install.sh --no-apply         install files, do not change the active theme
+#   ./install.sh --light            switch to the light variant (--dark back); remembered, so a plain
+#                                   ./install.sh keeps the variant last chosen
 #   ./install.sh --layout           also replace the panel layout (backs up the old one)
 #   ./install.sh --system           also theme the login screen (asks for sudo once)
 #   ./install.sh --uninstall        remove what was installed, restore previous settings
@@ -35,6 +37,7 @@ APPLY=1
 LAYOUT=0
 SYSTEM=0
 UNINSTALL=0
+VARIANT=""      # dark | light; empty: the one last applied (STATE/variant), else dark
 WANTED=()
 
 # ------------------------------------------------------------------ output
@@ -66,7 +69,7 @@ run() {
 
 # ------------------------------------------------------------------ args
 
-usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; }
 
 for arg in "$@"; do
     case "$arg" in
@@ -75,6 +78,8 @@ for arg in "$@"; do
         --layout)    LAYOUT=1 ;;
         --system)    SYSTEM=1 ;;
         --uninstall) UNINSTALL=1 ;;
+        --light)     VARIANT=light ;;
+        --dark)      VARIANT=dark ;;
         --list)      printf '%s\n' "${ALL_COMPONENTS[@]}"; exit 0 ;;
         -h|--help)   usage; exit 0 ;;
         -*)          die "unknown option: $arg (see --help)" ;;
@@ -110,7 +115,19 @@ preflight() {
     (( found )) || warn "Aurorae is not installed, window decoration stays as it is (Fedora: sudo dnf install aurorae)"
     mkdir -p "$STATE"
     touch "$MANIFEST" "$BACKUP"
+    [[ -n "$VARIANT" ]] || VARIANT="$(cat "$STATE/variant" 2>/dev/null || echo dark)"
+    [[ "$VARIANT" == dark || "$VARIANT" == light ]] || die "unknown variant in $STATE/variant: $VARIANT"
+    if [[ "$VARIANT" == dark ]]; then PKG="$NAME"; LNF_PKG="$LNF_ID"
+    else PKG="$NAME-$VARIANT"; LNF_PKG="$LNF_ID.$VARIANT"; fi
+    step "variant: $VARIANT"
 }
+
+# Both variants' packages are installed (System Settings > Global Theme switches between them);
+# the chosen one ($PKG, $LNF_PKG) is applied. Konsole, Kate and the application style follow the
+# variant chosen here.
+PKG="$NAME"
+LNF_PKG="$LNF_ID"
+PKGS=("$NAME" "$NAME-light")
 
 # ------------------------------------------------------------------ files
 
@@ -209,25 +226,27 @@ apply_scheme() {
 }
 
 c_colors() {
-    install_tree "$BUILD/color-schemes/$NAME.colors" "$DATA/color-schemes/$NAME.colors"
+    local v
+    for v in "${PKGS[@]}"; do install_tree "$BUILD/color-schemes/$v.colors" "$DATA/color-schemes/$v.colors"; done
     (( APPLY )) || return 0
-    setcfg kdeglobals General ColorScheme "$NAME" >/dev/null
+    setcfg kdeglobals General ColorScheme "$PKG" >/dev/null
     delcfg kdeglobals General AccentColor
     delcfg kdeglobals General LastUsedCustomAccentColor
     if (( CHANGED )); then
-        apply_scheme "$NAME"
+        apply_scheme "$PKG"
         ok "applied"
     fi
 }
 
 c_plasma() {
-    install_tree "$BUILD/plasma-style/$NAME" "$DATA/plasma/desktoptheme/$NAME"
+    local v
+    for v in "${PKGS[@]}"; do install_tree "$BUILD/plasma-style/$v" "$DATA/plasma/desktoptheme/$v"; done
     (( APPLY )) || return 0
+    setcfg plasmarc Theme name "$PKG" >/dev/null
     if (( CHANGED )); then
         run rm -rf "$CACHE"/plasma_theme_"$NAME"* "$CACHE"/plasma-svgelements* "$CACHE"/plasmarc
-        setcfg plasmarc Theme name "$NAME" >/dev/null
         run plasma-apply-desktoptheme breeze-dark >/dev/null 2>&1 || true
-        run plasma-apply-desktoptheme "$NAME" >/dev/null
+        run plasma-apply-desktoptheme "$PKG" >/dev/null
         ok "applied"
     fi
     panel_float
@@ -251,10 +270,11 @@ panel_float() {
 c_decoration() {
     # Our own Aurorae (SVG) decoration, generated from the palette: rounded window, 1 px outline,
     # soft drop shadow, line-glyph buttons. Aurorae ships with Plasma (Fedora: package aurorae).
-    install_tree "$BUILD/aurorae/$NAME" "$DATA/aurorae/themes/$NAME"
+    local v
+    for v in "${PKGS[@]}"; do install_tree "$BUILD/aurorae/$v" "$DATA/aurorae/themes/$v"; done
     (( APPLY )) || return 0
     setcfg kwinrc org.kde.kdecoration2 library org.kde.kwin.aurorae org.kde.breeze
-    setcfg kwinrc org.kde.kdecoration2 theme "__aurorae__svg__$NAME" Breeze
+    setcfg kwinrc org.kde.kdecoration2 theme "__aurorae__svg__$PKG" Breeze
     setcfg kwinrc org.kde.kdecoration2 ButtonsOnLeft ""
     setcfg kwinrc org.kde.kdecoration2 ButtonsOnRight "IAX"
     setcfg kwinrc org.kde.kdecoration2 BorderSize "Normal"
@@ -307,58 +327,64 @@ c_appstyle() {
         return 0
     fi
     # the import of Breeze needs its real path on this machine
-    local tmp stage
-    tmp="$(mktemp -d)"; stage="$tmp/$NAME"
-    cp -r "$BUILD/union/$NAME" "$stage"
-    sed -i "s|@BREEZE_CSS@|$dir|" "$stage/contents/css/style.css"
-    install_tree "$stage" "$DATA/union/styles/$NAME"
+    local tmp stage v
+    tmp="$(mktemp -d)"
+    for v in "${PKGS[@]}"; do
+        stage="$tmp/$v"
+        cp -r "$BUILD/union/$v" "$stage"
+        sed -i "s|@BREEZE_CSS@|$dir|" "$stage/contents/css/style.css"
+        install_tree "$stage" "$DATA/union/styles/$v"
+    done
     rm -rf "$tmp"
     (( APPLY )) || return 0
-    setcfg kdeglobals KDE unionStyle "$NAME" breeze
+    setcfg kdeglobals KDE unionStyle "$PKG" breeze
     setcfg kdeglobals KDE widgetStyle Union
     if (( CHANGED )); then ok "applied (running applications switch over; restart one if it does not)"; fi
 }
 
 c_icons() {
-    install_tree "$BUILD/icons/$NAME" "$DATA/icons/$NAME"
+    local v
+    for v in "${PKGS[@]}"; do install_tree "$BUILD/icons/$v" "$DATA/icons/$v"; done
     (( APPLY )) || return 0
     if (( CHANGED )); then run rm -f "$CACHE"/icon-cache.kcache; fi
     local changer
     changer="$(ls /usr/libexec/plasma-changeicons /usr/lib/plasma-changeicons /usr/lib/*/libexec/plasma-changeicons 2>/dev/null | head -1 || true)"
     if [[ -n "$changer" ]]; then
         local before; before="$(kreadconfig6 --file kdeglobals --group Icons --key Theme || true)"
-        setcfg kdeglobals Icons Theme "$NAME" >/dev/null
-        if (( CHANGED )) || [[ "$before" != "$NAME" ]]; then run "$changer" "$NAME" >/dev/null 2>&1 || true; ok "applied"; fi
+        setcfg kdeglobals Icons Theme "$PKG" >/dev/null
+        if (( CHANGED )) || [[ "$before" != "$PKG" ]]; then run "$changer" "$PKG" >/dev/null 2>&1 || true; ok "applied"; fi
     else
-        setcfg kdeglobals Icons Theme "$NAME"
+        setcfg kdeglobals Icons Theme "$PKG"
     fi
 }
 
 c_konsole() {
-    install_tree "$BUILD/konsole/$NAME.colorscheme" "$DATA/konsole/$NAME.colorscheme"
-    install_tree "$BUILD/konsole/$NAME.profile" "$DATA/konsole/$NAME.profile"
-    install_tree "$BUILD/konsole/$NAME-tab-close.svg" "$DATA/konsole/$NAME-tab-close.svg"
-    install_tree "$BUILD/konsole/$NAME-tab-close-hover.svg" "$DATA/konsole/$NAME-tab-close-hover.svg"
-    # the style sheet names its images by absolute path
-    local tmp; tmp="$(mktemp -d)"
-    sed "s|@KONSOLE_DIR@|$DATA/konsole|g" "$BUILD/konsole/$NAME-tabs.css" > "$tmp/$NAME-tabs.css"
-    install_tree "$tmp/$NAME-tabs.css" "$DATA/konsole/$NAME-tabs.css"
+    local v f tmp; tmp="$(mktemp -d)"
+    for v in "${PKGS[@]}"; do
+        for f in "$v.colorscheme" "$v.profile" "$v-tab-close.svg" "$v-tab-close-hover.svg"; do
+            install_tree "$BUILD/konsole/$f" "$DATA/konsole/$f"
+        done
+        # the style sheet names its images by absolute path
+        sed "s|@KONSOLE_DIR@|$DATA/konsole|g" "$BUILD/konsole/$v-tabs.css" > "$tmp/$v-tabs.css"
+        install_tree "$tmp/$v-tabs.css" "$DATA/konsole/$v-tabs.css"
+    done
     rm -rf "$tmp"
     (( APPLY )) || return 0
-    setcfg konsolerc "Desktop Entry" DefaultProfile "$NAME.profile"
+    setcfg konsolerc "Desktop Entry" DefaultProfile "$PKG.profile"
     # tabs: the open one takes the terminal's colour (new windows pick this up)
     setcfg konsolerc TabBar TabBarUseUserStyleSheet "true" "false"
-    setcfg konsolerc TabBar TabBarUserStyleSheetFile "file://$DATA/konsole/$NAME-tabs.css"
+    setcfg konsolerc TabBar TabBarUserStyleSheetFile "file://$DATA/konsole/$PKG-tabs.css"
 }
 
 c_kate() {
-    install_tree "$BUILD/kate/$NAME.theme" "$DATA/org.kde.syntax-highlighting/themes/$NAME.theme"
+    local v
+    for v in "${PKGS[@]}"; do install_tree "$BUILD/kate/$v.theme" "$DATA/org.kde.syntax-highlighting/themes/$v.theme"; done
     (( APPLY )) || return 0
     # KTextEditor picks a theme matching the palette (Breeze Dark) unless auto selection is off
     local rc
     for rc in katerc kwriterc; do
         setcfg "$rc" "KTextEditor Renderer" "Auto Color Theme Selection" "false" "true"
-        setcfg "$rc" "KTextEditor Renderer" "Color Theme" "$NAME"
+        setcfg "$rc" "KTextEditor Renderer" "Color Theme" "$PKG"
     done
 }
 
@@ -450,17 +476,20 @@ c_dolphin() {
 }
 
 c_lookandfeel() {
-    local pkg="$BUILD/look-and-feel/$LNF_ID" dst="$DATA/plasma/look-and-feel/$LNF_ID"
-    if [[ -e "$dst" ]] && diff -rq "$pkg" "$dst" >/dev/null 2>&1; then
-        step "unchanged  $LNF_ID"
-    elif [[ -e "$dst" ]]; then
-        step "upgrade    $LNF_ID"; run kpackagetool6 --type Plasma/LookAndFeel --upgrade "$pkg" >/dev/null
-    else
-        step "install    $LNF_ID"; run kpackagetool6 --type Plasma/LookAndFeel --install "$pkg" >/dev/null
-    fi
-    record "$dst"
+    local id pkg dst
+    for id in "$LNF_ID" "$LNF_ID.light"; do
+        pkg="$BUILD/look-and-feel/$id" dst="$DATA/plasma/look-and-feel/$id"
+        if [[ -e "$dst" ]] && diff -rq "$pkg" "$dst" >/dev/null 2>&1; then
+            step "unchanged  $id"
+        elif [[ -e "$dst" ]]; then
+            step "upgrade    $id"; run kpackagetool6 --type Plasma/LookAndFeel --upgrade "$pkg" >/dev/null
+        else
+            step "install    $id"; run kpackagetool6 --type Plasma/LookAndFeel --install "$pkg" >/dev/null
+        fi
+        record "$dst"
+    done
     (( APPLY )) || return 0
-    setcfg kdeglobals KDE LookAndFeelPackage "$LNF_ID" >/dev/null
+    setcfg kdeglobals KDE LookAndFeelPackage "$LNF_PKG" >/dev/null
 }
 
 c_settings() {
@@ -608,13 +637,13 @@ uninstall() {
     scheme="$(kreadconfig6 --file kdeglobals --group General --key ColorScheme || true)"
     [[ -n "$scheme" ]] || { scheme="$(default_color_scheme)"; unset=1; }
     style="$(kreadconfig6 --file plasmarc --group Theme --key name || true)"
-    if [[ -n "$scheme" && "$scheme" != "$NAME" ]]; then
+    if [[ -n "$scheme" && "$scheme" != "$NAME" && "$scheme" != "$NAME-light" ]]; then
         step "colour scheme back to $scheme"
         apply_scheme "$scheme" || true
         # it was the default before, keep it the default (the colours copied in are the same)
         (( unset )) && run kwriteconfig6 --notify --file kdeglobals --group General --key ColorScheme --delete
     fi
-    [[ -n "$style" && "$style" != "$NAME" ]] && run plasma-apply-desktoptheme "$style" >/dev/null 2>&1 || true
+    [[ -n "$style" && "$style" != "$NAME" && "$style" != "$NAME-light" ]] && run plasma-apply-desktoptheme "$style" >/dev/null 2>&1 || true
     if [[ -d "$STATE/kdedefaults.orig" ]]; then
         step "look-and-feel defaults back"
         run rm -rf "$CONF/kdedefaults"
@@ -813,8 +842,9 @@ system_install() {
         warn "no Plasma Login Manager here (SDDM is not supported yet); login screen left as it is"
         return 0
     fi
-    local need=("$DATA/plasma/desktoptheme/$NAME" "$DATA/fonts/$NAME" "$DATA/color-schemes/$NAME.colors"
-                "$DATA/icons/$NAME" "$DATA/wallpapers/$NAME/contents/lock/3840x2160.jpg")
+    # the login screen takes the variant the desktop has
+    local need=("$DATA/plasma/desktoptheme/$PKG" "$DATA/fonts/$NAME" "$DATA/color-schemes/$PKG.colors"
+                "$DATA/icons/$PKG" "$DATA/wallpapers/$NAME/contents/lock/3840x2160.jpg")
     local f
     for f in "${need[@]}"; do
         [[ -e "$f" ]] || die "install the theme for your user first (./install.sh), then --system: missing ${f/#$HOME/\~}"
@@ -822,8 +852,8 @@ system_install() {
     local stage; stage="$(mktemp -d)"
     mkdir -p "$stage/share"
     # what goes to /usr/local/share, relative paths
-    local rels=("plasma/desktoptheme/$NAME" "fonts/$NAME" "color-schemes/$NAME.colors" "icons/$NAME")
-    [[ -d "$DATA/union/styles/$NAME" ]] && rels+=("union/styles/$NAME")
+    local rels=("plasma/desktoptheme/$PKG" "fonts/$NAME" "color-schemes/$PKG.colors" "icons/$PKG")
+    [[ -d "$DATA/union/styles/$PKG" ]] && rels+=("union/styles/$PKG")
     for f in "${rels[@]}"; do
         mkdir -p "$(dirname "$stage/share/$f")"
         cp -r "$DATA/$f" "$stage/share/$f"
@@ -831,7 +861,7 @@ system_install() {
     done
     cp "$DATA/wallpapers/$NAME/contents/lock/3840x2160.jpg" "$stage/wallpaper.jpg"
     # the settings "Apply Plasma Settings" would copy: colours, fonts, styles, icons
-    python3 - "$DATA/color-schemes/$NAME.colors" > "$stage/settings" <<'EOF'
+    python3 - "$DATA/color-schemes/$PKG.colors" > "$stage/settings" <<'EOF'
 import sys
 group = None
 for line in open(sys.argv[1], encoding="utf-8"):
@@ -847,15 +877,15 @@ for line in open(sys.argv[1], encoding="utf-8"):
 EOF
     local g key
     {
-        printf 'kdeglobals\tGeneral\tColorScheme\t%s\n' "$NAME"
+        printf 'kdeglobals\tGeneral\tColorScheme\t%s\n' "$PKG"
         for key in font fixed menuFont toolBarFont smallestReadableFont XftAntialias XftHintStyle XftSubPixel; do
             printf 'kdeglobals\tGeneral\t%s\t%s\n' "$key" "$(kreadconfig6 --file kdeglobals --group General --key "$key")"
         done
         printf 'kdeglobals\tWM\tactiveFont\t%s\n' "$(kreadconfig6 --file kdeglobals --group WM --key activeFont)"
         printf 'kdeglobals\tKDE\twidgetStyle\t%s\n' "$(kreadconfig6 --file kdeglobals --group KDE --key widgetStyle --default Breeze)"
         printf 'kdeglobals\tKDE\tunionStyle\t%s\n' "$(kreadconfig6 --file kdeglobals --group KDE --key unionStyle --default breeze)"
-        printf 'kdeglobals\tIcons\tTheme\t%s\n' "$NAME"
-        printf 'plasmarc\tTheme\tname\t%s\n' "$NAME"
+        printf 'kdeglobals\tIcons\tTheme\t%s\n' "$PKG"
+        printf 'plasmarc\tTheme\tname\t%s\n' "$PKG"
         printf 'kcminputrc\tMouse\tcursorTheme\t%s\n' "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme --default breeze_cursors)"
         local lct; lct="$(kreadconfig6 --file plasma-localerc --group Formats --key LC_TIME || true)"
         if [[ -n "$lct" ]]; then printf 'plasma-localerc\tFormats\tLC_TIME\t%s\n' "$lct"; fi
@@ -941,6 +971,7 @@ for c in "${WANTED[@]}"; do
     CHANGED=0
     "c_$c"
 done
+(( APPLY && ! DRY_RUN )) && echo "$VARIANT" > "$STATE/variant"
 
 if (( LAYOUT )); then apply_layout
 elif [[ ! -f "$STATE/layout-applied" ]] && (( ! DRY_RUN )); then

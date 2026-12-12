@@ -86,6 +86,7 @@ GTK.
 ./install.sh colors aurorae     only the named components
 ./install.sh --dry-run          show what would be written and which commands would run, touch nothing
 ./install.sh --no-apply         install files, do not change the active theme
+./install.sh --light            switch to the light variant (--dark back); remembered
 ./install.sh --system           login screen (asks for sudo)
 ./install.sh --layout           also apply the panel layout (with a warning and a backup)
 ./install.sh --uninstall        remove manifest entries, restore backed-up settings
@@ -114,7 +115,13 @@ GTK.
   `org.mykde.desktop`.
 - **Target: Fedora 45 KDE Plasma Edition** (2026-12-10). Wayland only; X11 is not a target. Fedora specifics
   are in the skill's "Fedora" section.
-- **Dark only** (2026-12-10). The palette has a single dark variant; a light variant is not planned.
+- **Dark and light** (2026-12-10 dark only; 2026-12-12 the user asked for a light one too and picked
+  option B, "Ion Mist": a soft light grey, `bg0 #d8dce3` … `bg2 #e9ecf0`, `fg #232831`, accent `#2c66c4`;
+  never pure white). The light colours live in `palette/my-kde.json` under `variants.light`; every
+  per-variant component builds twice (`my-kde`, `my-kde-light`, look-and-feel `org.mykde.desktop.light`),
+  both are installed, `./install.sh --light` / `--dark` applies one and is remembered. The bar's widgets
+  and Alt+Tab are one package each and pick colours at run time from the theme's lightness
+  (generated `Palette.js`). The light terminal is opaque: the dark wallpaper smudged through it.
 
 - **Palette: option A "Ion"** (2026-12-10): cool graphite with an electric blue accent. Tokens:
   `bg0 #0d0f12` (panel), `bg1 #14171c` (window), `bg2 #1a1e24` (view), `bg3 #232830` (hover),

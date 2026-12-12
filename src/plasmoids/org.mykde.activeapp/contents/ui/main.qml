@@ -12,6 +12,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PC3
 import org.kde.kirigami as Kirigami
+import "Palette.js" as Pal
 import org.kde.taskmanager as TaskManager
 import "AppGlyph.js" as AppGlyph
 
@@ -78,7 +79,7 @@ PlasmoidItem {
             Layout.alignment: Qt.AlignVCenter
             implicitWidth: 1
             implicitHeight: 18
-            color: "{{border}}"
+            color: Pal.c("border", Kirigami.Theme.backgroundColor)
         }
         Kirigami.Icon {
             Layout.alignment: Qt.AlignVCenter

@@ -24,9 +24,30 @@ BUILD = os.path.join(ROOT, "build")
 # --------------------------------------------------------------------------
 # helpers
 
-def load_palette():
+VARIANTS = ("dark", "light")
+LNF_ID = "org.mykde.desktop"
+
+
+def load_palette(variant="dark"):
+    """The palette for one variant. Dark is the palette's own colours; another variant replaces
+    colours, ANSI and roles and gets its own package name (my-kde-light) and look-and-feel id.
+    Roles name a colour by its job (editor: the terminal and text editor surface)."""
     with open(os.path.join(ROOT, "palette", "my-kde.json"), encoding="utf-8") as f:
-        return json.load(f)
+        p = json.load(f)
+    p["variant"] = variant
+    p["lnf_id"] = LNF_ID
+    if variant != "dark":
+        v = p["variants"][variant]
+        p["colors"], p["ansi"], p["roles"] = dict(v["colors"]), v["ansi"], v["roles"]
+        p["description"] = v["description"]
+        # see-through surfaces show the wallpaper; on a light ground a dark wallpaper reads as smudges
+        p["opacity"] = dict(p["opacity"], **v.get("opacity", {}))
+        p["name"] = "%s-%s" % (p["name"], variant)
+        p["display_name"] = "%s %s" % (p["display_name"], variant.capitalize())
+        p["lnf_id"] = "%s.%s" % (LNF_ID, variant)
+    for role, token in p["roles"].items():
+        p["colors"][role] = p["colors"][token]
+    return p
 
 
 def rgb(hex_color):
@@ -153,8 +174,8 @@ def build_konsole(p):
     name = p["name"]
     opacity = p["opacity"]["terminal"]
     sections = [
-        ("Background", [("Color", csv(c["bg0"]))]),
-        ("BackgroundFaint", [("Color", csv(c["bg0"]))]),
+        ("Background", [("Color", csv(c["editor"]))]),
+        ("BackgroundFaint", [("Color", csv(c["editor"]))]),
         ("BackgroundIntense", [("Color", csv(c["bg1"]))]),
         ("Foreground", [("Color", csv(c["fg"]))]),
         ("ForegroundFaint", [("Color", csv(c["muted"]))]),
@@ -162,7 +183,7 @@ def build_konsole(p):
     ]
     for i in range(8):
         sections.append(("Color%d" % i, [("Color", csv(a["normal"][i]))]))
-        sections.append(("Color%dFaint" % i, [("Color", csv(mix(a["normal"][i], c["bg0"], 0.35)))]))
+        sections.append(("Color%dFaint" % i, [("Color", csv(mix(a["normal"][i], c["editor"], 0.35)))]))
         sections.append(("Color%dIntense" % i, [("Color", csv(a["bright"][i]))]))
     sections.append(("General", [
         ("Anchor", "0.5,0.5"), ("Blur", "true"), ("ColorRandomization", "false"),
@@ -232,10 +253,10 @@ QTabBar::tab:hover {
 }
 QTabBar::tab:selected {
     color: %(fg)s;
-    background: %(bg0)s;
+    background: %(editor)s;
     border: 1px solid %(border)s;
     border-top: 2px solid %(accent)s;
-    border-bottom: 1px solid %(bg0)s;
+    border-bottom: 1px solid %(editor)s;
     border-top-left-radius: 7px;
     border-top-right-radius: 7px;
     margin-bottom: -1px;
@@ -290,11 +311,11 @@ def build_kate(p):
         "Error": {"text-color": c["negative"], "underline": True},
     }
     editor = {
-        "BackgroundColor": c["bg0"],
+        "BackgroundColor": c["editor"],
         "CodeFolding": c["bg3"],
         "BracketMatching": c["selection"],
         "CurrentLine": c["bg1"],
-        "IconBorder": c["bg0"],
+        "IconBorder": c["editor"],
         "IndentationLine": c["border"],
         "LineNumbers": c["faint"],
         "CurrentLineNumber": c["fg_soft"],
@@ -306,9 +327,9 @@ def build_kate(p):
         "MarkWarning": c["neutral"],
         "MarkError": c["negative"],
         "ModifiedLines": c["neutral"],
-        "ReplaceHighlight": mix(c["positive"], c["bg0"], 0.6),
+        "ReplaceHighlight": mix(c["positive"], c["editor"], 0.6),
         "SavedLines": c["positive"],
-        "SearchHighlight": mix(c["accent"], c["bg0"], 0.55),
+        "SearchHighlight": mix(c["accent"], c["editor"], 0.55),
         "TextSelection": c["selection"],
         "Separator": c["border"],
         "SpellChecking": c["negative"],
@@ -320,7 +341,7 @@ def build_kate(p):
         "WordWrapMarker": c["border"],
     }
     theme = {
-        "metadata": {"name": p["display_name"], "revision": 1, "copyright": [p["author"]], "license": p["license"]},
+        "metadata": {"name": p["name"], "revision": 1, "copyright": [p["author"]], "license": p["license"]},
         "text-styles": styles,
         "editor-colors": editor,
     }
@@ -774,7 +795,7 @@ def build_icons(p):
     dirs.sort()
     sections = [("Icon Theme", [
         ("Name", p["display_name"]), ("Comment", p["description"]),
-        ("Inherits", "breeze-dark,breeze,hicolor"), ("Directories", ",".join(dirs)),
+        ("Inherits", "breeze-dark,breeze,hicolor" if p["variant"] == "dark" else "breeze,hicolor"), ("Directories", ",".join(dirs)),
         ("FollowsColorScheme", "true"), ("DesktopDefault", "48"), ("PanelDefault", "22"),
     ])]
     contexts = {"apps": "Applications", "places": "Places", "status": "Status", "actions": "Actions",
@@ -798,6 +819,7 @@ def _subst_tree(src, dst, p):
     c = p["colors"]
     tokens = {"{{%s}}" % k: v for k, v in c.items()}
     tokens.update({"{{name}}": p["name"], "{{display_name}}": p["display_name"], "{{version}}": p["version"],
+                   "{{lnf_id}}": p["lnf_id"], "{{description}}": p["description"],
                    "{{ui_font}}": p["fonts"]["ui"], "{{mono_font}}": p["fonts"]["mono"],
                    "{{panel_height}}": str(p["panel"]["height"]), "{{author}}": p["author"]})
     tokens.update({"{{radius_%s}}" % k: str(v) for k, v in p["radius"].items()})
@@ -820,22 +842,41 @@ def _subst_tree(src, dst, p):
                 shutil.copyfile(s, d)
 
 
+def palette_js():
+    """Palette.js for the packages both variants share (the bar's widgets, the window switcher): one
+    package id each, so they carry every variant's colours and pick by the lightness of the active
+    theme's background (Kirigami.Theme.backgroundColor), switching live with the global theme."""
+    pals = {v: load_palette(v)["colors"] for v in VARIANTS}
+    lines = [".pragma library", "// generated by tools/build.py from palette/my-kde.json; do not edit", ""]
+    for v, c in pals.items():
+        lines.append("var %s = %s;" % (v, json.dumps(c, sort_keys=True)))
+    lines += ["", "function c(name, background) {",
+              "    return (background && background.hslLightness > 0.5 ? light : dark)[name];", "}", ""]
+    return "\n".join(lines)
+
+
+def _add_shared(out):
+    """Copy plasmoids/_shared and the generated Palette.js into a package's contents/ui."""
+    shared = os.path.join(SRC, "plasmoids", "_shared")
+    for root, _, files in os.walk(shared):
+        rel = os.path.relpath(root, shared)
+        for fname in sorted(files):
+            d = os.path.join(out, "contents", "ui", rel, fname)
+            os.makedirs(os.path.dirname(d), exist_ok=True)
+            shutil.copyfile(os.path.join(root, fname), d)
+    write(os.path.join(out, "contents", "ui", "Palette.js"), palette_js())
+
+
 def build_plasmoids(p):
     # _shared holds code and glyphs every widget uses; it is copied into each package's
     # contents/ui, so there is one source and each package still installs on its own.
     src = os.path.join(SRC, "plasmoids")
-    shared = os.path.join(src, "_shared")
     for pkg in sorted(os.listdir(src)):
         if pkg.startswith("_"):
             continue
         out = os.path.join(BUILD, "plasmoids", pkg)
         _subst_tree(os.path.join(src, pkg), out, p)
-        for root, _, files in os.walk(shared):
-            rel = os.path.relpath(root, shared)
-            for fname in sorted(files):
-                d = os.path.join(out, "contents", "ui", rel, fname)
-                os.makedirs(os.path.dirname(d), exist_ok=True)
-                shutil.copyfile(os.path.join(root, fname), d)
+        _add_shared(out)
 
 
 def build_dolphin(p):
@@ -873,13 +914,7 @@ def build_switcher(p):
     # Alt+Tab (KWin window switcher package); it shares the bar's line glyphs
     out = os.path.join(BUILD, "switcher", p["name"])
     _subst_tree(os.path.join(SRC, "switcher"), out, p)
-    shared = os.path.join(SRC, "plasmoids", "_shared")
-    for root, _, files in os.walk(shared):
-        rel = os.path.relpath(root, shared)
-        for fname in sorted(files):
-            d = os.path.join(out, "contents", "ui", rel, fname)
-            os.makedirs(os.path.dirname(d), exist_ok=True)
-            shutil.copyfile(os.path.join(root, fname), d)
+    _add_shared(out)
 
 
 def build_union(p):
@@ -888,7 +923,7 @@ def build_union(p):
 
 
 def build_lookandfeel(p):
-    _subst_tree(os.path.join(SRC, "look-and-feel"), os.path.join(BUILD, "look-and-feel", "org.mykde.desktop"), p)
+    _subst_tree(os.path.join(SRC, "look-and-feel"), os.path.join(BUILD, "look-and-feel", p["lnf_id"]), p)
 
 
 def build_fonts(p):
@@ -1183,6 +1218,10 @@ COMPONENTS = {
     "fonts": build_fonts,
 }
 
+# built once per palette variant (my-kde, my-kde-light); the rest is shared and reads its colours
+# from the active colour scheme at run time
+PER_VARIANT = {"aurorae", "union", "colors", "konsole", "kate", "plasma", "icons", "lookandfeel"}
+
 
 def main(argv):
     if "--list" in argv:
@@ -1193,9 +1232,10 @@ def main(argv):
     if unknown:
         print("build: unknown component(s): %s (see --list)" % ", ".join(unknown), file=sys.stderr)
         return 2
-    p = load_palette()
+    palettes = {v: load_palette(v) for v in VARIANTS}
     for w in wanted:
-        COMPONENTS[w](p)
+        for v in (VARIANTS if w in PER_VARIANT else ("dark",)):
+            COMPONENTS[w](palettes[v])
         print("build: %-12s ok" % w)
     return 0
 

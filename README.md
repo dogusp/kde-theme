@@ -7,7 +7,7 @@ A KDE Plasma 6 theme written end to end in this repo: colours, Plasma style, win
 application style, icons, terminal, editor, wallpaper, fonts and the top bar widgets all come from one palette
 (`palette/my-kde.json`). No store downloads, no Kvantum, no third-party widgets.
 
-Target: Fedora 45 KDE Plasma Edition (Plasma 6.8, Wayland). Dark only.
+Target: Fedora 45 KDE Plasma Edition (Plasma 6.8, Wayland). Dark, with a light variant (`--light`).
 
 ## Install and update
 
@@ -24,6 +24,7 @@ cd kde-theme
 | `./install.sh colors konsole` | only the named components (`--list` shows them) |
 | `./install.sh --dry-run` | print what would be written and run, change nothing |
 | `./install.sh --no-apply` | install files only, keep the active theme |
+| `./install.sh --light` / `--dark` | switch variant; remembered, so a plain `./install.sh` keeps it. Both are installed, so System Settings › Global Theme can switch too, but Konsole and Kate follow only this switch |
 | `./install.sh --layout` | also apply the top bar layout |
 | `./install.sh --system` | also theme the login screen (asks for `sudo`; see below) |
 | `./install.sh --uninstall` | remove everything installed, restore previous settings and panels |

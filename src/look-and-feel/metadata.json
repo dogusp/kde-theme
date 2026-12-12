@@ -1,8 +1,8 @@
 {
   "KPlugin": {
-    "Id": "org.mykde.desktop",
+    "Id": "{{lnf_id}}",
     "Name": "{{display_name}}",
-    "Description": "Ion: cool graphite with an electric blue accent. A single top bar with the clock drawer in the middle.",
+    "Description": "{{description}} A single top bar with the clock drawer in the middle.",
     "Authors": [{ "Name": "Dogus Peynirci" }],
     "License": "GPL-3.0-or-later",
     "Version": "{{version}}",

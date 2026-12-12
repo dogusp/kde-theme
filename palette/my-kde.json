@@ -1,7 +1,7 @@
 {
   "name": "my-kde",
   "display_name": "my-kde",
-  "description": "Ion: cool graphite with an electric blue accent. Dark only, built for long days.",
+  "description": "Ion: cool graphite with an electric blue accent. Built for long days.",
   "version": "0.1.0",
   "author": "Dogus Peynirci",
   "license": "GPL-3.0-or-later",
@@ -31,6 +31,47 @@
   "ansi": {
     "normal": ["#1a1e24", "#ff6b6b", "#3fcf8e", "#f2b84b", "#4c9aff", "#c58cff", "#45d0e0", "#c9cfd8"],
     "bright": ["#4a525e", "#ff8f8f", "#6ee0a9", "#ffd27a", "#7db6ff", "#d8adff", "#7ee3ee", "#f2f4f8"]
+  },
+
+  "roles": {
+    "editor": "bg0"
+  },
+
+  "variants": {
+    "light": {
+      "description": "Ion Mist: a soft light grey with the same blue accent. Never pure white, built for long days.",
+      "colors": {
+        "bg0": "#d8dce3",
+        "bg1": "#e1e4ea",
+        "bg2": "#e9ecf0",
+        "bg3": "#d3d8df",
+        "border": "#c5ccd6",
+        "border_strong": "#a3adba",
+        "fg": "#232831",
+        "fg_soft": "#3a414c",
+        "muted": "#59616e",
+        "faint": "#7d8592",
+        "accent": "#2c66c4",
+        "accent_soft": "#2458ab",
+        "link_visited": "#7a4fc0",
+        "selection": "#c9d8f0",
+        "selection_inactive": "#d6dce4",
+        "control_fill": "#3a70c8",
+        "positive": "#1b8d59",
+        "neutral": "#a56c16",
+        "negative": "#c43d3d"
+      },
+      "ansi": {
+        "normal": ["#232831", "#c43d3d", "#1b8d59", "#a56c16", "#2c66c4", "#8a4fc0", "#1c8a99", "#c5ccd6"],
+        "bright": ["#59616e", "#d24f4f", "#22a067", "#b97a1a", "#3a75d4", "#9a5fd0", "#23a0b0", "#f0f2f5"]
+      },
+      "roles": {
+        "editor": "bg2"
+      },
+      "opacity": {
+        "terminal": 1.0
+      }
+    }
   },
 
   "fonts": {

@@ -51,12 +51,19 @@ def check_palette():
     path = os.path.join(ROOT, "palette", "my-kde.json")
     with open(path, encoding="utf-8") as f:
         p = json.load(f)
-    for k, v in p["colors"].items():
-        if not re.fullmatch(r"#[0-9a-fA-F]{6}", v):
-            fail("%s: colors.%s is not #rrggbb: %r" % (rel(path), k, v))
-    for kind in ("normal", "bright"):
-        if len(p["ansi"][kind]) != 8:
-            fail("%s: ansi.%s needs 8 colours" % (rel(path), kind))
+    sets = [("", p)] + [("variants.%s." % n, v) for n, v in p.get("variants", {}).items()]
+    for where, v in sets:
+        for k, val in v["colors"].items():
+            if not re.fullmatch(r"#[0-9a-fA-F]{6}", val):
+                fail("%s: %scolors.%s is not #rrggbb: %r" % (rel(path), where, k, val))
+        for kind in ("normal", "bright"):
+            if len(v["ansi"][kind]) != 8 or not all(re.fullmatch(r"#[0-9a-fA-F]{6}", x) for x in v["ansi"][kind]):
+                fail("%s: %sansi.%s needs 8 #rrggbb colours" % (rel(path), where, kind))
+        if set(v["colors"]) != set(p["colors"]):
+            fail("%s: %scolors must have the same keys as colors" % (rel(path), where))
+        for role, token in v.get("roles", {}).items():
+            if token not in v["colors"]:
+                fail("%s: %sroles.%s names no colour: %r" % (rel(path), where, role, token))
 
 
 def check_sources():

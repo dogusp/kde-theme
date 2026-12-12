@@ -9,6 +9,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PC3
 import org.kde.kwin as KWin
 import org.kde.kirigami as Kirigami
+import "Palette.js" as Pal
 import "AppGlyph.js" as AppGlyph
 
 KWin.TabBoxSwitcher {
@@ -78,7 +79,7 @@ KWin.TabBoxSwitcher {
                             anchors.margins: main.pad / 2
                             radius: 10
                             visible: cell.current
-                            color: "{{selection}}"
+                            color: Pal.c("selection", Kirigami.Theme.backgroundColor)
                             opacity: 0.55
                         }
                         Rectangle {
@@ -122,7 +123,7 @@ KWin.TabBoxSwitcher {
                                     Layout.preferredHeight: 14
                                     source: Qt.resolvedUrl(AppGlyph.glyphForTitle(cell.model.caption))
                                     isMask: true
-                                    color: cell.current ? Kirigami.Theme.textColor : "{{muted}}"
+                                    color: cell.current ? Kirigami.Theme.textColor : Pal.c("muted", Kirigami.Theme.backgroundColor)
                                 }
                                 PC3.Label {
                                     Layout.fillWidth: true
@@ -130,7 +131,7 @@ KWin.TabBoxSwitcher {
                                     textFormat: Text.PlainText
                                     elide: Text.ElideMiddle
                                     font: Kirigami.Theme.smallFont
-                                    color: cell.current ? Kirigami.Theme.textColor : "{{muted}}"
+                                    color: cell.current ? Kirigami.Theme.textColor : Pal.c("muted", Kirigami.Theme.backgroundColor)
                                 }
                             }
                         }
@@ -140,7 +141,7 @@ KWin.TabBoxSwitcher {
                 PC3.Label {
                     anchors.centerIn: parent
                     visible: grid.count === 0
-                    color: "{{muted}}"
+                    color: Pal.c("muted", Kirigami.Theme.backgroundColor)
                     text: i18ndc("kwin", "@info:placeholder no entries in the task switcher", "No open windows")
                 }
 

@@ -13,6 +13,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PC3
 import org.kde.kirigami as Kirigami
+import "Palette.js" as Pal
 import org.kde.taskmanager as TaskManager
 import "AppGlyph.js" as AppGlyph
 import org.kde.plasma.workspace.calendar as PlasmaCalendar
@@ -162,7 +163,7 @@ PlasmoidItem {
             textFormat: Text.StyledText
             text: (Plasmoid.configuration.showDate
                    ? Qt.locale().toString(root.now, "ddd d MMM")
-                     + " <font color=\"{{muted}}\">\u00b7</font> " : "")
+                     + " <font color=\"" + Pal.c("muted", Kirigami.Theme.backgroundColor) + "\">\u00b7</font> " : "")
                   + Qt.locale().toString(root.now, "HH:mm")
             font.weight: Font.Medium
             font.features: { "tnum": 1 }
@@ -183,7 +184,7 @@ PlasmoidItem {
                     width: current ? 12 : 3
                     height: 2
                     radius: 1
-                    color: current ? Kirigami.Theme.focusColor : "{{muted}}"
+                    color: current ? Kirigami.Theme.focusColor : Pal.c("muted", Kirigami.Theme.backgroundColor)
                     opacity: current ? 1 : 0.7
                     Behavior on width { NumberAnimation { duration: Kirigami.Units.shortDuration } }
                 }
@@ -263,7 +264,7 @@ PlasmoidItem {
                             const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
                             if (!app) return esc(title);
                             if (isLauncher || !title || title === app) return esc(app);
-                            return esc(app) + " <font color=\"{{faint}}\">\u00b7 " + esc(title) + "</font>";
+                            return esc(app) + " <font color=\"" + Pal.c("faint", Kirigami.Theme.backgroundColor) + "\">\u00b7 " + esc(title) + "</font>";
                         }
                         function showCaption() { if (isCurrent) shelf.captionText = caption; }
                         onIsCurrentChanged: showCaption()
@@ -291,7 +292,7 @@ PlasmoidItem {
                         Rectangle {
                             anchors.fill: parent
                             radius: 9
-                            color: slot.isApp ? "{{selection}}"
+                            color: slot.isApp ? Pal.c("selection", Kirigami.Theme.backgroundColor)
                                  : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.07)
                             opacity: slot.isApp ? 0.55 : (slot.isCurrent ? 1 : 0)
                         }
@@ -311,7 +312,7 @@ PlasmoidItem {
                             height: 20
                             source: Qt.resolvedUrl(AppGlyph.glyph(slot.model.AppId, slot.model.AppName))
                             isMask: true
-                            color: slot.isLauncher ? "{{muted}}" : Kirigami.Theme.textColor
+                            color: slot.isLauncher ? Pal.c("muted", Kirigami.Theme.backgroundColor) : Kirigami.Theme.textColor
                         }
 
                         // running: a short faint bar; active: a longer accent one; pinned only: none
@@ -323,7 +324,7 @@ PlasmoidItem {
                             width: slot.isApp ? 16 : 6
                             height: 2
                             radius: 1
-                            color: slot.isApp ? Kirigami.Theme.focusColor : "{{faint}}"
+                            color: slot.isApp ? Kirigami.Theme.focusColor : Pal.c("faint", Kirigami.Theme.backgroundColor)
                         }
                     }
                 }
@@ -336,7 +337,7 @@ PlasmoidItem {
                 elide: Text.ElideRight
                 textFormat: Text.StyledText
                 font: Kirigami.Theme.smallFont
-                color: "{{muted}}"
+                color: Pal.c("muted", Kirigami.Theme.backgroundColor)
                 text: shelf.captionText || " "
             }
 

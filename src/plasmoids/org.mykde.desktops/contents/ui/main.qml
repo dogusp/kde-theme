@@ -8,6 +8,7 @@ import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
+import "Palette.js" as Pal
 import org.kde.taskmanager as TaskManager
 
 PlasmoidItem {
@@ -99,8 +100,8 @@ PlasmoidItem {
                         radius: 3
                         // current: accent pill; holding windows: faint text; empty: dim
                         color: parent.current ? Kirigami.Theme.focusColor
-                             : parent.containsMouse ? "{{muted}}"
-                             : parent.busy ? "{{faint}}" : "{{border_strong}}"
+                             : parent.containsMouse ? Pal.c("muted", Kirigami.Theme.backgroundColor)
+                             : parent.busy ? Pal.c("faint", Kirigami.Theme.backgroundColor) : Pal.c("border_strong", Kirigami.Theme.backgroundColor)
                         Behavior on width { NumberAnimation { duration: Kirigami.Units.shortDuration } }
                     }
                 }

@@ -21,4 +21,4 @@ ButtonsOnLeft=
 ButtonsOnRight=IAX
 
 [KSplash]
-Theme=org.mykde.desktop
+Theme={{lnf_id}}
