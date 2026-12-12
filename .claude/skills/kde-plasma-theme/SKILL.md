@@ -90,6 +90,15 @@ confirmed on the target machine yet; confirm them there and drop the marker.
 - `plasmarc` groups: `[ContrastEffect]` (`enabled`, `contrast`, `intensity`, `saturation`),
   `[AdaptiveTransparency] enabled`, `[BlurBehindEffect] enabled` **(verify group names against
   `/usr/share/plasma/desktoptheme/default/plasmarc`)**.
+- **Every `widgets/*.svg` we do not ship falls back to Breeze** (`FallbackTheme=default`). A Plasma
+  control that looks foreign usually means a missing file: `widgets/button.svg` was missing, so every
+  PC3 ToolButton in popups hovered with Breeze's highlight outline.
+- `widgets/button.svg` prefixes: `normal`, `pressed`, `hover`, `focus`, `shadow`, `mask-normal` (push
+  buttons), `toolbutton-hover`, `toolbutton-pressed`, `toolbutton-focus` (flat tool buttons; at rest
+  they draw nothing). Each is a 9-slice with `<prefix>-hint-{top,left,right,bottom}-margin`.
+- **Overlay frames are drawn outset by their own margins.** PC3 draws `hover` and `focus` around the
+  button, outset by those frames' margins; with no hint elements the margin is the corner size, so a
+  ring appeared as a second outline 8 px outside. Give overlays 1 px hints and draw their ring 1 px in.
 - Apply: `plasma-apply-desktoptheme <Name>`.
 - **Caches (must clear on update):** `~/.cache/plasma_theme_<Name>*.kcache`,
   `~/.cache/plasma-svgelements*`, `~/.cache/plasmarc*` cache files. Then re-apply (same no-op pitfall

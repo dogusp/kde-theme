@@ -1,0 +1,15 @@
+{
+  "KPlugin": {
+    "Id": "org.mykde.separator",
+    "Name": "Separator",
+    "Description": "A short, quiet line that groups the widgets on either side of it.",
+    "Icon": "distribute-horizontal-x",
+    "Category": "Windows and Tasks",
+    "Authors": [{ "Name": "Dogus Peynirci" }],
+    "License": "GPL-3.0-or-later",
+    "Version": "{{version}}",
+    "Website": "https://github.com/dogusp/kde-theme"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

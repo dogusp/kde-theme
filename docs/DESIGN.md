@@ -1,0 +1,146 @@
+# my-kde design system
+
+This file holds the theme's design language: the rules every surface follows, the values they share,
+and how a change is checked before it counts as done. Read it before any visual work. `CLAUDE.md`
+records each decision and its date; this file gathers them into rules that apply everywhere.
+
+The person this theme is for spends 10+ hours a day at the screen. Comfort comes before flash, in
+every choice below.
+
+## 1. Principles
+
+1. **One source of values.** Colours, strengths, radii, fonts and sizes live in `palette/my-kde.json`.
+   CSS, SVG, QML, INI and JSON are generated from it. A value written by hand in two places is a bug.
+   QML reads it through the generated `Palette.js` (`Pal.c(name, background)`, `Pal.state`).
+2. **Quiet by default, colour only for meaning.** Large areas are dark (or soft grey in light),
+   never pure white or black. Saturated colour appears only where it means something: focus, the
+   current item, status, links, values that are too high.
+3. **The same thing looks the same everywhere.** A pointed-at control, a pressed control, a selected
+   item and keyboard focus each have one look, whether Union, a Plasma popup, one of our widgets,
+   Konsole or Alt+Tab draws it. Section 3 lists them.
+4. **Both variants, always.** Every change is made, checked and photographed in dark *and* light.
+5. **Data only.** No compiled plugins. If something can only be changed in compiled code, it stays as
+   Plasma draws it, and section 8 records it.
+
+## 2. Tokens (`palette/my-kde.json`)
+
+| Group | Tokens | Use |
+| --- | --- | --- |
+| Grounds | `bg0` bar, `bg1` window, `bg2` view, `bg3` raised/hover fields, `editor` | each surface sits one step from its neighbour |
+| Lines | `border` hairlines and separators, `border_strong` hovered field edges, slider/check outlines | |
+| Text | `fg` body, `fg_soft` secondary values, `muted` captions and labels, `faint` disabled and hints | body text 7:1 to 16:1, secondary 4.5:1 (checked by `check.py`) |
+| Meaning | `accent` focus, current, links; `selection` selected items (a tint, not the accent); `positive` `neutral` `negative` status | status at least 3:1 |
+| State | `state.hover` 0.07, `state.press` 0.11 | text colour at this opacity over what is under it |
+| Radius | `control` 8, `window` 10, `tooltip` 10, `popup` 14, `panel` 12 | |
+| Opacity | `panel` 0.78, `popup` 0.86, `terminal` 0.96 | translucent surfaces over KWin blur |
+| Fonts | Inter (UI) 10/9 pt, Geist Mono 11 pt (code, numbers, file lists) | numbers that change sit in the monospace face, so they do not jitter |
+
+## 3. Interaction states
+
+| State | Look | Where it comes from |
+| --- | --- | --- |
+| Rest | Flat controls (tool buttons, rows, bar items) draw nothing. Raised controls (push buttons, combos, fields) are `bg3` with a `border` hairline. | |
+| **Hover** | A fill of the text colour at `state.hover`, with the control's corner radius. **Never an outline**, never the accent. A raised control keeps its fill and its edge turns `border_strong`. | Union `--mk-hover`; Plasma `widgets/button.svg` `toolbutton-hover`; QML `Pal.state.hover`; Konsole tab CSS |
+| **Pressed / open** | The same fill at `state.press`. An open popup's button stays at this strength while the popup is open. | `--mk-press`, `toolbutton-pressed`, `Pal.state.press` |
+| **Selected** | The `selection` tint (a dark blue in dark, a pale blue in light), text stays `fg`. In our widgets the tint is drawn at 0.55 opacity. Inactive windows use `selection_inactive`. | |
+| **Keyboard focus** | The accent: a ring (`--focus-outline`, the accent at 35%) on controls; in lists the selection tint follows the keyboard. The pointer wins over the keyboard: an item under the pointer shows hover, not the selection tint. | |
+| Disabled | Text `faint`, fields `bg2`, no hover. | |
+
+Rules that follow from the table:
+- An item that becomes "current" on hover (launcher lists) shows the **hover** look while pointed at;
+  the selection tint is for keyboard choice.
+- A hover fill covers the whole control, inset 3 px from its edge on the bar. It must not look smaller
+  than its neighbours' (check it live next to them).
+- Hover changes fade in Plasma's short duration (`Kirigami.Units.shortDuration`) where we draw them.
+
+## 4. Shapes
+
+- **Every control is a rounded rectangle with `radius.control` (8 px)**: buttons, tool buttons,
+  icon-only buttons (2026-12-12: they were circles in apps), list rows (6-8 px), bar items.
+- **Circles are reserved for window buttons** (minimise, maximise, close) and the small buttons that
+  stand for them: Firefox-style, a 17.5 px solid disc in the glyph's colour, close in the soft pink of
+  `close_soft()`. This includes the launcher's lock, sleep and power buttons and tab close buttons.
+- Pills (fully round ends) only for the current desktop dot and things that read as one token.
+- Surfaces: windows 10 px, popups 14 px, tooltips 10 px, the floating bar 12 px.
+
+## 5. Colour use
+
+- Accent: focus rings, the current desktop, the current tab's 2 px line, links, the focused field's
+  edge, the clock's open-app marks. Not on hover, not on large fills.
+- Status colours mean a threshold: the usage widget's values turn `neutral` above 80 % and
+  `negative` above 95 %, the same steps the alarms use.
+- The selection is a tint, not the accent (2026-12-11), so long lists of selected files stay calm.
+- Light variant: "Ion Mist", soft grey grounds, no pure white anywhere; the terminal is opaque.
+
+## 6. Layout and the bar
+
+- The bar floats (gap on three sides, 12 px corners, soft shadow) and docks flush when a window is
+  maximised. Groups: launcher | desktop dots, active app ... clock drawer (centred) ... usage | tray.
+- **Separators** (`org.mykde.separator`) are an 18 px line in `border`, the same as the line before
+  the active app's name. Use them to close a group, not between every item.
+- Bar text is small; numbers in Geist Mono with a fixed width (`TextMetrics` on the widest value) so
+  the bar does not shift as values change.
+- No graphs, meters or animation in the bar itself (mini graphs were tried for usage and dropped as
+  clutter, 2026-12-12); detail goes in the click popup.
+
+## 7. Per-surface notes
+
+| Surface | Made by | Notes |
+| --- | --- | --- |
+| Qt apps (Dolphin, Konsole, Kate, Settings) | Union CSS over Union's Breeze style | `src/union/contents/css/overrides.css`; a rule that does not match draws Breeze, so check it live |
+| Plasma popups, tray popups, bar | Plasma style SVGs we generate (`build_plasma_style`) + `FallbackTheme=default` | any `widgets/*.svg` we do not ship falls back to **Breeze**; that is how the outlined "All apps" hover appeared. When a Plasma element looks foreign, first check whether we ship that SVG |
+| Our widgets | QML under `src/plasmoids/` | colours and states only from `Palette.js` |
+| Window frame | Aurorae SVG (`decoration_svg`) | Firefox-style buttons, centred title, 4 px frame for round bottom corners |
+| Terminal | Konsole scheme + tab CSS | hover from `state.hover` |
+| Alt+Tab | `src/switcher` QML | same hover and selection as the launcher |
+| Editors | Kate theme, VS Code extension | token colours shared |
+
+## 8. Known limits (Plasma draws these in compiled code)
+
+Accept these unless the user asks otherwise. Each was probed.
+- **Tray icons have no hover fill.** The system tray's QML is compiled into its plugin and only
+  brightens the icon (`active`). Our widgets beside it do have the fill.
+- Dolphin's free-space bar (`KCapacityBar`): Union does not draw it; KF6 paints its own gradient.
+- Dolphin's places panel rows: KIO's own delegate, cannot be padded from CSS.
+- Union's dial handle size; the lock screen's QML (`WallpaperFader` brightens 1.6x in light);
+  the logout screen and OSDs (shell package).
+
+## 9. Quality checklist
+
+Run through this for every visual change. Something is done when it was installed in the VM and
+looked at, in **both variants**, at the target scale (1.5).
+
+**Static:** `python3 tools/check.py` (palette, no hand-written colour, contrast, deterministic build,
+outputs parse), `bash -n install.sh`.
+
+**Live, every time a control or surface changes:**
+1. **Hover sweep.** Point at every interactive thing the change touches *and its neighbours*, take a
+   screenshot each, and lay the crops side by side: the fill has the same strength, radius and size as
+   its neighbours, no outline, no accent. Do the bar, the popup it opens, and the app surfaces.
+2. **Pressed and open.** Click and hold; open the popup. The open state stays at `state.press`.
+3. **Keyboard.** Tab and arrows through it: a focus ring or the selection tint is visible, and the
+   pointer resting elsewhere does not fight it.
+4. **Disabled and empty.** Disabled controls are `faint`; empty lists and zero values look intended.
+5. **Both variants.** Repeat 1-4 in light.
+6. **Edges and corners.** Zoom 3x on corners of popups, the bar and frames: no grey squares, seams,
+   1 px gaps or blurry half-pixel lines (scale 1.5 makes odd sizes blur).
+7. **Text.** Nothing truncated or clipped (monospace columns, translations of longer strings), no
+   jitter when numbers change.
+8. **Foreign look.** Anything that still looks like Breeze is either an SVG or CSS rule we do not ship
+   yet, or a known limit (section 8). Find out which, write it down.
+
+**Proposed, not yet done regularly** (worth adding as the theme matures):
+- Scale 1.0 and 2.0, not just 1.5; a second monitor with another scale.
+- A GTK app (Firefox's own widgets, a GTK dialog) and a Flatpak app side by side with a Qt one.
+- Notifications, the volume/brightness OSD, KRunner results, Discover, System Settings pages.
+- Motion: every hover and open uses Plasma's short duration; nothing blinks or bounces.
+- Night Light on: status colours still distinguishable when the screen is warm.
+- Colour-blind check of `positive` / `neutral` / `negative` (they should differ in lightness too).
+
+## 10. Working method
+
+- Visual direction belongs to the user: propose options (a canvas with both variants), let them pick,
+  record the choice with its date in `CLAUDE.md` and fold the rule into this file.
+- When the user corrects one place, look for the same pattern everywhere (the hover audit of
+  2026-12-12 began with one widget's highlight being smaller than its neighbour's).
+- After a change, report what was checked live and what was not.

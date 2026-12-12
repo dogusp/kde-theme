@@ -48,6 +48,7 @@ project skill: `.claude/skills/kde-plasma-theme/SKILL.md`. Read it before touchi
 palette/              design tokens (colors, dark/light variants), the single source of truth
 src/<component>/      templates and hand-written sources (SVG, QML, INI templates)
 tools/build.py        palette + templates -> build/ (stdlib python3, deterministic output)
+docs/DESIGN.md        the design system: tokens, states, shapes, checklist
 tools/check.py        static checks (also CI): palette, no hand-written colour, deterministic build, outputs parse
 tools/preview/        a QML window showing every control; run in Plasma, see README "Development"
 build/                generated, install-ready packages (not in git)
@@ -105,6 +106,13 @@ GTK.
 - Visual decisions (palette, corner radius, transparency, animation feel) belong to the user: propose,
   show options, never settle the main direction without approval. Once made, a decision is recorded with
   its date under **Design decisions** below.
+- **`docs/DESIGN.md` is the design system**: tokens, interaction states (hover, pressed, selected,
+  focus), shapes, colour use, per-surface notes, known Plasma limits and the quality checklist. Read it
+  before any visual work; when a decision below changes a rule, update that file in the same change.
+- **Quality is checked live.** A visual change is done only after the checklist in `docs/DESIGN.md`
+  §9 ran in the VM in both variants: at least a hover sweep of the changed controls *and their
+  neighbours*, compared side by side. When the user corrects one place, look for the same pattern in
+  the whole theme.
 - Adding a component means: `src/<component>/`, a generator in `tools/build.py`, install/apply/uninstall
   steps in `install.sh`, a row in the table above. All four together, otherwise the component is
   incomplete.
@@ -212,9 +220,21 @@ GTK.
   in the monospace Size column. Restored tabs keep their own split state (Dolphin's session), only new
   windows and tabs open split. Union's dial handle ignores the CSS size (its `Dial.qml` sets no
   implicit size from the style): upstream, not fixable from data.
-- **System monitor in the bar** (2026-12-12, requested; not built yet): like the macOS menu bar stats
-  apps, our own plasmoid next to the tray, reading Plasma's own sensors (`org.kde.ksysguard.sensors`).
-  Mini graphs with the value beside them for CPU, memory and network (down/up); a click opens the
-  details. No disk or temperature.
+- **Usage in the bar** (2026-12-12): like the macOS menu bar stats apps, our own plasmoid
+  (`org.mykde.sysmon`) before the tray, reading Plasma's own sensors (`org.kde.ksysguard.sensors`):
+  CPU, memory and network (down/up) as caption-over-value text in Geist Mono. Mini graphs in the bar
+  were built first and dropped by the user ("too scattered"); graphs live only in the click popup.
+  No disk or temperature. Values turn amber above 80 %, red above 95 %.
+- **Separators on the bar** (2026-12-12, the user asked): `org.mykde.separator`, the same 18 px
+  border-colour line as the one before the active app's name, between the launcher and the desktop
+  dots and between usage and the tray, to gather the groups.
+- **One hover, everywhere** (2026-12-12, after a live audit the user asked for): pointed-at controls
+  fill with the text colour at `state.hover` (0.07), pressed or open at `state.press` (0.11), both
+  palette tokens used by Union, Plasma's buttons, our widgets, Konsole and Alt+Tab. Every control is a
+  rounded rectangle (`radius.control`); icon-only buttons in apps were circles and now match (user's
+  pick); circles stay only for the Firefox-style window buttons. The launcher's pointed-at item shows
+  the neutral lift, the selection tint only for the keyboard (user's pick). We ship our own
+  `widgets/button.svg`: without it Plasma fell back to Breeze's outlined hover. Tray icons keep
+  Plasma's icon-only hover (compiled QML).
 - **VS Code follows the palette** (2026-12-12): a generated extension with both variants, Kate's token
   colours, installed only where VS Code is.

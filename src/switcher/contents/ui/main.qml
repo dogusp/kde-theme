@@ -72,7 +72,7 @@ KWin.TabBoxSwitcher {
                             anchors.margins: main.pad / 2
                             radius: 10
                             visible: cell.containsMouse && !cell.current
-                            color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.06)
+                            color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, Pal.state.hover)
                         }
                         Rectangle {
                             anchors.fill: parent

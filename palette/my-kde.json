@@ -88,6 +88,12 @@
     "terminal": 0.96
   },
 
+  "state": {
+    "comment": "How strongly a control lifts when pointed at (hover) and while pressed or open (press): the text colour at this opacity over whatever is under it. One pair for Union, Plasma's buttons, our widgets, Konsole and Alt+Tab.",
+    "hover": 0.07,
+    "press": 0.11
+  },
+
   "radius": {
     "window": 10,
     "popup": 14,

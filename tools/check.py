@@ -67,6 +67,12 @@ def check_palette():
         for role, token in v.get("roles", {}).items():
             if token not in v["colors"]:
                 fail("%s: %sroles.%s names no colour: %r" % (rel(path), where, role, token))
+    # hover and press strengths: one pair for every surface (docs/DESIGN.md, section 3); pressed must
+    # read stronger than hovered, and both stay a lift, not a fill
+    st = p.get("state", {})
+    h, pr = st.get("hover"), st.get("press")
+    if not (isinstance(h, (int, float)) and isinstance(pr, (int, float)) and 0 < h < pr <= 0.2):
+        fail("%s: state needs 0 < hover < press <= 0.2, got %r / %r" % (rel(path), h, pr))
     w = p.get("wallpaper", {})
     for col in [w.get("ground", "")] + [b.get("color", "") for b in w.get("blooms", [])]:
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", col):

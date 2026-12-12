@@ -1,0 +1,15 @@
+{
+  "KPlugin": {
+    "Id": "org.mykde.sysmon",
+    "Name": "Usage",
+    "Description": "CPU, memory and network as small graphs in the bar, like a menu bar stats app; click for the details.",
+    "Icon": "utilities-system-monitor",
+    "Category": "System Information",
+    "Authors": [{ "Name": "Dogus Peynirci" }],
+    "License": "GPL-3.0-or-later",
+    "Version": "{{version}}",
+    "Website": "https://github.com/dogusp/kde-theme"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

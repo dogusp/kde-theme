@@ -6,6 +6,21 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Usage widget on the bar (`org.mykde.sysmon`): CPU, memory and network rates, with graphs of the last
+  three minutes in its popup, read from Plasma's own sensors.
+- Plasma style `widgets/button.svg`: buttons in Plasma popups (the launcher's "All apps", tray popups,
+  the usage popup) hover with the theme's soft fill instead of Breeze's outline.
+- `docs/DESIGN.md`: the design system and the quality checklist.
+- Separator widget (`org.mykde.separator`) between the launcher and the desktop dots, and between
+  usage and the tray. Both new widgets reach the bar with `./install.sh --layout`.
+
+### Changed
+- One hover look across the theme, from two new palette tokens (`state.hover`, `state.press`): Union,
+  Plasma's buttons, the bar widgets, the launcher, Konsole tabs and Alt+Tab.
+- Icon-only buttons in apps are rounded squares like every other control, not circles.
+- The launcher shows the selection tint only for keyboard choice; the pointer gets the neutral lift.
+
 ## [0.2.0] - 2026-12-12
 
 ### Added

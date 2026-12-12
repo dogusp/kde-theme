@@ -119,7 +119,7 @@ PlasmoidItem {
             anchors.margins: 3
             radius: 8
             color: Kirigami.Theme.textColor
-            opacity: root.expanded ? 0.10 : (compact.containsMouse ? 0.07 : 0)
+            opacity: root.expanded ? Pal.state.press : (compact.containsMouse ? Pal.state.hover : 0)
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
         }
         Kirigami.Icon {
@@ -366,14 +366,15 @@ PlasmoidItem {
         color: Pal.c("muted", Kirigami.Theme.backgroundColor)
     }
 
-    // selection: the shelf's tint; pointed at: a faint lift
+    // pointed at: the theme's neutral lift; chosen with the keyboard: the selection tint. Hovering
+    // also makes an item current (Enter opens it), so the pointer wins and the tint stays for keys.
     component Highlight: Rectangle {
         property bool current: false
         property bool hovered: false
         radius: 8
-        color: current ? Pal.c("selection", Kirigami.Theme.backgroundColor)
-             : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.07)
-        opacity: current ? 0.55 : (hovered ? 1 : 0)
+        color: hovered ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, Pal.state.hover)
+             : Pal.c("selection", Kirigami.Theme.backgroundColor)
+        opacity: hovered ? 1 : (current ? 0.55 : 0)
     }
 
     component AppTile: MouseArea {

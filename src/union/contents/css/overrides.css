@@ -24,8 +24,8 @@
     --mk-selection: {{selection}};
     --mk-selection-inactive: {{selection_inactive}};
 
-    --mk-hover: modify-color({{fg}} set-alpha 0.06);
-    --mk-press: modify-color({{fg}} set-alpha 0.11);
+    --mk-hover: modify-color({{fg}} set-alpha {{state_hover}});
+    --mk-press: modify-color({{fg}} set-alpha {{state_press}});
     --mk-checked: modify-color({{fg}} set-alpha 0.09);
     --mk-ring: modify-color({{accent}} set-alpha 0.35);
 
@@ -1137,8 +1137,10 @@ monthgrid label {
 /* ---- toolbars: icon-only buttons are round, like the window buttons, and drop the small arrow that
    marks a long-press menu (back/forward history still opens on a long press or right click) ---- */
 
+/* icon-only tool buttons: the same rounded square as every other control (2026-12-12; they were
+   circles, the bar's buttons squares). Only the window buttons stay round, as Firefox draws them. */
 toolbutton[display="icon-only"] {
-    border-radius: var(--large-element-size);
+    border-radius: var(--corner-radius);
 }
 
 /* `visibility: hidden` does not take here (tried 2026-12-11); a zero-size indicator with no icon does */

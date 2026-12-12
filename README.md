@@ -54,13 +54,16 @@ Requirements: what Fedora KDE ships (`python3`, `kwriteconfig6`, `kpackagetool6`
 One bar at the top, floating: a small gap on the left, right and top, rounded corners and a soft shadow.
 When a window is maximised the bar docks flush to the edge.
 
-- **left**: launcher, desktop dots (current desktop is the long blue pill; scroll to switch), the app you are in
+- **left**: launcher, a separator, desktop dots (current desktop is the long blue pill; scroll to switch), the app you are in
 - **middle**: the clock drawer. Date and time, always centred in their pill; one small mark per open app
   rests on the pill's lower edge.
   - rest the pointer on it (or press `Meta+Space`): a shelf of your open apps and launchers drops down;
     arrows and Enter work too
   - click it: the shelf plus a month calendar; click again to close
-- **right**: system tray
+- **right**: usage, a separator, the system tray. Usage shows CPU and memory in percent and the
+  network rate down and up, as a menu bar stats app does; a value turns amber above 80 % and red above
+  95 %. Click it for graphs of the last three minutes, memory in bytes and a button into System
+  Monitor. The numbers come from Plasma's own sensors.
 
 ## Components
 

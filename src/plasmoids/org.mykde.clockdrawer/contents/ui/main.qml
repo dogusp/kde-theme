@@ -150,7 +150,7 @@ PlasmoidItem {
             anchors.fill: parent
             radius: 8
             color: Kirigami.Theme.textColor
-            opacity: compact.containsMouse || root.expanded ? 0.08 : 0.05
+            opacity: compact.containsMouse || root.expanded ? 0.05 + Pal.state.hover : 0.05
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
         }
 
@@ -293,7 +293,7 @@ PlasmoidItem {
                             anchors.fill: parent
                             radius: 9
                             color: slot.isApp ? Pal.c("selection", Kirigami.Theme.backgroundColor)
-                                 : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.07)
+                                 : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, Pal.state.hover)
                             opacity: slot.isApp ? 0.55 : (slot.isCurrent ? 1 : 0)
                         }
                         // keyboard focus on a tile that is not the active one
