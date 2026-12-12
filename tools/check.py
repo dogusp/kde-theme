@@ -11,6 +11,9 @@ What it checks:
   3. the build runs, and a second build gives byte-identical output (install.sh relies on that)
   4. every generated JSON, SVG, XML and desktop/INI-style file parses
   5. no {{token}} is left unsubstituted in the build output
+  6. every variant's text colours read on the grounds they are drawn on, and none glares
+     (WCAG contrast ratios, see CONTRAST)
+  7. the committed wallpaper (src/wallpaper/bloom.jpg) was rendered from the palette as it is now
 
 It cannot check how the theme looks: that needs Plasma (see README, "Development").
 """
@@ -64,6 +67,75 @@ def check_palette():
         for role, token in v.get("roles", {}).items():
             if token not in v["colors"]:
                 fail("%s: %sroles.%s names no colour: %r" % (rel(path), where, role, token))
+    w = p.get("wallpaper", {})
+    for col in [w.get("ground", "")] + [b.get("color", "") for b in w.get("blooms", [])]:
+        if not re.fullmatch(r"#[0-9a-fA-F]{6}", col):
+            fail("%s: wallpaper colour is not #rrggbb: %r" % (rel(path), col))
+
+
+def check_wallpaper():
+    # the picture is rendered on Windows (tools/render-wallpaper.ps1), so a palette change can leave
+    # an old one behind: compare the SVG's hash with the one written when it was rendered
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import build as b
+    want = b.wallpaper_digest(b.load_palette("dark"))
+    src = os.path.join(ROOT, "src", "wallpaper", "SOURCE.md")
+    with open(src, encoding="utf-8") as f:
+        m = re.search(r"svg-sha256: ([0-9a-f]{64})", f.read())
+    if not m or m.group(1) != want:
+        fail("src/wallpaper/bloom.jpg is out of date with the palette: run tools/render-wallpaper.ps1")
+
+
+# (foreground, grounds, minimum ratio, maximum ratio or None). WCAG 2: 4.5 for body text, 7 for
+# AAA, 3 for large text and status glyphs. The maximum keeps the 10-hour-day rule: text a little
+# softer than pure white on black (that would be about 18.5 on bg0) or pure black on pure white.
+CONTRAST = [
+    ("fg", ("bg0", "bg1", "bg2", "bg3", "selection"), 7.0, 16.0),
+    ("fg_soft", ("bg0", "bg1", "bg2", "bg3"), 7.0, None),
+    ("muted", ("bg0", "bg1", "bg2", "bg3"), 4.5, None),
+    ("accent", ("bg1", "bg2"), 4.5, None),
+    ("accent_soft", ("bg1", "bg2"), 4.5, None),
+    ("link_visited", ("bg1", "bg2"), 4.5, None),
+    ("positive", ("bg1", "bg2"), 3.0, None),
+    ("neutral", ("bg1", "bg2"), 3.0, None),
+    ("negative", ("bg1", "bg2"), 3.0, None),
+]
+
+
+def luminance(hexcolour):
+    c = [int(hexcolour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def contrast(a, b):
+    la, lb = luminance(a), luminance(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def check_contrast():
+    path = os.path.join(ROOT, "palette", "my-kde.json")
+    with open(path, encoding="utf-8") as f:
+        p = json.load(f)
+    sets = [("dark", p)] + list(p.get("variants", {}).items())
+    for name, v in sets:
+        c = v["colors"]
+        for fg, grounds, low, high in CONTRAST:
+            for g in grounds:
+                r = contrast(c[fg], c[g])
+                if r < low:
+                    fail("contrast (%s): %s on %s is %.2f, needs at least %.1f" % (name, fg, g, r, low))
+                if high and r > high:
+                    fail("contrast (%s): %s on %s is %.2f, glares above %.1f" % (name, fg, g, r, high))
+        # the terminal: colours 1-6 are text (4.5); 7, 8 and 9-15 at least 3, so dim, white and
+        # bright text never vanish on the terminal's own ground (0 is the ground's partner, skipped)
+        ground = c[v.get("roles", p.get("roles", {})).get("editor", "bg0")]
+        ansi = v["ansi"]["normal"] + v["ansi"]["bright"]
+        for i, col in enumerate(ansi):
+            low = 4.5 if 1 <= i <= 6 else 3.0 if i else None
+            if low and contrast(col, ground) < low:
+                fail("contrast (%s): terminal colour %d (%s) is %.2f on the terminal ground, needs %.1f"
+                     % (name, i, col, contrast(col, ground), low))
 
 
 def check_sources():
@@ -118,7 +190,9 @@ def check_output():
 
 def main():
     check_palette()
+    check_contrast()
     check_sources()
+    check_wallpaper()
     first = build()
     if first is not None:
         second = build()

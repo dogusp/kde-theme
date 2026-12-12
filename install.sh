@@ -30,7 +30,7 @@ STATE="${XDG_STATE_HOME:-$HOME/.local/state}/$NAME"
 MANIFEST="$STATE/manifest"
 BACKUP="$STATE/backup"
 
-ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons konsole kate wallpaper plasmoids switcher dolphin lookandfeel settings)
+ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons konsole kate vscode wallpaper plasmoids switcher dolphin lookandfeel settings)
 
 DRY_RUN=0
 APPLY=1
@@ -388,6 +388,39 @@ c_kate() {
     done
 }
 
+# VS Code (and Insiders, VSCodium): the my-kde extension holds both variants as colour themes. It is
+# installed through each editor's own command line, which is the only way the editor registers it;
+# the variant chosen here is selected in its settings.json (src/vscode/vscode.py backs up the old one).
+VSCODE_ID="mykde.my-kde-theme"
+c_vscode() {
+    local vsix="$BUILD/vscode/$NAME.vsix" cli found=0 label="$NAME" stamp
+    [[ "$VARIANT" == light ]] && label="$NAME Light"
+    for cli in code code-insiders codium; do
+        command -v "$cli" >/dev/null 2>&1 || continue
+        found=1
+        stamp="$STATE/vscode-$cli.sha256"
+        if [[ "$(cat "$stamp" 2>/dev/null)" == "$(sha256sum "$vsix" | cut -d' ' -f1)" ]] \
+           && "$cli" --list-extensions 2>/dev/null | grep -qixF "$VSCODE_ID"; then
+            step "unchanged  $cli extension"
+        else
+            step "install    $cli extension $VSCODE_ID"
+            run "$cli" --install-extension "$vsix" --force >/dev/null 2>&1 || die "$cli could not install $vsix"
+            (( DRY_RUN )) || sha256sum "$vsix" | cut -d' ' -f1 > "$stamp"
+            CHANGED=1
+        fi
+        (( DRY_RUN )) || { grep -qxF "$cli" "$STATE/vscode-editors" 2>/dev/null || echo "$cli" >> "$STATE/vscode-editors"; }
+        (( APPLY )) || continue
+        local res=set
+        (( DRY_RUN )) || res="$(python3 "$BUILD/vscode/vscode.py" apply "$STATE" "$cli" "$label")"
+        case "$res" in
+            set)     ok "applied in $cli: $label (open windows switch on their own)" ;;
+            skipped) warn "$cli settings.json is not plain JSON (comments?); pick \"$label\" with Ctrl+K Ctrl+T" ;;
+        esac
+    done
+    (( found )) || step "VS Code not installed, skipped"
+    return 0
+}
+
 c_wallpaper() {
     install_tree "$BUILD/wallpaper/$NAME" "$DATA/wallpapers/$NAME"
     (( APPLY )) || return 0
@@ -397,9 +430,12 @@ c_wallpaper() {
     # apply when the files changed, or when the desktop shows something else (a reset, a manual change)
     local rc="$CONF/plasma-org.kde.plasma.desktop-appletsrc"
     if (( CHANGED )) || ! grep -qxF "Image=file://$DATA/wallpapers/$NAME" "$rc" 2>/dev/null; then
+        # the same package path again would keep showing the cached picture: point the desktop at
+        # the image file first, then back at the package, so a new picture shows at once
+        (( CHANGED )) && [[ -n "$img" ]] && run plasma-apply-wallpaperimage "$img" >/dev/null
         run plasma-apply-wallpaperimage "$DATA/wallpapers/$NAME" >/dev/null
-        setcfg kscreenlockerrc "Greeter/Wallpaper/org.kde.image/General" Image "file://$DATA/wallpapers/$NAME/contents/lock/3840x2160.jpg"
-        setcfg kscreenlockerrc "Greeter/Wallpaper/org.kde.image/General" PreviewImage "file://$DATA/wallpapers/$NAME/contents/lock/3840x2160.jpg"
+        setcfg kscreenlockerrc "Greeter/Wallpaper/org.kde.image/General" Image "file://$DATA/wallpapers/$NAME/contents/images/3840x2160.jpg"
+        setcfg kscreenlockerrc "Greeter/Wallpaper/org.kde.image/General" PreviewImage "file://$DATA/wallpapers/$NAME/contents/images/3840x2160.jpg"
         ok "applied"
     fi
 }
@@ -456,7 +492,6 @@ c_dolphin() {
     command -v dolphin >/dev/null 2>&1 || { step "Dolphin not installed, skipped"; return 0; }
     local file group key value def
     while IFS=$'\t' read -r file group key value def; do
-        [[ "$file" == "@VIEWPROPS@" ]] && file="$DATA/dolphin/view_properties/global/.directory"
         setcfg "$file" "$group" "$key" "$value" "$def"
     done < "$BUILD/dolphin/settings.tsv"
     # the git column needs KDE's own dolphin-plugins (a Fedora package of its own)
@@ -515,6 +550,9 @@ c_settings() {
     else
         warn "locale en_GB.UTF-8 missing (dnf install glibc-langpack-en): the lock screen keeps the 12-hour clock"
     fi
+    # Night Light: warmer screen after sunset, by Plasma's own schedule (sunrise and sunset where
+    # you are; System Settings > Display > Night Light changes the times and the warmth)
+    setcfg kwinrc NightColor Active "true" "false"
     # the command palette is KRunner (Alt+Space), centred on screen rather than hanging from the top edge
     setcfg krunnerrc General FreeFloating "true" "false"
     if (( CHANGED )); then
@@ -669,6 +707,15 @@ uninstall() {
     [[ "$cursor" != "$NAME-cursors" ]] && { run plasma-apply-cursortheme "$cursor" >/dev/null 2>&1 || true; }
     retire_cursors
     [[ -d "$STATE/dolphin" ]] && run python3 "$REPO/src/dolphin/dolphin.py" restore "$STATE"
+    if [[ -s "$STATE/vscode-editors" ]]; then
+        run python3 "$REPO/src/vscode/vscode.py" restore "$STATE"
+        local cli
+        while IFS= read -r cli; do
+            command -v "$cli" >/dev/null 2>&1 || continue
+            step "remove     $cli extension $VSCODE_ID"
+            run "$cli" --uninstall-extension "$VSCODE_ID" >/dev/null 2>&1 || warn "$cli could not remove $VSCODE_ID"
+        done < "$STATE/vscode-editors"
+    fi
     # files go before the shell restarts, so it does not start against half-removed packages
     run systemctl --user stop plasma-plasmashell.service
     if [[ -f "$STATE/layout-applied" && -f "$STATE/plasma-org.kde.plasma.desktop-appletsrc.orig" ]]; then
@@ -844,7 +891,7 @@ system_install() {
     fi
     # the login screen takes the variant the desktop has
     local need=("$DATA/plasma/desktoptheme/$PKG" "$DATA/fonts/$NAME" "$DATA/color-schemes/$PKG.colors"
-                "$DATA/icons/$PKG" "$DATA/wallpapers/$NAME/contents/lock/3840x2160.jpg")
+                "$DATA/icons/$PKG" "$DATA/wallpapers/$NAME/contents/images/3840x2160.jpg")
     local f
     for f in "${need[@]}"; do
         [[ -e "$f" ]] || die "install the theme for your user first (./install.sh), then --system: missing ${f/#$HOME/\~}"
@@ -859,7 +906,7 @@ system_install() {
         cp -r "$DATA/$f" "$stage/share/$f"
         printf '%s\n' "$f" >> "$stage/files"
     done
-    cp "$DATA/wallpapers/$NAME/contents/lock/3840x2160.jpg" "$stage/wallpaper.jpg"
+    cp "$DATA/wallpapers/$NAME/contents/images/3840x2160.jpg" "$stage/wallpaper.jpg"
     # the settings "Apply Plasma Settings" would copy: colours, fonts, styles, icons
     python3 - "$DATA/color-schemes/$PKG.colors" > "$stage/settings" <<'EOF'
 import sys

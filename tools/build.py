@@ -9,12 +9,14 @@ always give byte-identical files, so install.sh can skip unchanged ones.
     python3 tools/build.py --list     # list components
 """
 
+import hashlib
 import json
 import re
 import math
 import os
 import shutil
 import sys
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
@@ -485,7 +487,9 @@ def _shadow(s, r):
     KWin places each piece outside the window by its shadow-hint-*-margin; a piece larger than its
     margin reaches under the window by the difference. Edges: piece = margin = s. Corners: s + r,
     so the shadow also fills the small wedge between the window's square corner and the frame's
-    rounded one; otherwise that wedge shows as a light notch.
+    rounded one; otherwise that wedge shows as a light notch. The frame's own rounded corner is cut
+    out of that overlap: under a translucent frame (the bar) the shadow showed as grey squares. The
+    cut is a quarter arc inside the cell, so the element keeps the cell as its bounds.
     """
     edge = [(0.0, 0.42), (0.45, 0.15), (1.0, 0.0)]          # offset over s, opacity
     cs = s + r
@@ -514,8 +518,28 @@ def _shadow(s, r):
         "shadow-bottom": (ox + cs + 2, oy + cs + E + 4, E, s, "url(#sl-b)"),
         "shadow-bottomright": (ox + cs + E + 4, oy + cs + E + 4, cs, cs, "url(#sg-br)"),
     }
+    inner = {"shadow-topleft": 2, "shadow-topright": 3, "shadow-bottomright": 0, "shadow-bottomleft": 1}
     for sid, (x, y, w, h, paint) in cells.items():
-        out.append('<rect id="%s" x="%g" y="%g" width="%g" height="%g" fill="%s"/>' % (sid, x, y, w, h, paint))
+        if sid not in inner or not r:
+            out.append('<rect id="%s" x="%g" y="%g" width="%g" height="%g" fill="%s"/>' % (sid, x, y, w, h, paint))
+            continue
+        # walk the cell clockwise; at the corner that lies under the window, swap the square corner
+        # for an arc of radius r around it (sweep 0: the arc bulges away from the frame)
+        pts = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+        i = inner[sid]
+        (px, py), (cx, cy), (nx, ny) = pts[i - 1], pts[i], pts[(i + 1) % 4]
+        def toward(ax, ay):
+            dx, dy = ax - cx, ay - cy
+            n = abs(dx) + abs(dy)
+            return cx + r * dx / n, cy + r * dy / n
+        d = []
+        for j, (qx, qy) in enumerate(pts):
+            if j == i:
+                (ax, ay), (bx, by) = toward(px, py), toward(nx, ny)
+                d.append(("M" if not d else "L") + "%g %g A%g %g 0 0 0 %g %g" % (ax, ay, r, r, bx, by))
+            else:
+                d.append(("M" if not d else "L") + "%g %g" % (qx, qy))
+        out.append('<path id="%s" fill="%s" d="%s Z"/>' % (sid, paint, " ".join(d)))
     for i, side in enumerate(("top", "left", "right", "bottom")):
         out.append('<rect id="shadow-hint-%s-margin" x="300" y="%d" width="%d" height="%d" fill="#000" fill-opacity="0"/>'
                    % (side, 300 + 20 * i, s, s))
@@ -719,23 +743,42 @@ def build_plasma_style(p):
 
 
 # --------------------------------------------------------------------------
-# wallpaper: a prepared photo (see src/wallpaper/SOURCE.md), packaged for Plasma
+# wallpaper: "Bloom", drawn from the palette's wallpaper block. Python's standard library can blur
+# nothing and write no JPEG, so tools/render-wallpaper.ps1 renders wallpaper_svg() once into
+# src/wallpaper/bloom.jpg; check.py fails when the palette changed and the picture was not redone.
+
+WALLPAPER_W, WALLPAPER_H = 3840, 2160
+
+
+def wallpaper_svg(p):
+    w = p["wallpaper"]
+    blooms = "".join('<circle cx="%g" cy="%g" r="%g" fill="%s" fill-opacity="%g"/>'
+                     % (b["x"], b["y"], b["r"], b["color"], b["opacity"]) for b in w["blooms"])
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
+            '<defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="{blur}"/></filter>'
+            '<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>'
+            '<feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 {grain} 0"/></filter></defs>'
+            '<rect width="{W}" height="{H}" fill="{ground}"/><g filter="url(#blur)">{blooms}</g>'
+            '<rect width="{W}" height="{H}" filter="url(#grain)"/></svg>\n'
+            ).format(W=WALLPAPER_W, H=WALLPAPER_H, blur=w["blur"], grain=w["grain"], ground=w["ground"], blooms=blooms)
+
+
+def wallpaper_digest(p):
+    return hashlib.sha256(wallpaper_svg(p).encode("utf-8")).hexdigest()
+
 
 def build_wallpaper(p):
+    """One picture for the desktop and the lock screen, in both variants: Bloom is mid-dark and
+    quiet enough under either bar."""
     name = p["name"]
     src = os.path.join(SRC, "wallpaper")
     out = os.path.join(BUILD, "wallpaper", name)
     if os.path.isdir(out):
         shutil.rmtree(out)
-    images = os.path.join(out, "contents", "images")
-    os.makedirs(images)
-    shutil.copyfile(os.path.join(src, "charger-desktop.jpg"), os.path.join(images, "3840x2160.jpg"))
-    # not a resolution variant: the lock screen points at this file directly
-    os.makedirs(os.path.join(out, "contents", "lock"))
-    shutil.copyfile(os.path.join(src, "charger-lock.jpg"), os.path.join(out, "contents", "lock", "3840x2160.jpg"))
-    shutil.copyfile(os.path.join(src, "SOURCE.md"), os.path.join(out, "SOURCE.md"))
-    meta = {"KPlugin": {"Id": name, "Name": "%s · 1969 Charger" % p["display_name"],
-                        "License": "Pexels License", "Authors": [{"Name": "Ritesh Singh"}]}}
+    os.makedirs(os.path.join(out, "contents", "images"))
+    shutil.copyfile(os.path.join(src, "bloom.jpg"), os.path.join(out, "contents", "images", "%dx%d.jpg" % (WALLPAPER_W, WALLPAPER_H)))
+    meta = {"KPlugin": {"Id": name, "Name": "%s · Bloom" % p["display_name"],
+                        "License": p["license"], "Authors": [{"Name": p["author"]}]}}
     write(os.path.join(out, "metadata.json"), json.dumps(meta, indent=2) + "\n")
 
 
@@ -898,13 +941,14 @@ def build_dolphin(p):
         ("dolphinrc", "DetailsMode", "PreviewSize", "16", ""),
         # git state on every file (dolphin-plugins)
         ("dolphinrc", "VersionControl", "enabledPlugins", "Git", ""),
-        # every folder: details, folders first, dot files shown
-        ("@VIEWPROPS@", "Dolphin", "ViewMode", "1", ""),
-        ("@VIEWPROPS@", "Dolphin", "ZoomLevel", "0", ""),
-        ("@VIEWPROPS@", "Dolphin", "SortFoldersFirst", "true", "true"),
-        ("@VIEWPROPS@", "Dolphin", "VisibleRoles",
-         "Details_text,Details_size,Details_modificationtime,Details_permissions,CustomizedDetails", ""),
-        ("@VIEWPROPS@", "Settings", "HiddenFilesShown", "true", "false"),
+        # folders leave the size column empty, as in a commander: an item count arrives after the
+        # column has been sized, so in the monospace face it was cut ("37 ite…")
+        ("dolphinrc", "ContentDisplay", "DirectorySizeMode", "None", "ContentCount"),
+        # a status bar across the bottom of each pane (item count, free space), as in an IDE, instead
+        # of the small box Dolphin floats over the view's corner
+        ("dolphinrc", "General", "ShowStatusBar", "FullWidth", "Small"),
+        # every folder's view (details, folders first, dot files) is set by dolphin.py, in the
+        # extended attribute Dolphin keeps it in
     ]
     write(os.path.join(out, "settings.tsv"), "".join("\t".join(r) + "\n" for r in rows))
     shutil.copyfile(os.path.join(SRC, "dolphin", "dolphin.py"), os.path.join(out, "dolphin.py"))
@@ -1202,6 +1246,261 @@ def build_aurorae(p):
     ])]))
 
 
+# --------------------------------------------------------------------------
+# VS Code: one extension holding both variants as colour themes, packed as a .vsix that the
+# editor's own command line installs (code --install-extension). Syntax colours follow the Kate
+# theme, so code reads the same in both editors.
+
+VSCODE_PUBLISHER = "mykde"
+VSCODE_NAME = "my-kde-theme"
+
+
+def vscode_theme(p):
+    c, a, b = p["colors"], p["ansi"]["normal"], p["ansi"]["bright"]
+    ed = c["editor"]
+    dark = p["variant"] == "dark"
+    clear = "#00000000"
+    colors = {
+        "foreground": c["fg"], "descriptionForeground": c["muted"], "errorForeground": c["negative"],
+        "icon.foreground": c["fg_soft"], "focusBorder": c["accent"] + "99", "selection.background": c["selection"],
+        "widget.border": c["border"], "widget.shadow": "#00000040" if dark else "#00000018",
+        "sash.hoverBorder": c["accent"],
+        "textLink.foreground": c["accent"], "textLink.activeForeground": c["accent_soft"],
+        "textBlockQuote.background": c["bg1"], "textBlockQuote.border": c["border_strong"],
+        "textCodeBlock.background": c["bg1"], "textPreformat.foreground": a[6],
+        # filled controls: the palette's control fill with the editor's ground as text
+        "button.background": c["control_fill"], "button.foreground": ed,
+        "button.hoverBackground": c["accent"], "button.border": clear,
+        "button.secondaryBackground": c["bg3"], "button.secondaryForeground": c["fg"],
+        "button.secondaryHoverBackground": c["border"],
+        "badge.background": c["accent"], "badge.foreground": ed,
+        "checkbox.background": c["bg2"], "checkbox.border": c["border_strong"], "checkbox.foreground": c["fg"],
+        "input.background": c["bg2"], "input.border": c["border"], "input.foreground": c["fg"],
+        "input.placeholderForeground": c["faint"], "inputOption.activeBorder": c["accent"],
+        "inputOption.activeBackground": c["selection"], "inputOption.activeForeground": c["fg"],
+        "inputValidation.errorBorder": c["negative"], "inputValidation.errorBackground": c["bg1"],
+        "inputValidation.warningBorder": c["neutral"], "inputValidation.warningBackground": c["bg1"],
+        "inputValidation.infoBorder": c["accent"], "inputValidation.infoBackground": c["bg1"],
+        "dropdown.background": c["bg2"], "dropdown.border": c["border"], "dropdown.foreground": c["fg"],
+        "dropdown.listBackground": c["bg1"],
+        "scrollbar.shadow": clear, "scrollbarSlider.background": c["border"] + "99",
+        "scrollbarSlider.hoverBackground": c["border_strong"] + "99",
+        "scrollbarSlider.activeBackground": c["border_strong"],
+        "progressBar.background": c["accent"],
+        "list.activeSelectionBackground": c["selection"], "list.activeSelectionForeground": c["fg"],
+        "list.inactiveSelectionBackground": c["selection_inactive"], "list.inactiveSelectionForeground": c["fg"],
+        "list.hoverBackground": c["bg3"], "list.hoverForeground": c["fg"], "list.focusOutline": clear,
+        "list.focusBackground": c["selection"], "list.highlightForeground": c["accent_soft"] if dark else c["accent"],
+        "list.errorForeground": c["negative"], "list.warningForeground": c["neutral"],
+        "list.dropBackground": c["selection"], "tree.indentGuidesStroke": c["border"],
+        "activityBar.background": c["bg0"], "activityBar.foreground": c["fg_soft"],
+        "activityBar.inactiveForeground": c["faint"], "activityBar.border": c["border"],
+        "activityBar.activeBorder": c["accent"], "activityBarBadge.background": c["accent"],
+        "activityBarBadge.foreground": ed,
+        "sideBar.background": c["bg1"], "sideBar.foreground": c["fg_soft"], "sideBar.border": c["border"],
+        "sideBarTitle.foreground": c["muted"], "sideBarSectionHeader.background": c["bg1"],
+        "sideBarSectionHeader.foreground": c["fg_soft"], "sideBarSectionHeader.border": c["border"],
+        "editorGroupHeader.tabsBackground": c["bg1"], "editorGroupHeader.tabsBorder": c["border"],
+        "editorGroup.border": c["border"], "editorGroup.dropBackground": c["selection"] + "80",
+        "tab.activeBackground": ed, "tab.activeForeground": c["fg"], "tab.inactiveBackground": c["bg1"],
+        "tab.inactiveForeground": c["muted"], "tab.border": c["border"], "tab.activeBorderTop": c["accent"],
+        "tab.hoverBackground": c["bg3"], "tab.unfocusedActiveBorderTop": c["border_strong"],
+        "tab.unfocusedActiveForeground": c["fg_soft"], "tab.unfocusedInactiveForeground": c["faint"],
+        "editor.background": ed, "editor.foreground": c["fg"],
+        "editorLineNumber.foreground": c["faint"], "editorLineNumber.activeForeground": c["fg_soft"],
+        "editorCursor.foreground": c["accent"],
+        "editor.selectionBackground": c["selection"], "editor.inactiveSelectionBackground": c["selection_inactive"],
+        "editor.selectionHighlightBackground": c["selection"] + "80", "editor.wordHighlightBackground": c["bg3"],
+        "editor.wordHighlightStrongBackground": c["selection"] + "80",
+        "editor.findMatchBackground": mix(c["accent"], ed, 0.55),
+        "editor.findMatchHighlightBackground": mix(c["accent"], ed, 0.75),
+        "editor.findRangeHighlightBackground": c["bg3"],
+        "editor.lineHighlightBackground": c["bg1"], "editor.lineHighlightBorder": c["bg1"],
+        "editor.rangeHighlightBackground": c["bg3"] + "80",
+        "editorIndentGuide.background1": c["border"], "editorIndentGuide.activeBackground1": c["border_strong"],
+        "editorWhitespace.foreground": c["border"], "editorRuler.foreground": c["border"],
+        "editorBracketMatch.background": c["selection"], "editorBracketMatch.border": c["selection"],
+        "editorBracketHighlight.foreground1": a[4], "editorBracketHighlight.foreground2": a[5],
+        "editorBracketHighlight.foreground3": a[6],
+        "editorBracketHighlight.unexpectedBracket.foreground": c["negative"],
+        "editorCodeLens.foreground": c["faint"], "editorLink.activeForeground": c["accent"],
+        "editorGutter.background": ed, "editorGutter.addedBackground": c["positive"],
+        "editorGutter.modifiedBackground": c["neutral"], "editorGutter.deletedBackground": c["negative"],
+        "editorError.foreground": c["negative"], "editorWarning.foreground": c["neutral"],
+        "editorInfo.foreground": c["accent"], "editorHint.foreground": c["muted"],
+        "editorOverviewRuler.border": c["border"],
+        "editorWidget.background": c["bg1"], "editorWidget.border": c["border"], "editorWidget.foreground": c["fg"],
+        "editorSuggestWidget.background": c["bg1"], "editorSuggestWidget.border": c["border"],
+        "editorSuggestWidget.foreground": c["fg"], "editorSuggestWidget.selectedBackground": c["selection"],
+        "editorSuggestWidget.highlightForeground": c["accent_soft"] if dark else c["accent"],
+        "editorHoverWidget.background": c["bg1"], "editorHoverWidget.border": c["border"],
+        "peekView.border": c["accent"], "peekViewEditor.background": c["bg1"],
+        "peekViewResult.background": c["bg1"], "peekViewTitle.background": c["bg1"],
+        "peekViewResult.selectionBackground": c["selection"],
+        "diffEditor.insertedTextBackground": c["positive"] + "26", "diffEditor.removedTextBackground": c["negative"] + "26",
+        "diffEditor.insertedLineBackground": c["positive"] + "14", "diffEditor.removedLineBackground": c["negative"] + "14",
+        "panel.background": ed, "panel.border": c["border"], "panelTitle.activeForeground": c["fg"],
+        "panelTitle.inactiveForeground": c["muted"], "panelTitle.activeBorder": c["accent"],
+        "statusBar.background": c["bg0"], "statusBar.foreground": c["muted"], "statusBar.border": c["border"],
+        "statusBar.noFolderBackground": c["bg0"], "statusBar.debuggingBackground": c["selection"],
+        "statusBar.debuggingForeground": c["fg"], "statusBarItem.hoverBackground": c["bg3"],
+        "statusBarItem.remoteBackground": c["selection"], "statusBarItem.remoteForeground": c["fg"],
+        "titleBar.activeBackground": c["bg0"], "titleBar.activeForeground": c["fg_soft"],
+        "titleBar.inactiveBackground": c["bg0"], "titleBar.inactiveForeground": c["faint"],
+        "titleBar.border": c["border"],
+        "menu.background": c["bg1"], "menu.foreground": c["fg"], "menu.selectionBackground": c["selection"],
+        "menu.selectionForeground": c["fg"], "menu.separatorBackground": c["border"], "menu.border": c["border"],
+        "menubar.selectionBackground": c["bg3"],
+        "quickInput.background": c["bg1"], "quickInput.foreground": c["fg"],
+        "quickInputList.focusBackground": c["selection"], "quickInputTitle.background": c["bg1"],
+        "pickerGroup.foreground": c["accent_soft"] if dark else c["accent"], "pickerGroup.border": c["border"],
+        "keybindingLabel.background": c["bg3"], "keybindingLabel.foreground": c["fg_soft"],
+        "keybindingLabel.border": c["border"], "keybindingLabel.bottomBorder": c["border_strong"],
+        "notifications.background": c["bg1"], "notifications.foreground": c["fg"], "notifications.border": c["border"],
+        "notificationCenterHeader.background": c["bg1"], "notificationToast.border": c["border"],
+        "notificationsErrorIcon.foreground": c["negative"], "notificationsWarningIcon.foreground": c["neutral"],
+        "notificationsInfoIcon.foreground": c["accent"],
+        "breadcrumb.foreground": c["muted"], "breadcrumb.focusForeground": c["fg"],
+        "breadcrumb.activeSelectionForeground": c["fg"], "breadcrumbPicker.background": c["bg1"],
+        "gitDecoration.modifiedResourceForeground": c["neutral"],
+        "gitDecoration.addedResourceForeground": c["positive"],
+        "gitDecoration.untrackedResourceForeground": c["positive"],
+        "gitDecoration.deletedResourceForeground": c["negative"],
+        "gitDecoration.conflictingResourceForeground": c["link_visited"],
+        "gitDecoration.ignoredResourceForeground": c["faint"],
+        "debugToolBar.background": c["bg1"], "debugToolBar.border": c["border"],
+        "minimap.background": ed, "minimapSlider.background": c["border"] + "66",
+        "terminal.background": ed, "terminal.foreground": c["fg"], "terminal.border": c["border"],
+        "terminalCursor.foreground": c["accent"], "terminal.selectionBackground": c["selection"],
+    }
+    names = ("Black", "Red", "Green", "Yellow", "Blue", "Magenta", "Cyan", "White")
+    for i, n in enumerate(names):
+        colors["terminal.ansi" + n] = a[i]
+        colors["terminal.ansiBright" + n] = b[i]
+
+    def rule(scope, fg=None, style=None):
+        s = {}
+        if fg:
+            s["foreground"] = fg
+        if style is not None:
+            s["fontStyle"] = style
+        return {"scope": scope, "settings": s}
+
+    # the same choices as build_kate's text styles
+    tokens = [
+        rule(["comment", "punctuation.definition.comment"], c["faint"], "italic"),
+        rule(["comment.block.documentation", "string.quoted.docstring"], c["muted"]),
+        rule(["keyword", "storage.modifier", "keyword.other"], a[5]),
+        rule(["keyword.control", "keyword.control.flow"], a[5], "bold"),
+        rule(["keyword.control.import", "keyword.control.from", "keyword.control.export"], a[5]),
+        rule(["keyword.operator", "punctuation.separator", "punctuation.accessor"], c["fg_soft"]),
+        rule(["keyword.operator.new", "keyword.operator.expression", "keyword.operator.logical.python"], a[5]),
+        rule(["storage.type", "entity.name.type", "entity.name.class", "support.type", "support.class",
+              "entity.other.inherited-class", "entity.name.namespace"], a[6]),
+        rule(["entity.name.function", "support.function", "meta.function-call entity.name.function"], a[4]),
+        rule(["variable", "meta.definition.variable", "variable.other.readwrite"], c["fg"]),
+        rule(["variable.language", "support.variable"], a[6]),
+        rule(["string", "string.quoted", "string.template"], a[2]),
+        rule(["constant.character", "constant.character.escape", "constant.other.placeholder"], a[6]),
+        rule(["string.regexp", "string.interpolated"], a[1]),
+        rule(["constant.numeric", "constant.language", "constant", "support.constant",
+              "variable.other.constant", "variable.other.enummember"], a[3]),
+        rule(["meta.preprocessor", "entity.other.attribute-name", "meta.decorator",
+              "entity.name.function.decorator", "punctuation.decorator"], a[3]),
+        rule(["entity.name.tag", "meta.tag.sgml"], a[5]),
+        rule(["support.type.property-name", "meta.object-literal.key", "entity.name.tag.yaml"], a[4]),
+        rule(["markup.heading", "entity.name.section"], c["accent"], "bold"),
+        rule(["markup.bold"], None, "bold"),
+        rule(["markup.italic"], None, "italic"),
+        rule(["markup.underline.link", "string.other.link"], c["accent"]),
+        rule(["markup.inline.raw", "markup.fenced_code"], a[6]),
+        rule(["markup.quote"], c["muted"], "italic"),
+        rule(["markup.inserted"], c["positive"]),
+        rule(["markup.deleted"], c["negative"]),
+        rule(["markup.changed"], c["neutral"]),
+        rule(["invalid", "invalid.illegal"], c["negative"], "underline"),
+        rule(["invalid.deprecated"], c["neutral"], "strikethrough"),
+    ]
+    semantic = {
+        "type": a[6], "class": a[6], "interface": a[6], "struct": a[6], "enum": a[6], "namespace": a[6],
+        "typeParameter": a[6], "function": a[4], "method": a[4], "macro": a[3], "enumMember": a[3],
+        "variable": c["fg"], "parameter": c["fg"], "property": c["fg"], "keyword": a[5],
+        "variable.readonly": a[3], "*.deprecated": {"strikethrough": True},
+    }
+    return {
+        "$schema": "vscode://schemas/color-theme",
+        "name": p["display_name"],
+        "type": "dark" if dark else "light",
+        "semanticHighlighting": True,
+        "colors": colors,
+        "tokenColors": tokens,
+        "semanticTokenColors": semantic,
+    }
+
+
+def build_vscode(p):
+    out = os.path.join(BUILD, "vscode")
+    ext = os.path.join(out, "extension")
+    if os.path.isdir(out):
+        shutil.rmtree(out)
+    themes = []
+    for v in VARIANTS:
+        pv = load_palette(v)
+        fname = "themes/%s.json" % pv["name"]
+        write(os.path.join(ext, fname), json.dumps(vscode_theme(pv), indent=2) + "\n")
+        themes.append({"label": pv["display_name"], "uiTheme": "vs-dark" if v == "dark" else "vs",
+                       "path": "./" + fname})
+    desc = "The my-kde palette for VS Code: Ion (dark) and Ion Mist (light), the same colours as the desktop."
+    package = {
+        "name": VSCODE_NAME, "displayName": p["display_name"], "description": desc,
+        "version": p["version"], "publisher": VSCODE_PUBLISHER, "license": p["license"],
+        "engines": {"vscode": "^1.70.0"}, "categories": ["Themes"],
+        "contributes": {"themes": themes},
+    }
+    write(os.path.join(ext, "package.json"), json.dumps(package, indent=2) + "\n")
+    manifest = """<?xml version="1.0" encoding="utf-8"?>
+<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
+  <Metadata>
+    <Identity Language="en-US" Id="%s" Version="%s" Publisher="%s"/>
+    <DisplayName>%s</DisplayName>
+    <Description xml:space="preserve">%s</Description>
+    <Categories>Themes</Categories>
+    <Properties>
+      <Property Id="Microsoft.VisualStudio.Code.Engine" Value="^1.70.0"/>
+      <Property Id="Microsoft.VisualStudio.Code.ExtensionKind" Value="ui,workspace"/>
+    </Properties>
+  </Metadata>
+  <Installation>
+    <InstallationTarget Id="Microsoft.VisualStudio.Code"/>
+  </Installation>
+  <Dependencies/>
+  <Assets>
+    <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/>
+  </Assets>
+</PackageManifest>
+""" % (VSCODE_NAME, p["version"], VSCODE_PUBLISHER, p["display_name"], desc)
+    types = """<?xml version="1.0" encoding="utf-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension=".json" ContentType="application/json"/><Default Extension=".vsixmanifest" ContentType="text/xml"/></Types>
+"""
+    write(os.path.join(out, "extension.vsixmanifest"), manifest)
+    write(os.path.join(out, "[Content_Types].xml"), types)
+    # a fixed timestamp and order keep the archive byte-identical between builds
+    entries = [("[Content_Types].xml", os.path.join(out, "[Content_Types].xml")),
+               ("extension.vsixmanifest", os.path.join(out, "extension.vsixmanifest"))]
+    for root, _, files in os.walk(ext):
+        for f in sorted(files):
+            full = os.path.join(root, f)
+            entries.append(("extension/" + os.path.relpath(full, ext).replace(os.sep, "/"), full))
+    with zipfile.ZipFile(os.path.join(out, "%s.vsix" % p["name"]), "w") as z:
+        for arc, full in sorted(entries):
+            info = zipfile.ZipInfo(arc, date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            with open(full, "rb") as f:
+                z.writestr(info, f.read())
+    shutil.copy(os.path.join(SRC, "vscode", "vscode.py"), os.path.join(out, "vscode.py"))
+
+
 COMPONENTS = {
     "aurorae": build_aurorae,
     "union": build_union,
@@ -1216,6 +1515,7 @@ COMPONENTS = {
     "dolphin": build_dolphin,
     "lookandfeel": build_lookandfeel,
     "fonts": build_fonts,
+    "vscode": build_vscode,
 }
 
 # built once per palette variant (my-kde, my-kde-light); the rest is shared and reads its colours

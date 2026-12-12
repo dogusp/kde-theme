@@ -6,7 +6,21 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+
 ### Added
+- VS Code theme (`vscode` component): "my-kde" and "my-kde Light", generated from the palette with the
+  same syntax colours as Kate. Installed as an extension into VS Code, VS Code Insiders or VSCodium,
+  whichever is present, and selected when `settings.json` is plain JSON; uninstall restores the old
+  theme.
+- New wallpaper, "Bloom": deeply blurred fields of blue, cobalt, violet and teal on slate, drawn from
+  the palette and rendered at 3840x2160 (`tools/render-wallpaper.ps1`). One picture for the desktop
+  and the lock screen, in both variants; `check.py` fails when the palette and the picture differ.
+  It replaces the Charger photo, its lock screen copy and `tools/prepare-wallpaper.ps1`.
+- Night Light is turned on (Plasma's own schedule); uninstall puts back the setting you had.
+- `tools/check.py` checks contrast in both variants: body text at least 7:1 and at most 16:1 (no
+  glare), secondary text, links and the accent at least 4.5:1, status colours at least 3:1, terminal
+  colours on the terminal ground.
 - Light variant, "Ion Mist" (`./install.sh --light`, `--dark` back): a soft light grey with the same
   blue accent, never pure white. Colour scheme, Plasma style, window decoration, application style,
   icons, Konsole, Kate and a global theme of its own; the bar's widgets and Alt+Tab follow whichever
@@ -37,6 +51,10 @@ All notable changes to this project are written down here. The format follows
 - "Get New…" store buttons are hidden (KDE kiosk `ghns=false`); uninstall restores them.
 
 ### Changed
+- Light palette: the accent, muted text, visited links and terminal colours are a touch darker, and
+  the dark terminal's bright black a touch lighter, to pass the contrast check.
+- Dolphin leaves the folder size cell empty instead of counting items: the count arrived after the
+  column was sized and was cut off ("37 ite…").
 - The top bar floats: a gap on the left, right and top, rounded corners, a soft shadow; it docks when
   a window is maximised.
 - Window buttons, tab close buttons (apps and Konsole), dock title bar buttons and the launcher's icon
@@ -53,7 +71,16 @@ All notable changes to this project are written down here. The format follows
 - The mouse pointer stays Breeze's: the theme's own cursors were dropped, and an install that had
   them is switched back.
 
+- Dolphin's status bar runs across the bottom of each pane instead of floating as a small box over
+  the view's corner.
+
 ### Fixed
+- An updated wallpaper shows at once: Plasma kept showing the cached picture when the same package
+  was applied again.
+- Dolphin's view settings (details, zoom, folders first, dot files) apply again: Dolphin 24.05 and
+  later keep them in an extended attribute and ignore the old `.directory` file.
+- Light variant: the bar and popups no longer show grey squares in their corners (the shadow showed
+  through the translucent frame).
 - Choosing the global theme in System Settings no longer switches windows and apps back to Breeze: its
   defaults now name the Aurorae decoration and Union.
 

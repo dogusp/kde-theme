@@ -77,6 +77,12 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   locations; `shadow-*` for shadows; `mask-*` for the blur/contrast mask). Hints are elements named
   `hint-top-margin`, `hint-left-margin`, `hint-tile-center`, `hint-stretch-borders`, etc.; their size is
   the value.
+- An element's size is its **bounding box**: a shape that sticks out of its cell (a full circle used
+  for an even-odd cut) makes the piece bigger and shifts the whole frame. Keep every path inside its
+  cell.
+- `shadow-*` corners larger than their `shadow-hint-*-margin` reach under the frame by the
+  difference. Under a translucent frame (the panel, popups) that part shows through as grey squares,
+  visible only on a light scheme: cut the frame's rounded corner out of it (a quarter arc in the cell).
 - Color the SVGs through the theme stylesheet, not hard-coded fills: give shapes
   `class="ColorScheme-Background"` (or `-Text`, `-Highlight`, `-ButtonBackground`, `-NegativeText`...)
   and include `<style id="current-color-scheme">` - Plasma substitutes scheme colors at runtime. Then
@@ -193,6 +199,11 @@ confirmed on the target machine yet; confirm them there and drop the marker.
 
 - `~/.local/share/wallpapers/<Name>/metadata.json` + `contents/images/<W>x<H>.<ext>` (several sizes)
   and optionally `contents/images_dark/` (used automatically with dark color schemes).
+- The lock screen (Breeze `WallpaperFader`) blurs its wallpaper and multiplies it by 1.6 when the
+  scheme is light (0.7 when dark), and draws the clock in the scheme's text colour: a light scheme
+  gets dark text on a brightened image. The theme cannot change that QML.
+- Re-applying the same package path after its image changed keeps showing the cached picture: apply
+  the image file itself first, then the package again.
 - Apply: `plasma-apply-wallpaperimage ~/.local/share/wallpapers/<Name>` (desktop). Lock screen
   wallpaper: `kscreenlockerrc [Greeter][Wallpaper][org.kde.image][General] Image=`.
 
@@ -254,9 +265,13 @@ confirmed on the target machine yet; confirm them there and drop the marker.
 - Keys and defaults: `/usr/share/config.kcfg/<app>_*.kcfg`. Dolphin: `dolphinrc` ([General] SplitView,
   EditableUrl, ShowFullPath, GlobalViewProps; [DetailsMode] ViewFont, UseSystemFont, IconSize,
   **PreviewSize**: with previews on, details rows draw at PreviewSize (48), not IconSize; [VersionControl]
-  enabledPlugins=Git). With GlobalViewProps=true every folder reads
-  `~/.local/share/dolphin/view_properties/global/.directory` ([Dolphin] ViewMode 1 = details, ZoomLevel,
-  VisibleRoles `Details_text,Details_size,...,CustomizedDetails`; [Settings] HiddenFilesShown).
+  enabledPlugins=Git). With GlobalViewProps=true every folder reads the global view properties
+  ([Dolphin] ViewMode 1 = details, ZoomLevel, SortFoldersFirst, VisibleRoles
+  `Details_text,Details_size,...,CustomizedDetails`; [Settings] HiddenFilesShown). Since Dolphin 24.05
+  they live in the extended attribute `user.kde.fm.viewproperties#1` on
+  `~/.local/share/dolphin/view_properties/global/` (the same INI text); Dolphin moves an old
+  `.directory` there once and then ignores the file. Fall back to the file only without xattrs.
+  `[ContentDisplay] DirectorySizeMode` = ContentCount (default) | ContentSize | None.
 - Shortcuts: `~/.local/share/kxmlgui5/<app>/<app>ui.rc` with only `<ActionProperties>`, `version` lower
   than the built-in file: KXMLGUI keeps the built-in menus and toolbars, merges the shortcuts and then
   rewrites the file as a full copy. A key still bound to another action shows "Ambiguous shortcut" and

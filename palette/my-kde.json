@@ -2,7 +2,7 @@
   "name": "my-kde",
   "display_name": "my-kde",
   "description": "Ion: cool graphite with an electric blue accent. Built for long days.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "Dogus Peynirci",
   "license": "GPL-3.0-or-later",
 
@@ -30,7 +30,7 @@
 
   "ansi": {
     "normal": ["#1a1e24", "#ff6b6b", "#3fcf8e", "#f2b84b", "#4c9aff", "#c58cff", "#45d0e0", "#c9cfd8"],
-    "bright": ["#4a525e", "#ff8f8f", "#6ee0a9", "#ffd27a", "#7db6ff", "#d8adff", "#7ee3ee", "#f2f4f8"]
+    "bright": ["#57616f", "#ff8f8f", "#6ee0a9", "#ffd27a", "#7db6ff", "#d8adff", "#7ee3ee", "#f2f4f8"]
   },
 
   "roles": {
@@ -49,11 +49,11 @@
         "border_strong": "#a3adba",
         "fg": "#232831",
         "fg_soft": "#3a414c",
-        "muted": "#59616e",
+        "muted": "#565d6a",
         "faint": "#7d8592",
-        "accent": "#2c66c4",
+        "accent": "#2a62bc",
         "accent_soft": "#2458ab",
-        "link_visited": "#7a4fc0",
+        "link_visited": "#774bbf",
         "selection": "#c9d8f0",
         "selection_inactive": "#d6dce4",
         "control_fill": "#3a70c8",
@@ -62,8 +62,8 @@
         "negative": "#c43d3d"
       },
       "ansi": {
-        "normal": ["#232831", "#c43d3d", "#1b8d59", "#a56c16", "#2c66c4", "#8a4fc0", "#1c8a99", "#c5ccd6"],
-        "bright": ["#59616e", "#d24f4f", "#22a067", "#b97a1a", "#3a75d4", "#9a5fd0", "#23a0b0", "#f0f2f5"]
+        "normal": ["#232831", "#bf3a3a", "#17784b", "#915f13", "#2a62bc", "#894dbf", "#17737f", "#6e7682"],
+        "bright": ["#565d6a", "#d24f4f", "#209862", "#b7791a", "#3a75d4", "#9a5fd0", "#2092a1", "#7d8592"]
       },
       "roles": {
         "editor": "bg2"
@@ -98,5 +98,18 @@
 
   "panel": {
     "height": 36
+  },
+
+  "wallpaper": {
+    "comment": "Bloom: soft fields of colour on a slate ground, one image for both variants and the lock screen. Coordinates on a 3840x2160 frame; tools/render-wallpaper.ps1 turns it into src/wallpaper/bloom.jpg.",
+    "ground": "#1b2130",
+    "blur": 280,
+    "grain": 0.07,
+    "blooms": [
+      {"x": 900, "y": 620, "r": 900, "color": "#4c9aff", "opacity": 0.50},
+      {"x": 2950, "y": 1520, "r": 1000, "color": "#2f63c9", "opacity": 0.55},
+      {"x": 2550, "y": 380, "r": 720, "color": "#8a7cff", "opacity": 0.32},
+      {"x": 560, "y": 1850, "r": 780, "color": "#3fb0c4", "opacity": 0.30}
+    ]
   }
 }

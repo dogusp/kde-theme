@@ -25,12 +25,22 @@ What it changes:
     window state (~/.local/state/dolphinstaterc), which exists only after Dolphin's first start and
     which Dolphin rewrites on quit: with Dolphin running this step waits for the next run.
 
+  - every folder's view (details, folders first, dot files, the four columns): Dolphin's global view
+    properties. Dolphin 24.05+ keeps them in an extended attribute of
+    ~/.local/share/dolphin/view_properties/global (user.kde.fm.viewproperties#1) and moves an old
+    .directory file there, deleting the file; a .directory written next to it is then ignored. This
+    edits the attribute, or the .directory file where the file system has no extended attributes.
+    The value it replaces is saved once and put back on restore.
+
 The other side panels stay as Dolphin has them: the folder tree on Shift+F7 and the terminal on F4, both
 closed until asked for (the user tried the tree and dropped it twice, 2026-12-11 and 2026-12-12).
 
 Standard library only. Dolphin must be restarted to see the changes.
 """
 import base64
+import configparser
+import errno
+import io
 import json
 import os
 import re
@@ -108,6 +118,7 @@ def restore(state):
         _toolbar_back(state)
     if os.path.exists(os.path.join(d, "places-closed")):
         _dock("placesDock", True)
+    _viewprops_back(state)
     if os.path.exists(UI_RC):
         if vals["ui"] is None:
             # the file was ours from the start: drop our actions, keep whatever Dolphin added
@@ -184,6 +195,92 @@ def _toolbar(tree):
         if tb.get("name") == "mainToolBar":
             return tb
     return None
+
+
+VIEW_DIR = os.path.join(DATA, "dolphin/view_properties/global")
+VIEW_ATTR = "user.kde.fm.viewproperties#1"
+VIEW_FILE = os.path.join(VIEW_DIR, ".directory")
+VIEWPROPS = {
+    ("Dolphin", "ViewMode"): "1",
+    ("Dolphin", "ZoomLevel"): "0",
+    ("Dolphin", "SortFoldersFirst"): "true",
+    ("Dolphin", "VisibleRoles"):
+        "Details_text,Details_size,Details_modificationtime,Details_permissions,CustomizedDetails",
+    ("Settings", "HiddenFilesShown"): "true",
+}
+
+
+def _xattr_get():
+    """The attribute's text; '' when unset; None when the file system has no extended attributes."""
+    try:
+        return os.getxattr(VIEW_DIR, VIEW_ATTR).decode("utf-8")
+    except AttributeError:  # not Linux
+        return None
+    except OSError as e:
+        if e.errno in (errno.ENODATA, getattr(errno, "ENOATTR", errno.ENODATA)):
+            return ""
+        if e.errno in (errno.ENOTSUP, errno.EOPNOTSUPP):
+            return None
+        raise
+
+
+def _ini(text):
+    cp = configparser.RawConfigParser(strict=False, interpolation=None, delimiters=("=",))
+    cp.optionxform = str
+    cp.read_string(text)
+    return cp
+
+
+def _ini_text(cp):
+    out = io.StringIO()
+    cp.write(out, space_around_delimiters=False)
+    return out.getvalue().rstrip("\n") + "\n"
+
+
+def viewprops(state):
+    """Set the global view properties (VIEWPROPS) where Dolphin reads them."""
+    os.makedirs(VIEW_DIR, exist_ok=True)
+    attr = _xattr_get()
+    have_file = os.path.exists(VIEW_FILE)
+    file_text = open(VIEW_FILE, encoding="utf-8").read() if have_file else None
+    saved = os.path.join(state, "dolphin", "viewprops.json")
+    if not os.path.exists(saved):
+        with open(saved, "w") as f:
+            json.dump({"attr": attr, "file": file_text}, f)
+    # Dolphin reads the attribute when it is set, else the file (and moves it into the attribute)
+    base = attr if attr else (file_text or "")
+    cp = _ini(base)
+    for (group, key), value in VIEWPROPS.items():
+        if not cp.has_section(group):
+            cp.add_section(group)
+        cp.set(group, key, value)
+    if attr is None:
+        if _ini_text(_ini(base)) == _ini_text(cp) and have_file:
+            return False
+        with open(VIEW_FILE, "w", encoding="utf-8") as f:
+            f.write(_ini_text(cp))
+        return True
+    if attr and _ini_text(_ini(attr)) == _ini_text(cp):
+        return False
+    os.setxattr(VIEW_DIR, VIEW_ATTR, _ini_text(cp).encode("utf-8"))
+    return True
+
+
+def _viewprops_back(state):
+    saved = os.path.join(state, "dolphin", "viewprops.json")
+    if not os.path.exists(saved):
+        return
+    old = json.load(open(saved))
+    if old["attr"] is not None:
+        if old["attr"]:
+            os.setxattr(VIEW_DIR, VIEW_ATTR, old["attr"].encode("utf-8"))
+        elif _xattr_get():
+            os.removexattr(VIEW_DIR, VIEW_ATTR)
+    if old["file"] is not None:
+        with open(VIEW_FILE, "w", encoding="utf-8") as f:
+            f.write(old["file"])
+    elif old["attr"] is None and os.path.exists(VIEW_FILE):
+        os.remove(VIEW_FILE)
 
 
 # Buttons put into the gap between forward and the path (Dolphin keeps the path aligned with the file
@@ -336,7 +433,7 @@ def main():
     backup(state)
     done = []
     for n, f in (("shortcuts", shortcuts), ("places", places), ("toolbar", lambda: toolbar(state)),
-                 ("panel", lambda: panel(state))):
+                 ("panel", lambda: panel(state)), ("views", lambda: viewprops(state))):
         r = f()
         if r == "later":
             done.append("places panel waits: quit Dolphin and run again")

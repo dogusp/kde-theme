@@ -66,6 +66,7 @@ Components and where they install (details in the skill):
 | Icons (`Inherits=breeze`, only the overridden ones) | `~/.local/share/icons/` |
 | Konsole colors + profile | `~/.local/share/konsole/` |
 | Kate/KWrite color theme | `~/.local/share/org.kde.syntax-highlighting/themes/` |
+| VS Code color theme (an extension; only if VS Code, Insiders or VSCodium is installed) | the editor's extensions folder via `--install-extension`, `workbench.colorTheme` in its `settings.json` |
 | Wallpaper | `~/.local/share/wallpapers/` |
 | Window switcher (Alt+Tab, QML) | `~/.local/share/kwin/tabbox/` |
 | Dolphin commander (settings and shortcuts; no files of its own) | `~/.config/dolphinrc`, `~/.local/share/dolphin/view_properties/global/`, `~/.local/share/kxmlgui5/dolphin/`, `~/.local/share/user-places.xbel`, `~/.local/state/dolphinstaterc` |
@@ -116,7 +117,7 @@ GTK.
 - **Target: Fedora 45 KDE Plasma Edition** (2026-12-10). Wayland only; X11 is not a target. Fedora specifics
   are in the skill's "Fedora" section.
 - **Dark and light** (2026-12-10 dark only; 2026-12-12 the user asked for a light one too and picked
-  option B, "Ion Mist": a soft light grey, `bg0 #d8dce3` … `bg2 #e9ecf0`, `fg #232831`, accent `#2c66c4`;
+  option B, "Ion Mist": a soft light grey, `bg0 #d8dce3` … `bg2 #e9ecf0`, `fg #232831`, accent `#2a62bc`;
   never pure white). The light colours live in `palette/my-kde.json` under `variants.light`; every
   per-variant component builds twice (`my-kde`, `my-kde-light`, look-and-feel `org.mykde.desktop.light`),
   both are installed, `./install.sh --light` / `--dark` applies one and is remembered. The bar's widgets
@@ -127,7 +128,7 @@ GTK.
   `bg0 #0d0f12` (panel), `bg1 #14171c` (window), `bg2 #1a1e24` (view), `bg3 #232830` (hover),
   `border #2c323b`, `fg #e6e9ef`, `muted #9aa3b2`, `accent #4c9aff`, `positive #3fcf8e`,
   `neutral #f2b84b`, `negative #ff6b6b`. Terminal normal: `#1a1e24 #ff6b6b #3fcf8e #f2b84b #4c9aff
-  #c58cff #45d0e0 #c9cfd8`, bright: `#4a525e #ff8f8f #6ee0a9 #ffd27a #7db6ff #d8adff #7ee3ee #f2f4f8`.
+  #c58cff #45d0e0 #c9cfd8`, bright: `#57616f #ff8f8f #6ee0a9 #ffd27a #7db6ff #d8adff #7ee3ee #f2f4f8`.
   Hues may still be nudged.
 - **Monospace font: Geist Mono** (2026-12-10), bundled in the repo (OFL).
 - **Interface font: Inter** (2026-12-10), bundled in the repo (OFL).
@@ -165,6 +166,10 @@ GTK.
   its QML only from the shell package; a `lockscreen/` folder in the look-and-feel package is ignored
   (probed: the greeter still ran `/usr/share/plasma/shells/.../lockscreen`). It takes our wallpaper,
   fonts, Plasma style and 24-hour clock, which is all a data-only theme can change there.
+  2026-12-12: in the light variant the greeter writes dark text and brightens the wallpaper 1.6x
+  (Breeze's `WallpaperFader`, by the scheme's lightness); a light lock image was tried and the user
+  rejected it ("a silly whiteness"). The Bloom wallpaper (below) solved it: brightened, it is a clear
+  mid blue under dark text, and stays deep under light text in the dark variant.
 - **Window buttons as Firefox draws them** (2026-12-11): the user liked Firefox's title bar buttons and
   asked for them everywhere, matched exactly. A muted glyph; on hover a solid 17.5 px circle in that colour
   with the glyph cut dark into it; close turns a soft pink derived from `negative`. It is the theme's
@@ -187,3 +192,29 @@ GTK.
   the ☰ menu takes them in. Up follows back and forward (← → ↑), filling the bare space left of the
   path, which Dolphin keeps aligned with the file view; a home button was there too and went when the
   places panel closed, since the path's own places button (shown only without the panel) starts with home.
+- **Wallpaper: "Bloom", one for everything** (2026-12-12, option E of the second canvas; replaces the
+  Charger photo, and a light "misty Charger" tried the same day). The user wanted something simple and
+  4K-perfect, the same for both variants and the lock screen. Deeply blurred blue, cobalt, violet and
+  teal fields on slate, fine grain; drawn from the palette's `wallpaper` block, rendered once on Windows
+  (`tools/render-wallpaper.ps1`, Edge headless) because stdlib can't blur or write JPEG; `check.py`
+  guards the palette/picture match by the SVG's hash in `src/wallpaper/SOURCE.md`.
+- **Night Light on** (2026-12-12), Plasma's own schedule. Automatic dark/light switching by time of
+  day was offered and declined: the variant changes only with `--light` / `--dark`.
+- **Contrast is checked, in both variants** (2026-12-12): `tools/check.py` fails below WCAG 7:1 for
+  body text (and above 16:1, glare), 4.5:1 for secondary text, links and accent, 3:1 for status
+  colours, and checks the terminal colours on the terminal ground. Everything the theme does is
+  done and looked at in both variants.
+- **Dolphin's status bar runs full width** (2026-12-12): `ShowStatusBar=FullWidth`, a band under each
+  pane in the window colour, instead of the small box Dolphin floats over the view's corner (the user
+  found it out of place). Its free-space bar is `KCapacityBar`, which Union does not draw: KF6 paints
+  it itself, so it stays as it is.
+- **Dolphin shows no folder sizes** (2026-12-12): `DirectorySizeMode=None`; the item count was cut off
+  in the monospace Size column. Restored tabs keep their own split state (Dolphin's session), only new
+  windows and tabs open split. Union's dial handle ignores the CSS size (its `Dial.qml` sets no
+  implicit size from the style): upstream, not fixable from data.
+- **System monitor in the bar** (2026-12-12, requested; not built yet): like the macOS menu bar stats
+  apps, our own plasmoid next to the tray, reading Plasma's own sensors (`org.kde.ksysguard.sensors`).
+  Mini graphs with the value beside them for CPU, memory and network (down/up); a click opens the
+  details. No disk or temperature.
+- **VS Code follows the palette** (2026-12-12): a generated extension with both variants, Kate's token
+  colours, installed only where VS Code is.

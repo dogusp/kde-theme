@@ -4,10 +4,14 @@
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 
 A KDE Plasma 6 theme written end to end in this repo: colours, Plasma style, window decoration,
-application style, icons, terminal, editor, wallpaper, fonts and the top bar widgets all come from one palette
+application style, icons, terminal, editors (Kate and VS Code), wallpaper, fonts and the top bar widgets all come from one palette
 (`palette/my-kde.json`). No store downloads, no Kvantum, no third-party widgets.
 
 Target: Fedora 45 KDE Plasma Edition (Plasma 6.8, Wayland). Dark, with a light variant (`--light`).
+
+| Dark, "Ion" | Light, "Ion Mist" |
+| --- | --- |
+| ![my-kde, dark](docs/screenshots/dark.jpg) | ![my-kde, light](docs/screenshots/light.jpg) |
 
 ## Install and update
 
@@ -70,7 +74,8 @@ When a window is maximised the bar docks flush to the edge.
 | icons (duotone, inherits Breeze) | `src/icons/` | `~/.local/share/icons/my-kde/` |
 | konsole | generated | `~/.local/share/konsole/` |
 | kate | generated | `~/.local/share/org.kde.syntax-highlighting/themes/` |
-| wallpaper (desktop and lock screen) | `src/wallpaper/` | `~/.local/share/wallpapers/my-kde/` |
+| vscode (VS Code, Insiders or VSCodium, if present) | generated | an extension, `mykde.my-kde-theme`, through the editor's own `--install-extension` |
+| wallpaper (Bloom: desktop and lock screen) | `src/wallpaper/` | `~/.local/share/wallpapers/my-kde/` |
 | plasmoids (top bar widgets, launcher) | `src/plasmoids/` | `~/.local/share/plasma/plasmoids/` |
 | switcher (Alt+Tab: window previews in a row) | `src/switcher/` | `~/.local/share/kwin/tabbox/my-kde/` |
 | dolphin (a developer's commander, settings only) | `src/dolphin/` | `~/.config/dolphinrc`, Dolphin's view, toolbar/shortcut, places and window state files |
@@ -90,12 +95,22 @@ The window decoration has a 4 px side and bottom frame in the window colour. App
 square client area; inset by that much, its corners fall inside the 10 px rounded outline, so all
 four corners read round without a compiled decoration.
 
-The lock screen is Plasma's own, dressed by the theme: the darker Charger image, our fonts and
-colours.
+The lock screen is Plasma's own, dressed by the theme: the Bloom wallpaper, our fonts and colours.
+Plasma blurs the picture there and, in the light variant, brightens it and writes the clock in dark
+text.
+
+VS Code gets "my-kde" and "my-kde Light", built from the palette with Kate's syntax colours. The
+install picks the one for the active variant in `settings.json` (only when that file is plain JSON,
+without comments; otherwise choose it under *Preferences › Color Theme*). Nothing happens when no VS Code is
+installed.
+
+Night Light is on, on Plasma's own schedule: warmer colours after sunset are easier on the eyes over
+a long day. Turn it off under *System Settings › Display & Monitor › Night Light* if you prefer;
+`--uninstall` puts back the setting you had.
 
 Dolphin is set up as a commander for a developer: it opens with two panes, lists every folder as
 details (name, size, modified, permissions) in Geist Mono with compact rows, folders first and dot files
-shown, and marks git state on each file. The path is always typed text, and the view choices (icons, compact, details, zoom, sort, hidden
+shown, and marks git state on each file; a status bar runs along the bottom of each pane. The path is always typed text, and the view choices (icons, compact, details, zoom, sort, hidden
 files) open from the ☰ menu with one click: Dolphin's own view button, a split button with an arrow,
 is taken off the toolbar so the ☰ menu picks them up. Up (↑) sits after back and forward, in the space left of the path; the button at the start of the path opens the places (home first). There is no side panel: the
 two panes take the whole window, and the places list (Remote and Recent hidden) opens on `F9` when you
@@ -133,7 +148,7 @@ the normal install, asks for `sudo` once):
   `/usr/local/share`;
 - writes the same settings System Settings' *Login Screen → Apply Plasma Settings* would into the
   greeter's own `kdeglobals` and `plasmarc` (`/var/lib/plasmalogin/.config/`);
-- sets the darker Charger image as the login wallpaper (`/etc/plasmalogin.conf`, `[Greeter]`).
+- sets the Bloom wallpaper as the login wallpaper (`/etc/plasmalogin.conf`, `[Greeter]`).
 
 What it changes is backed up once in `/var/lib/my-kde`; `./install.sh --uninstall --system` puts the
 login screen back exactly as it was. The login screen keeps its own copy, so after updating the
@@ -141,12 +156,15 @@ theme run `--system` again (the normal install reminds you).
 
 ## Wallpaper
 
-A black 1969 Dodge Charger R/T, photo by Ritesh Singh on Pexels
-([source](https://www.pexels.com/photo/a-vintage-dodge-charger-on-a-parking-lot-15836735/), Pexels
-License: free to use and modify). `tools/prepare-wallpaper.ps1` cropped it to 16:9, darkened it and
-faded the top into the panel colour; the two results (desktop, darker lock screen) are committed in
-`src/wallpaper/`, with the details in `src/wallpaper/SOURCE.md`. Python's standard library cannot
-decode JPEG, so the build only copies them.
+"Bloom": large, deeply blurred fields of blue, cobalt, violet and teal on a slate ground, with a fine
+grain. One picture for the desktop and the lock screen in both variants: mid-dark and quiet enough
+under either bar.
+
+It is drawn from the palette (the `wallpaper` block of `palette/my-kde.json`), not photographed.
+Python's standard library can neither blur nor write JPEG, so `tools/render-wallpaper.ps1` renders it
+once on Windows (Microsoft Edge, headless, 3840x2160) into `src/wallpaper/bloom.jpg`, which is
+committed; `tools/check.py` fails if the palette changed and the picture was not rendered again.
+Details in `src/wallpaper/SOURCE.md`.
 
 ## Development
 
@@ -154,7 +172,7 @@ decode JPEG, so the build only copies them.
 palette/my-kde.json   design tokens: colours, fonts, radii, opacity (the only place a colour is written)
 src/<component>/      hand-written sources and templates, with {{tokens}} from the palette
 tools/build.py        palette + src -> build/ (standard library only, deterministic)
-tools/check.py        static checks: palette, no hand-written colours, deterministic build, every output parses
+tools/check.py        static checks: palette, contrast (both variants), no hand-written colours, deterministic build, every output parses
 tools/preview/        a window that shows every control at once
 install.sh            build/ -> your session: install, update, uninstall, login screen
 ```
@@ -191,4 +209,4 @@ changed.
 ## License
 
 Code: GPL-3.0-or-later (see [LICENSE](LICENSE)). Fonts: Inter and Geist Mono, SIL Open Font License 1.1
-(see `src/fonts/*-OFL.txt`). Wallpaper photo: Pexels License (see `src/wallpaper/SOURCE.md`).
+(see `src/fonts/*-OFL.txt`). The wallpaper is the project's own work, under the code's licence.
