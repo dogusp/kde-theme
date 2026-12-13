@@ -113,6 +113,17 @@ confirmed on the target machine yet; confirm them there and drop the marker.
 - **Every `widgets/*.svg` we do not ship falls back to Breeze** (`FallbackTheme=default`). A Plasma
   control that looks foreign usually means a missing file: `widgets/button.svg` was missing, so every
   PC3 ToolButton in popups hovered with Breeze's highlight outline.
+- **Icons too: plasmashell asks the Plasma style first.** An icon name is looked up as element
+  `<name>` in `icons/<part before the first dash>.svg` (`configure` in `icons/configure.svg`,
+  `system-shutdown` in `icons/system.svg`) before the icon theme. Breeze ships 66 such files; if we do
+  not ship the file, Breeze's drawing wins over our icon theme (its gear, pin, power buttons,
+  clipboard). If we ship the file but lack an element, that element falls back to the icon theme.
+  List Breeze's elements: `zcat /usr/share/plasma/desktoptheme/default/icons/<file>.svgz | grep -o 'id="[^"]*"'`.
+  Tray popups' lists (the hidden items, "Status and Notifications") use the icon theme instead.
+- `widgets/switch.svg` (PC3 Switch): `inactive-`/`active-` frames sized by `hint-bar-size`, and
+  `handle`, `handle-hover`, `handle-pressed`, `handle-focus`, `handle-shadow` cells the knob slides in
+  from end to end. Three-piece frames seam at 1.5 (one device pixel darker at the join); the pill
+  drawn whole as `<prefix>-center` at exactly hint-bar-size does not.
 - `widgets/button.svg` prefixes: `normal`, `pressed`, `hover`, `focus`, `shadow`, `mask-normal` (push
   buttons), `toolbutton-hover`, `toolbutton-pressed`, `toolbutton-focus` (flat tool buttons; at rest
   they draw nothing). Each is a 9-slice with `<prefix>-hint-{top,left,right,bottom}-margin`.

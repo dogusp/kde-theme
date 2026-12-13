@@ -6,7 +6,13 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+### Added
+- The shell surfaces are part of the live checklist (DESIGN.md §9): notifications and their history,
+  the volume and brightness OSD, KRunner, Discover and System Settings pages, in both variants.
+
 ### Fixed
+- System Settings' Help, Defaults and Apply buttons and search fields' clear buttons used Breeze's
+  icons beside ours; they are drawn in our line style.
 - Plasma's own switches (Do not disturb, network and Bluetooth toggles) were Breeze's, a big knob
   over a thin track; they now match the switches in apps (`widgets/switch.svg`).
 - Breeze icons inside plasmashell: the Plasma style is searched before the icon theme, so Breeze's

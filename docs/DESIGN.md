@@ -99,7 +99,7 @@ Rules that follow from the table:
 | Terminal | Konsole scheme + tab CSS | hover from `state.hover` |
 | Alt+Tab | `src/switcher` QML | same hover and selection as the launcher |
 | Editors | Kate theme, VS Code extension | token colours shared |
-| Icons (`src/icons/`) | hand-written 24 px SVGs, built with the palette | one duotone line style everywhere: a 1.75 px stroke in `fg` (`ColorScheme-Text`, so it follows the scheme) and one soft `accent` fill at 0.30. Applications (`apps/`) are drawn the same way: they show in KRunner, Alt+Tab and Discover, beside our controls. Third-party apps keep their own logos (Firefox, LibreOffice, VS Code, Fedora's tools); anything we do not draw falls back to Breeze |
+| Icons (`src/icons/`) | hand-written 24 px SVGs, built with the palette | one duotone line style everywhere: a 1.75 px stroke in `fg` (`ColorScheme-Text`, so it follows the scheme) and one soft `accent` fill at 0.30. Applications (`apps/`) are drawn the same way: they show in KRunner, Alt+Tab and the launcher, beside our controls (not in Discover, see section 8). Third-party apps keep their own logos (Firefox, LibreOffice, VS Code, Fedora's tools); anything we do not draw falls back to Breeze |
 
 **Complementary is dark in both variants** (2026-12-13). Plasma's lock and logout screens draw with
 the Complementary set on the wallpaper or a black backdrop; a light Complementary made the light
@@ -122,6 +122,13 @@ Accept these unless the user asks otherwise. Each was probed.
   2026-12-13): the stack ends in Union's own `IconPropertyGroup::color` while the style reloads.
   Not reproducible from any single step (style, colours, icons, Plasma style alone never did);
   upstream, the app just needs reopening.
+- Discover shows AppStream's own icons, the PNGs cached with the catalogue, for installed apps too
+  (Akregator, Ark, Kate in colour; fonts as a black "Aa" that nearly vanishes in the dark variant,
+  Breeze Dark too). The icon theme is not asked, so our `apps/` icons cannot reach it (2026-12-13).
+- KRunner selects the row under the pointer, so hover shows the selection tint, not the neutral
+  lift of the launcher: compiled into KRunner.
+- Not drawn by us yet, so Breeze's: the microphone and speaker icons in Sound settings, the
+  "Configure for System" icon in Notifications settings, the weather and power-profile tray icons.
 - Union's dial handle size; the lock screen's QML (layout and blur are Plasma's);
   the logout screen and OSDs (shell package).
 - At scale 2.0 one device pixel next to the window outline is a shade lighter than the shadow beyond it
@@ -165,8 +172,12 @@ different scales (a fractional one, 1.75, on the second), with a window moved ac
 bar stays on the primary screen (Plasma's default). How to get two screens in a VM: the skill's
 Debugging section.
 
-**Proposed, not yet done regularly** (worth adding as the theme matures):
-- Notifications, the volume/brightness OSD, KRunner results, Discover, System Settings pages.
+**When an icon, the Plasma style or a colour changes:** the shell surfaces too, in both variants.
+Notifications (normal, critical, with actions; the history with Do not disturb on and off), the
+volume and brightness OSD (it fades: capture about 0.7 s after `osdService.volumeChanged`), KRunner
+results, Discover (home and installed) and a few System Settings pages (Notifications, Colors,
+Display, Sound). First checked on 2026-12-13; that pass found Breeze's switch and Breeze icons in
+plasmashell (section 5, Plasma popups) and our gear drawn as a sun.
 
 ## 10. Working method
 

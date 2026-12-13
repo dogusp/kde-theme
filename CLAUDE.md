@@ -247,7 +247,8 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   Plasma's icon-only hover (compiled QML).
 - **App icons: the duotone line style** (2026-12-12, option A of the icon canvas; a neutral tile and
   tiles tinted by kind were shown too): KDE apps get our own `apps/` icons in the same style as the
-  System Settings sidebar, so KRunner, Alt+Tab and Discover read as one set. Brands are left alone
+  System Settings sidebar, so KRunner, Alt+Tab and the launcher read as one set (Discover
+  shows AppStream's own icons, not the theme's; found 2026-12-13). Brands are left alone
   (the user's call): Firefox, LibreOffice, VS Code and Fedora's own tools keep their logos.
   Info Center's sidebar followed the same day (the user asked); Wayland and X.Org keep theirs.
 - **VS Code follows the palette** (2026-12-12): a generated extension with both variants, Kate's token

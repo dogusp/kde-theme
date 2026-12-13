@@ -10,3 +10,4 @@ system-user-list.svg -> system-switch-user.svg
 # the one -symbolic exception: the clipboard in the bar asks for klipper-symbolic (only Plasma does), and Klipper itself
 klipper-symbolic.svg -> edit-paste.svg
 klipper.svg -> edit-paste.svg
+edit-clear.svg -> edit-clear-locationbar-rtl.svg
