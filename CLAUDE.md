@@ -183,6 +183,12 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   (Breeze's `WallpaperFader`, by the scheme's lightness); a light lock image was tried and the user
   rejected it ("a silly whiteness"). The Bloom wallpaper (below) solved it: brightened, it is a clear
   mid blue under dark text, and stays deep under light text in the dark variant.
+  2026-12-13: the dark text was a bug, not a choice. The lock and logout screens draw with the
+  Complementary colour set, which KDE means to be dark in every scheme (Breeze Light's is), and the
+  Plasma style's metadata lacked `X-Plasma-API`, without which the logout screen ignored it: light
+  logout text turned dark on its black backdrop, unreadable. Both fixed, so the light lock screen
+  now matches the dark one (light text, Bloom unbrightened), like every other surface of the
+  wallpaper decision.
 - **Window buttons as Firefox draws them** (2026-12-11): the user liked Firefox's title bar buttons and
   asked for them everywhere, matched exactly. A muted glyph; on hover a solid 17.5 px circle in that colour
   with the glyph cut dark into it; close turns a soft pink derived from `negative`. It is the theme's

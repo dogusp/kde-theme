@@ -4,3 +4,6 @@ open-menu.svg -> application-menu.svg
 hamburger-menu.svg -> application-menu.svg
 system-search.svg -> edit-find.svg
 settings-configure.svg -> configure.svg
+system-reboot.svg -> view-refresh.svg
+system-suspend-hibernate.svg -> system-suspend.svg
+system-user-list.svg -> system-switch-user.svg

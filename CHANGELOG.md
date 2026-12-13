@@ -7,6 +7,8 @@ All notable changes to this project are written down here. The format follows
 ## [Unreleased]
 
 ### Added
+- Session icons in the theme's line style for the login, lock and logout screens: sleep, restart,
+  shut down, log out, lock, switch user, another user and cancel.
 - GTK apps: a layer over Breeze GTK (`src/gtk/`, component `gtk`) in the theme's own language:
   control corners, hover without an outline, tabs like the Qt ones, checked buttons in the
   selection tint, and GTK4 title buttons that are our decoration's instead of Breeze's chevrons.
@@ -24,6 +26,10 @@ All notable changes to this project are written down here. The format follows
   the theme's decoration; `--uninstall` restores the previous value.
 
 ### Fixed
+- In the light variant the logout screen's labels and icons were dark on its black backdrop. The
+  Complementary colour set is now dark in both variants (as in Breeze Light) and the Plasma style
+  declares `X-Plasma-API`, without which that screen ignored the set. The light lock screen now
+  shows light text on the unbrightened wallpaper, as the dark one does.
 - The window shadow had a lighter notch at each bottom corner, where the side's falloff met the
   corner's round one a few pixels too early (seen at scales 1.0 and 2.0). The side falloff now runs
   down to the corner's centre.

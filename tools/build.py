@@ -130,6 +130,17 @@ def color_scheme(p):
 
     selection = group(c["selection"], c["selection_inactive"], fg=c["fg"], inactive=c["fg_soft"])
 
+    # Complementary is the dark surface in every variant, as in Breeze Light: Plasma paints the logout
+    # screen's backdrop black by hand and the lock screen's text on the wallpaper with this set, and
+    # treats a light one as a scheme error (logout/Logout.qml). Light text on dark, from the dark palette.
+    d = load_palette("dark")["colors"]
+    complementary = [(k, csv(d[t])) for k, t in (
+        ("BackgroundNormal", "bg0"), ("BackgroundAlternate", "bg1"), ("ForegroundNormal", "fg"),
+        ("ForegroundInactive", "muted"), ("ForegroundActive", "accent"), ("ForegroundLink", "accent_soft"),
+        ("ForegroundVisited", "link_visited"), ("ForegroundNegative", "negative"),
+        ("ForegroundNeutral", "neutral"), ("ForegroundPositive", "positive"),
+        ("DecorationFocus", "accent"), ("DecorationHover", "accent"))]
+
     return ini([
         ("General", [
             ("ColorScheme", name),
@@ -149,7 +160,7 @@ def color_scheme(p):
             ("Enable", "true"), ("IntensityAmount", "0"), ("IntensityEffect", "0"),
         ]),
         ("Colors:Button", group(c["bg3"], c["bg2"])),
-        ("Colors:Complementary", group(c["bg0"], c["bg1"])),
+        ("Colors:Complementary", complementary),
         ("Colors:Header", group(c["bg1"], c["bg0"])),
         ("Colors:Header][Inactive", group(c["bg1"], c["bg0"], fg=c["muted"], inactive=c["faint"])),
         ("Colors:Selection", selection),
@@ -831,6 +842,11 @@ def build_plasma_style(p):
             "Category": "Plasma Theme",
         },
         "X-Plasma-API-Minimum-Version": "6.0",
+        # as Breeze's own styles carry it. Without it the logout screen (a separate process) ignores
+        # the Complementary colour set and draws its labels in the Window text colour: dark text on
+        # its black backdrop in the light variant (probed 2026-12-13: an empty package without this key
+        # did it, the same package with it did not)
+        "X-Plasma-API": "5.0",
     }
     write(os.path.join(out, "metadata.json"), json.dumps(meta, indent=2) + "\n")
     write(os.path.join(out, "colors"), color_scheme(p))

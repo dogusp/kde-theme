@@ -101,6 +101,10 @@ Rules that follow from the table:
 | Editors | Kate theme, VS Code extension | token colours shared |
 | Icons (`src/icons/`) | hand-written 24 px SVGs, built with the palette | one duotone line style everywhere: a 1.75 px stroke in `fg` (`ColorScheme-Text`, so it follows the scheme) and one soft `accent` fill at 0.30. Applications (`apps/`) are drawn the same way: they show in KRunner, Alt+Tab and Discover, beside our controls. Third-party apps keep their own logos (Firefox, LibreOffice, VS Code, Fedora's tools); anything we do not draw falls back to Breeze |
 
+**Complementary is dark in both variants** (2026-12-13). Plasma's lock and logout screens draw with
+the Complementary set on the wallpaper or a black backdrop; a light Complementary made the light
+logout screen unreadable. It is built from the dark palette for every variant, as Breeze Light does.
+
 ## 8. Known limits (Plasma draws these in compiled code)
 
 Accept these unless the user asks otherwise. Each was probed.

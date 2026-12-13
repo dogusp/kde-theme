@@ -56,6 +56,10 @@ confirmed on the target machine yet; confirm them there and drop the marker.
 - **Pitfall:** applying the name that is already active is a no-op, so an updated file is not re-read.
   On update: apply a different scheme (e.g. `BreezeDark`) then ours again, or write the colors into
   `kdeglobals` directly. Pick one approach and use it consistently.
+- Plasma style `metadata.json` needs `"X-Plasma-API": "5.0"` (Breeze's have it). Without it the logout
+  screen (`ksmserver-logout-greeter`) ignores `Kirigami.Theme.Complementary` and uses Window colours;
+  any package lacking the key did it, even an empty one. `[Colors:Complementary]` itself must be dark
+  in light schemes too: the logout backdrop is hard-coded black and the lock screen text uses it.
 - GTK: `kde-gtk-config` regenerates `~/.config/gtk-3.0/colors.css` / gtk-4.0 from the scheme when it is
   applied; Breeze GTK uses it. `gtk.css` there is only `@import 'colors.css';` and KDE leaves the rest of
   it alone, so extra rules after the import are kept and load at user priority (our layer, `src/gtk/`).
