@@ -12,7 +12,9 @@ All notable changes to this project are written down here. The format follows
 - Breeze icons inside plasmashell: the Plasma style is searched before the icon theme, so Breeze's
   gear, pin, power buttons, clipboard, Vaults, KDE Connect and Disks & Devices icons showed beside
   ours. Every Breeze Plasma style icon we draw is now shipped in ours.
-- Our `configure` icon was a sun (a circle and eight rays, identical to brightness); it is a gear.
+- Our `configure` and `preferences-system` icons were suns (a circle and eight rays, identical to
+  brightness): System Settings showed a sun in KRunner and Alt+Tab. Both are a gear.
+- KRunner's clear button was Breeze's filled backspace; it is drawn in our line style.
 - New icons: Do not disturb (a struck bell), pin and unpin, Vaults, the Wayland to X11 Video Bridge.
 
 ## [0.5.0] - 2026-12-13
