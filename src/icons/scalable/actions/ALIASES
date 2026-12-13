@@ -14,3 +14,14 @@ edit-clear.svg -> edit-clear-locationbar-rtl.svg
 non-starred.svg -> non-starred-symbolic.svg
 starred.svg -> starred-symbolic.svg
 help-about.svg -> documentinfo.svg
+media-playback-playing.svg -> media-playback-start.svg
+media-playback-paused.svg -> media-playback-pause.svg
+media-playback-stopped.svg -> media-playback-stop.svg
+media-playback-start-symbolic.svg -> media-playback-start.svg
+media-playback-pause-symbolic.svg -> media-playback-pause.svg
+media-playback-stop-symbolic.svg -> media-playback-stop.svg
+media-skip-forward-symbolic.svg -> media-skip-forward.svg
+media-skip-backward-symbolic.svg -> media-skip-backward.svg
+media-seek-forward-symbolic.svg -> media-seek-forward.svg
+media-seek-backward-symbolic.svg -> media-seek-backward.svg
+media-record-symbolic.svg -> media-record.svg

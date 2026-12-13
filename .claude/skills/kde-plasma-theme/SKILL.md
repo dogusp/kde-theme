@@ -134,6 +134,11 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   `widgets/button` `normal` frame and faded in with the check.
 - Finding the icon names a compiled applet asks for: its QML sits zstd-compressed in the `.so`;
   Python 3.14+ `compression.zstd` decompresses every `(\xb5/\xfd` blob, then grep `icon.name`/`source`.
+- Finding Breeze leftovers on a live system: remount `/` with `strictatime` (sudo, reverts at reboot),
+  `touch` a mark, delete `~/.cache/icon-cache.kcache`, use the desktop, then
+  `find /usr/share/icons/breeze* -anewer mark` lists the Breeze files actually read. Start apps with
+  `systemd-run --user` (an SSH shell lacks the session's environment), and ignore names the theme
+  already has: something reads those too, though `kiconfinder6 <name>` resolves them to ours.
 - `widgets/button.svg` prefixes: `normal`, `pressed`, `hover`, `focus`, `shadow`, `mask-normal` (push
   buttons), `toolbutton-hover`, `toolbutton-pressed`, `toolbutton-focus` (flat tool buttons; at rest
   they draw nothing). Each is a 9-slice with `<prefix>-hint-{top,left,right,bottom}-margin`.

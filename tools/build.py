@@ -418,7 +418,7 @@ def frame_svg(r, opacity, border_opacity, margins, borders="all", shadow=0, pref
     """One 9-slice frame. r: corner radius; margins: (t, l, r, b) content margins.
 
     borders: 'all' or a set like {'bottom'} (which edges carry the 1px line).
-    shadow: shadow size in px (0 = none).
+    shadow: shadow size in px (0 = none, None = an empty "shadow" frame).
     """
     if borders == "all":
         borders = {"top", "bottom", "left", "right"}
@@ -478,6 +478,11 @@ def frame_svg(r, opacity, border_opacity, margins, borders="all", shadow=0, pref
 
     if shadow:
         parts.append(_shadow(shadow, r))
+    elif shadow is None:
+        # an empty "shadow" frame: drawn in-window round a popup (see the solid/ frames)
+        parts += ['<rect id="shadow-%s" x="%d" y="320" width="4" height="4" fill="#000" fill-opacity="0"/>' % (n, 300 + 6 * i)
+                  for i, n in enumerate(("topleft", "top", "topright", "left", "center", "right",
+                                         "bottomleft", "bottom", "bottomright"))]
 
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">\n%s\n%s\n</svg>\n'
             % (STYLESHEET % _SHEET, "\n".join(parts)))
@@ -555,6 +560,11 @@ def _shadow(s, r):
             else:
                 d.append(("M" if not d else "L") + "%g %g" % (qx, qy))
         out.append('<path id="%s" fill="%s" d="%s Z"/>' % (sid, paint, " ".join(d)))
+    # an empty centre makes "shadow" a frame prefix: Plasma's menus, combo box lists and tooltips draw
+    # it as a frame round the popup; without the centre KSvg drew the whole popup frame there instead,
+    # a second border around the first
+    out.append('<rect id="shadow-center" x="%g" y="%g" width="%g" height="%g" fill="#000" fill-opacity="0"/>'
+               % (ox + cs + 2, oy + cs + 2, E, E))
     for i, side in enumerate(("top", "left", "right", "bottom")):
         out.append('<rect id="shadow-hint-%s-margin" x="300" y="%d" width="%d" height="%d" fill="#000" fill-opacity="0"/>'
                    % (side, 300 + 20 * i, s, s))
@@ -829,7 +839,15 @@ PLASMA_ICONS = {
                 "network-wireless-60": "network-wireless-signal-good",
                 "network-wireless-40": "network-wireless-signal-good",
                 "network-wireless-20": "network-wireless-signal-ok",
-                "network-wireless-0": "network-wireless-signal-ok"},
+                "network-wireless-0": "network-wireless-signal-ok",
+                "network-flightmode-on": "network-flightmode-on", "network-flightmode-off": "network-flightmode-off",
+                "network-wireless-on": "network-wireless-on", "network-wireless-off": "network-wireless-off",
+                "network-mobile-on": "network-mobile-on", "network-mobile-off": "network-mobile-off",
+                "network-bluetooth": "network-bluetooth", "network-bluetooth-activated": "network-bluetooth-activated"},
+    "osd": {n: n for n in ("osd-duplicate", "osd-sbs-left", "osd-sbs-sright", "osd-shutd-laptop", "osd-shutd-screen")},
+    "computer": {"computer-laptop": "computer-laptop"},
+    "media": {"media-playback-playing": "media-playback-start", "media-playback-paused": "media-playback-pause",
+              "media-playback-stopped": "media-playback-stop"},
     "kdeconnect": {"kdeconnect": "kdeconnect"},
     "klipper": {"klipper": "edit-paste"},
     "notification": {"notification-inactive": "notification-inactive", "notification-active": "notification-inactive",
@@ -1053,10 +1071,16 @@ def build_plasma_style(p):
         write(os.path.join(out, "icons", fname + ".svg"), plasma_icons_svg(ids, p))
 
     for rel, r, alpha, border, margins, borders, shadow in frames:
-        # translucent: used when KWin blur is on; root and opaque/: solid
+        # translucent: used when KWin blur is on; root and opaque/: solid. solid/ is asked for by name:
+        # the bar when it turns opaque (a maximised window), Plasma's menus, combo box lists and
+        # tooltips; without it those fell back to Breeze's frames
         write(os.path.join(out, "translucent", rel), frame_svg(r, alpha, border, margins, borders, shadow))
-        write(os.path.join(out, rel), frame_svg(r, 1.0, border, margins, borders, shadow))
-        write(os.path.join(out, "opaque", rel), frame_svg(r, 1.0, border, margins, borders, shadow))
+        for sub in ("", "opaque"):
+            write(os.path.join(out, sub, rel), frame_svg(r, 1.0, border, margins, borders, shadow))
+        # solid/widgets/tooltip is drawn inside a window by PC3 menus, combo box lists and tooltips,
+        # with its "shadow" frame round it: KWin's shadow pieces showed there as dark corner squares
+        solid_shadow = None if rel == "widgets/tooltip.svg" else shadow
+        write(os.path.join(out, "solid", rel), frame_svg(r, 1.0, border, margins, borders, solid_shadow))
 
 
 # --------------------------------------------------------------------------

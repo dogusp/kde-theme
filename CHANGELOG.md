@@ -6,6 +6,23 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-13
+
+### Fixed
+- Plasma's menus, combo box lists and tooltips drawn inside a popup, and the bar when it turns
+  opaque, asked for `solid/` frames we did not ship and got Breeze's; they get ours. Their
+  "shadow" frame drew our popup frame a second time around the first.
+- A sweep for Breeze files read while using the desktop found more Breeze icons, now drawn in our
+  style: battery levels and charging (with the named levels; the power profile badge on them is
+  dropped), media controls, the network popup's disconnect, airplane mode, Wi-Fi and mobile
+  toggles, the display layout modes, the laptop, password, eject, globe, download, overflow "⋯",
+  busy spinner, error and warning emblems, and a few editor actions (run, code block, table,
+  paste in place, encrypted document, preview, window, question).
+- The same sweep across System Settings, Dolphin, Konsole, Kate, Ark and Discover: Bluetooth (tray and
+  Plasma style), Caps Lock, TV, the read-only and information emblems, new/open/export/import/share
+  document, zoom, full screen, bookmark, open link, attachment, Ark's archive actions, sidebar, text
+  selection, notifications, help, fingerprint and the other-applications category.
+
 ## [0.7.0] - 2026-12-13
 
 ### Fixed
