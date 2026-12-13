@@ -6,6 +6,8 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-13
+
 ### Added
 - Session icons in the theme's line style for the login, lock and logout screens: sleep, restart,
   shut down, log out, lock, switch user, another user and cancel.
