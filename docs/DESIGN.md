@@ -120,6 +120,9 @@ Accept these unless the user asks otherwise. Each was probed.
   upstream, the app just needs reopening.
 - Union's dial handle size; the lock screen's QML (`WallpaperFader` brightens 1.6x in light);
   the logout screen and OSDs (shell package).
+- At scale 2.0 one device pixel next to the window outline is a shade lighter than the shadow beyond it
+  (KWin filters the shadow texture at the frame's edge; absent at 1.0, lost in the outline's antialiasing
+  at 1.5). Not reachable from the decoration's SVG.
 
 ## 9. Quality checklist
 

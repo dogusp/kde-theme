@@ -24,6 +24,11 @@ All notable changes to this project are written down here. The format follows
   the theme's decoration; `--uninstall` restores the previous value.
 
 ### Fixed
+- The window shadow had a lighter notch at each bottom corner, where the side's falloff met the
+  corner's round one a few pixels too early (seen at scales 1.0 and 2.0). The side falloff now runs
+  down to the corner's centre.
+- Dolphin's "Close" (split view) button showed Breeze's icon with a red cross; `view-left-close` and
+  `view-right-close` are now drawn in the theme's line style.
 Found by installing on a new, empty account exactly as the README says, then uninstalling:
 - The Konsole step failed when no Konsole was running (a fresh login): an empty search counted
   as an error.

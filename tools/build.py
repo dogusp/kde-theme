@@ -1242,8 +1242,22 @@ def decoration_svg(p):
                 if row != 1 and col != 1:
                     cx = sx0 + R if col == 0 else sx1 - R
                     cy = sy0 + R if row == 0 else sy1 - R
+                    # a bottom corner piece starts where the window's corner does, `drop` above the
+                    # shadow's: that strip continues the side piece (its straight gradient, solid
+                    # under the window), and only below it does the round falloff start. A radial
+                    # fill there was lighter than the side and left a seam at the corner (seen at 1.0
+                    # and 2.0, 2026-12-13).
+                    ry0 = y0
+                    if row == 2 and cy > y0:
+                        side_x, side_w = (x0, sx0 - x0) if col == 0 else (sx1, x1 - sx1)
+                        under_x, under_w = (sx0, x1 - sx0) if col == 0 else (x0, sx1 - x0)
+                        el.append('<rect x="%d" y="%d" width="%d" height="%d" fill="url(#%s_%s)"/>'
+                                  % (side_x, y0, side_w, cy - y0, sid, "l" if col == 0 else "r"))
+                        el.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#000" fill-opacity="%.3f"/>'
+                                  % (under_x, y0, under_w, cy - y0, alpha))
+                        ry0 = cy
                     el.append('<rect x="%d" y="%d" width="%d" height="%d" fill="url(#%s_c)" transform="translate(%d %d)" />'
-                              % (x0 - cx, y0 - cy, x1 - x0, y1 - y0, sid, cx, cy))
+                              % (x0 - cx, ry0 - cy, x1 - x0, y1 - ry0, sid, cx, cy))
                 if row == 1 and col != 1:
                     # the drop puts the shadow's straight edge under the top corner pieces' reach;
                     # between shadow and body, side pieces only hold the plain gradient
