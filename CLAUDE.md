@@ -277,6 +277,10 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   accent line under the open tab in Plasma's popups out of place, and the theme had three tab looks).
   No accent on any tab: page tabs fill like a pressed button, document tabs are floating chips in the
   view colour with a hairline frame (Union, Konsole, GTK, VS Code, JetBrains alike).
+- **File type icons: one colour, the glyph tells** (2026-12-13, option A of the file type canvas):
+  Dolphin and the desktop showed Breeze's coloured documents. One page shape in the line style, a
+  glyph for the kind (code, script, image, archive, document, ...); every name Breeze ships is sorted
+  into 27 kinds. Desktop folders (`inode-directory`) take our folder.
 - **Status colours differ in lightness** (2026-12-12, option B of the status canvas): the three sat at
   nearly one lightness and merged for red-green colour blindness (light variant: 0.1 L* apart). Same
   hues, spread: dark `positive #36c888`, `neutral #feca6e`, `negative #f15e5f`; light `#20905c`,

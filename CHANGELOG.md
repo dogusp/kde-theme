@@ -6,14 +6,23 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-13
+
 ### Changed
 - Tabs speak one language with the buttons, everywhere: no accent line. The open tab in Plasma's
   popups (calendar, Audio Volume) and in settings dialogs fills like a pressed button; document tabs
   (Dolphin, Kate, Konsole, GTK, VS Code, JetBrains) are chips floating in the tab bar, the open one in
   the view colour with a hairline frame. The marker behind an open bar widget is the same fill, kept
   clear of the bar's edges.
+- A changed icon set restarts the shell once: the desktop kept the icons it had drawn.
 
 ### Added
+- File type icons, drawn in the theme's line style: one page shape with a glyph for the kind (code,
+  script, markdown, text, document, spreadsheet, presentation, drawing, image, audio, video, archive,
+  package, disc image, database, font, executable, certificate, encrypted, mail, calendar, contact,
+  ...). Every file type name Breeze ships maps to one of them, so Dolphin and the desktop no longer
+  show Breeze's coloured documents; desktop folders take our folder too. In the light variant their
+  fill is opaque, so they read on the desktop's dark wallpaper.
 - `./install.sh --doctor`: after a Fedora or Plasma update, checks what of the theme still holds and
   says what to run: Union's CSS format, Aurorae, the settings an install chose, installed files
   against the checkout, Breeze Plasma style parts we do not ship (`src/doctor/breeze-style-unshipped.txt`

@@ -1115,6 +1115,7 @@ def build_icons(p):
              "{{bg}}": c["bg1"], "{{negative}}": c["negative"], "{{neutral}}": c["neutral"],
              "{{positive}}": c["positive"]}
     dirs = []
+    aliases = []
     for root, _, files in os.walk(src):
         rel = os.path.relpath(root, src).replace(os.sep, "/")
         svgs = sorted(f for f in files if f.endswith(".svg"))
@@ -1127,21 +1128,37 @@ def build_icons(p):
             for k, v in subst.items():
                 text = text.replace(k, v)
             write(os.path.join(out, rel, fname), text)
-        # aliases: "alias.svg -> target.svg" lines in ALIASES
+        # aliases: "alias.svg -> target.svg" lines in ALIASES; the target may be in another context
+        # ("../places/folder.svg"), so they are copied once every source is written
         alias_file = os.path.join(root, "ALIASES")
         if os.path.exists(alias_file):
             with open(alias_file, encoding="utf-8") as f:
                 for line in f:
                     line = line.strip()
-                    if not line or line.startswith("#"):
-                        continue
-                    alias, target = [s.strip() for s in line.split("->")]
-                    with open(os.path.join(out, rel, target), encoding="utf-8") as f:
-                        text = f.read()
-                    if "-symbolic" in alias:
-                        # symbolic means monochrome: lines and status badges, no duotone fill
-                        text = re.sub(r'<[^>]*fill-opacity="0\.30"[^>]*/>\s*', "", text)
-                    write(os.path.join(out, rel, alias), text)
+                    if line and not line.startswith("#"):
+                        aliases.append((rel, *[s.strip() for s in line.split("->")]))
+    for rel, alias, target in aliases:
+        with open(os.path.normpath(os.path.join(out, rel, target)), encoding="utf-8") as f:
+            text = f.read()
+        if "-symbolic" in alias:
+            # symbolic means monochrome: lines and status badges, no duotone fill
+            text = re.sub(r'<[^>]*fill-opacity="0\.30"[^>]*/>\s*', "", text)
+        write(os.path.join(out, rel, alias), text)
+    # Light variant: file and folder icons also sit on the desktop, which keeps the dark wallpaper in
+    # both variants; a see-through page there drew dark lines on a dark ground. Their soft fill is made
+    # opaque in the very colour it shows over a view (the accent at 0.30 over bg2), so Dolphin looks
+    # the same and the desktop gets a pale sheet. Symbolic copies have no fill left to change.
+    if p["variant"] == "light":
+        solid = mix(c["bg2"], c["accent"], 0.30)
+        for ctx in ("mimetypes", "places"):
+            d = os.path.join(out, "scalable", ctx)
+            for fname in sorted(os.listdir(d)) if os.path.isdir(d) else ():
+                if "-symbolic" in fname:
+                    continue
+                path = os.path.join(d, fname)
+                with open(path, encoding="utf-8") as f:
+                    text = f.read()
+                write(path, text.replace('fill="%s" fill-opacity="0.30"' % c["accent"], 'fill="%s"' % solid))
     # window buttons drawn by apps themselves (Firefox, GTK header bars) ask the icon theme for these;
     # they take the same glyphs as our Aurorae buttons (as filled outlines, see DECO_GLYPHS_FILLED), so every title bar has one set of buttons
     # Aurorae draws them in `muted`; the icon loader repaints ColorScheme-Text in the text colour, so

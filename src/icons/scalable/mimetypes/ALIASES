@@ -1,0 +1,553 @@
+# alias -> source (copied at build time). Every file type name Breeze ships (Plasma 6.8, 2026-12-13),
+# sorted into the kinds drawn here: one page shape, a glyph saying the kind (option A of the file
+# type canvas). A name Breeze adds later falls back to Breeze until it is listed here
+# (./install.sh --doctor names new ones).
+
+# application-certificate
+application-pkcs12.svg -> application-certificate.svg
+application-pkcs7-mime.svg -> application-certificate.svg
+application-pkcs7-signature.svg -> application-certificate.svg
+application-pkix-cerl.svg -> application-certificate.svg
+application-pkix-cert.svg -> application-certificate.svg
+application-x-cisco-vpn-settings.svg -> application-certificate.svg
+application-x-openvpn-profile.svg -> application-certificate.svg
+application-x-pem-key.svg -> application-certificate.svg
+application-x-pkcs12.svg -> application-certificate.svg
+application-x-pkcs7-certificates.svg -> application-certificate.svg
+application-x-x509-ca-cert.svg -> application-certificate.svg
+application-x-x509-user-cert.svg -> application-certificate.svg
+
+# application-json
+application-toml.svg -> application-json.svg
+
+# application-x-archive
+application-gzip.svg -> application-x-archive.svg
+application-mac-binhex40.svg -> application-x-archive.svg
+application-vnd.rar.svg -> application-x-archive.svg
+application-x-7z-compressed.svg -> application-x-archive.svg
+application-x-ace.svg -> application-x-archive.svg
+application-x-ar.svg -> application-x-archive.svg
+application-x-arc.svg -> application-x-archive.svg
+application-x-arj.svg -> application-x-archive.svg
+application-x-bzip.svg -> application-x-archive.svg
+application-x-bzip-compressed-tar.svg -> application-x-archive.svg
+application-x-compress.svg -> application-x-archive.svg
+application-x-compressed-tar.svg -> application-x-archive.svg
+application-x-cpio.svg -> application-x-archive.svg
+application-x-gzip.svg -> application-x-archive.svg
+application-x-lha.svg -> application-x-archive.svg
+application-x-lzma-compressed-tar.svg -> application-x-archive.svg
+application-x-lzop.svg -> application-x-archive.svg
+application-x-macbinary.svg -> application-x-archive.svg
+application-x-mimearchive.svg -> application-x-archive.svg
+application-x-rar.svg -> application-x-archive.svg
+application-x-tar.svg -> application-x-archive.svg
+application-x-tarz.svg -> application-x-archive.svg
+application-x-tzo.svg -> application-x-archive.svg
+application-x-xz-compressed-tar.svg -> application-x-archive.svg
+application-x-zoo.svg -> application-x-archive.svg
+application-zip.svg -> application-x-archive.svg
+
+# application-x-cd-image
+application-vnd.efi.iso.svg -> application-x-cd-image.svg
+application-vnd.squashfs.svg -> application-x-cd-image.svg
+application-x-apple-diskimage.svg -> application-x-cd-image.svg
+application-x-compressed-iso.svg -> application-x-cd-image.svg
+application-x-cue.svg -> application-x-cd-image.svg
+application-x-iso.svg -> application-x-cd-image.svg
+application-x-iso9660-appimage.svg -> application-x-cd-image.svg
+application-x-k3b.svg -> application-x-cd-image.svg
+application-x-ms-wim.svg -> application-x-cd-image.svg
+application-x-qemu-disk.svg -> application-x-cd-image.svg
+application-x-raw-disk-image.svg -> application-x-cd-image.svg
+application-x-vdi-disk.svg -> application-x-cd-image.svg
+virtualbox-hdd.svg -> application-x-cd-image.svg
+virtualbox-ova.svg -> application-x-cd-image.svg
+virtualbox-ovf.svg -> application-x-cd-image.svg
+virtualbox-vbox.svg -> application-x-cd-image.svg
+virtualbox-vbox-extpack.svg -> application-x-cd-image.svg
+virtualbox-vdi.svg -> application-x-cd-image.svg
+virtualbox-vhd.svg -> application-x-cd-image.svg
+virtualbox-vmdk.svg -> application-x-cd-image.svg
+
+# application-x-desktop
+application-x-godot-project.svg -> application-x-desktop.svg
+application-x-kcsrc.svg -> application-x-desktop.svg
+
+# application-x-executable
+application-vnd.nintendo.snes.rom.svg -> application-x-executable.svg
+application-x-gameboy-rom.svg -> application-x-executable.svg
+application-x-gamecube-rom.svg -> application-x-executable.svg
+application-x-gba-rom.svg -> application-x-executable.svg
+application-x-java-applet.svg -> application-x-executable.svg
+application-x-ms-dos-executable.svg -> application-x-executable.svg
+application-x-msdownload.svg -> application-x-executable.svg
+application-x-n64-rom.svg -> application-x-executable.svg
+application-x-nes-rom.svg -> application-x-executable.svg
+application-x-nintendo-ds-rom.svg -> application-x-executable.svg
+application-x-python-bytecode.svg -> application-x-executable.svg
+application-x-sharedlib.svg -> application-x-executable.svg
+
+# application-x-mswinurl
+application-x-kexiproject-shortcut.svg -> application-x-mswinurl.svg
+application-x-ms-shortcut.svg -> application-x-mswinurl.svg
+application-x-smb-server.svg -> application-x-mswinurl.svg
+application-x-smb-workgroup.svg -> application-x-mswinurl.svg
+
+# application-x-partial-download
+application-x-bittorrent.svg -> application-x-partial-download.svg
+application-x-kgetlist.svg -> application-x-partial-download.svg
+application-x-nzb.svg -> application-x-partial-download.svg
+
+# application-x-shellscript
+application-x-awk.svg -> application-x-shellscript.svg
+application-x-executable-script.svg -> application-x-shellscript.svg
+application-x-m4.svg -> application-x-shellscript.svg
+text-x-generic.svapplication-x-awk.svg -> application-x-shellscript.svg
+text-x-script.svg -> application-x-shellscript.svg
+text-x-shellscript.svg -> application-x-shellscript.svg
+
+# application-x-sqlite3
+application-sql.svg -> application-x-sqlite3.svg
+application-vnd.ms-access.svg -> application-x-sqlite3.svg
+application-vnd.oasis.opendocument.database.svg -> application-x-sqlite3.svg
+application-vnd.sqlite3.svg -> application-x-sqlite3.svg
+application-x-kexi-connectiondata.svg -> application-x-sqlite3.svg
+application-x-kexiproject-sqlite.svg -> application-x-sqlite3.svg
+application-x-kexiproject-sqlite2.svg -> application-x-sqlite3.svg
+application-x-kexiproject-sqlite3.svg -> application-x-sqlite3.svg
+application-x-rdata.svg -> application-x-sqlite3.svg
+application-x-sqlite2.svg -> application-x-sqlite3.svg
+libreoffice-database.svg -> application-x-sqlite3.svg
+libreoffice-oasis-database.svg -> application-x-sqlite3.svg
+text-x-sql.svg -> application-x-sqlite3.svg
+
+# audio-x-generic
+application-ogg.svg -> audio-x-generic.svg
+application-x-audacity-project.svg -> audio-x-generic.svg
+application-x-cda.svg -> audio-x-generic.svg
+application-x-it87.svg -> audio-x-generic.svg
+audio-ac3.svg -> audio-x-generic.svg
+audio-flac.svg -> audio-x-generic.svg
+audio-midi.svg -> audio-x-generic.svg
+audio-mp2.svg -> audio-x-generic.svg
+audio-mp3.svg -> audio-x-generic.svg
+audio-mp4.svg -> audio-x-generic.svg
+audio-mpeg.svg -> audio-x-generic.svg
+audio-ogg.svg -> audio-x-generic.svg
+audio-prs.sid.svg -> audio-x-generic.svg
+audio-vnd.rn-realvideo.svg -> audio-x-generic.svg
+audio-vnd.wave.svg -> audio-x-generic.svg
+audio-x-adpcm.svg -> audio-x-generic.svg
+audio-x-aiff.svg -> audio-x-generic.svg
+audio-x-flac.svg -> audio-x-generic.svg
+audio-x-flac+ogg.svg -> audio-x-generic.svg
+audio-x-monkey.svg -> audio-x-generic.svg
+audio-x-mp2.svg -> audio-x-generic.svg
+audio-x-mpeg.svg -> audio-x-generic.svg
+audio-x-speex+ogg.svg -> audio-x-generic.svg
+audio-x-vorbis+ogg.svg -> audio-x-generic.svg
+audio-x-wav.svg -> audio-x-generic.svg
+audiobook.svg -> audio-x-generic.svg
+
+# encrypted
+application-pgp.svg -> encrypted.svg
+application-pgp-encrypted.svg -> encrypted.svg
+application-pgp-keys.svg -> encrypted.svg
+application-pgp-signature.svg -> encrypted.svg
+application-vnd.kde.kleopatra.keygroup.svg -> encrypted.svg
+
+# font-x-generic
+application-x-font-afm.svg -> font-x-generic.svg
+application-x-font-bdf.svg -> font-x-generic.svg
+application-x-font-otf.svg -> font-x-generic.svg
+application-x-font-pcf.svg -> font-x-generic.svg
+application-x-font-snf.svg -> font-x-generic.svg
+application-x-font-ttf.svg -> font-x-generic.svg
+application-x-font-ttx.svg -> font-x-generic.svg
+application-x-font-type1.svg -> font-x-generic.svg
+font-otf.svg -> font-x-generic.svg
+font-ttf.svg -> font-x-generic.svg
+fonts-package.svg -> font-x-generic.svg
+
+# image-x-generic
+application-dicom.svg -> image-x-generic.svg
+application-illustrator.svg -> image-x-generic.svg
+application-vnd.iccprofile.svg -> image-x-generic.svg
+application-vnd.oasis.opendocument.image.svg -> image-x-generic.svg
+application-x-blender.svg -> image-x-generic.svg
+application-x-kontour.svg -> image-x-generic.svg
+application-x-krita.svg -> image-x-generic.svg
+application-x-sif.svg -> image-x-generic.svg
+application-x-tgif.svg -> image-x-generic.svg
+application-x-wmf.svg -> image-x-generic.svg
+image-bmp.svg -> image-x-generic.svg
+image-gif.svg -> image-x-generic.svg
+image-ico.svg -> image-x-generic.svg
+image-jpeg.svg -> image-x-generic.svg
+image-jpeg2000.svg -> image-x-generic.svg
+image-png.svg -> image-x-generic.svg
+image-svg+xml.svg -> image-x-generic.svg
+image-svg+xml-compressed.svg -> image-x-generic.svg
+image-tiff.svg -> image-x-generic.svg
+image-vnd.dgn.svg -> image-x-generic.svg
+image-vnd.djvu.svg -> image-x-generic.svg
+image-vnd.dwg.svg -> image-x-generic.svg
+image-vnd.microsoft.icon.svg -> image-x-generic.svg
+image-x-adobe-dng.svg -> image-x-generic.svg
+image-x-compressed-xcf.svg -> image-x-generic.svg
+image-x-emf.svg -> image-x-generic.svg
+image-x-eps.svg -> image-x-generic.svg
+image-x-ico.svg -> image-x-generic.svg
+image-x-icon.svg -> image-x-generic.svg
+image-x-krita.svg -> image-x-generic.svg
+image-x-portable-bitmap.svg -> image-x-generic.svg
+image-x-psd.svg -> image-x-generic.svg
+image-x-psdimage-x-psd.svg -> image-x-generic.svg
+image-x-svg+xml.svg -> image-x-generic.svg
+image-x-tga.svg -> image-x-generic.svg
+image-x-vnd.trolltech.qpicture.svg -> image-x-generic.svg
+image-x-win-bitmap.svg -> image-x-generic.svg
+image-x-win-bmp.svg -> image-x-generic.svg
+image-x-wmf.svg -> image-x-generic.svg
+image-x-xcf.svg -> image-x-generic.svg
+image-x-xfig.svg -> image-x-generic.svg
+
+# message-rfc822
+application-msoutlook.svg -> message-rfc822.svg
+application-vnd.stardivision.mail.svg -> message-rfc822.svg
+message.svg -> message-rfc822.svg
+message-news.svg -> message-rfc822.svg
+message-partial.svg -> message-rfc822.svg
+message-x-gnu-rmail.svg -> message-rfc822.svg
+
+# package-x-generic
+android-package-archive.svg -> package-x-generic.svg
+apple-vnd.apple.pkpasses.svg -> package-x-generic.svg
+application-vnd.android.app-bundle.svg -> package-x-generic.svg
+application-vnd.android.package-archive.svg -> package-x-generic.svg
+application-vnd.appimage.svg -> package-x-generic.svg
+application-vnd.apple.pkpass.svg -> package-x-generic.svg
+application-vnd.apple.pkpasses.svg -> package-x-generic.svg
+application-vnd.debian.binary-package.svg -> package-x-generic.svg
+application-vnd.flatpak.ref.svg -> package-x-generic.svg
+application-vnd.openofficeorg.extension.svg -> package-x-generic.svg
+application-vnd.snap.svg -> package-x-generic.svg
+application-x-deb.svg -> package-x-generic.svg
+application-x-jar.svg -> package-x-generic.svg
+application-x-java-archive.svg -> package-x-generic.svg
+application-x-pak.svg -> package-x-generic.svg
+application-x-plasma.svg -> package-x-generic.svg
+application-x-rpm.svg -> package-x-generic.svg
+application-x-source-rpm.svg -> package-x-generic.svg
+application-x-theme.svg -> package-x-generic.svg
+application-x-xpinstall.svg -> package-x-generic.svg
+application-x-xz-pkg.svg -> package-x-generic.svg
+libreoffice-extension.svg -> package-x-generic.svg
+
+# text-html
+application-atom+xml.svg -> text-html.svg
+application-javascript.svg -> text-html.svg
+application-relaxng.svg -> text-html.svg
+application-rss+xml.svg -> text-html.svg
+application-vnd.nokia.xml.qt.resource.svg -> text-html.svg
+application-x-gdscript.svg -> text-html.svg
+application-x-godot-resource.svg -> text-html.svg
+application-x-godot-scene.svg -> text-html.svg
+application-x-godot-shader.svg -> text-html.svg
+application-x-java.svg -> text-html.svg
+application-x-javascript.svg -> text-html.svg
+application-x-perl.svg -> text-html.svg
+application-x-php.svg -> text-html.svg
+application-x-root.svg -> text-html.svg
+application-x-ruby.svg -> text-html.svg
+application-xhtml+xml.svg -> text-html.svg
+application-xml.svg -> text-html.svg
+application-xsd.svg -> text-html.svg
+application-xslt+xml.svg -> text-html.svg
+text-csharp.svg -> text-html.svg
+text-css.svg -> text-html.svg
+text-directory.svg -> text-html.svg
+text-dockerfile.svg -> text-html.svg
+text-enriched.svg -> text-html.svg
+text-fortran.svg -> text-html.svg
+text-javascript.svg -> text-html.svg
+text-rdf.svg -> text-html.svg
+text-rdf+xml.svg -> text-html.svg
+text-rust.svg -> text-html.svg
+text-sgml.svg -> text-html.svg
+text-vnd.abc.svg -> text-html.svg
+text-vnd.kde.kcrash-report.svg -> text-html.svg
+text-vnd.trolltech.linguist.svg -> text-html.svg
+text-vnd.typst.svg -> text-html.svg
+text-vnd.wap.wml.svg -> text-html.svg
+text-vtt.svg -> text-html.svg
+text-wiki.svg -> text-html.svg
+text-x-adasrc.svg -> text-html.svg
+text-x-apport.svg -> text-html.svg
+text-x-bibtex.svg -> text-html.svg
+text-x-c++hdr.svg -> text-html.svg
+text-x-c++src.svg -> text-html.svg
+text-x-chdr.svg -> text-html.svg
+text-x-cmake.svg -> text-html.svg
+text-x-csharp.svg -> text-html.svg
+text-x-csrc.svg -> text-html.svg
+text-x-dtd.svg -> text-html.svg
+text-x-fortran.svg -> text-html.svg
+text-x-go.svg -> text-html.svg
+text-x-haskell.svg -> text-html.svg
+text-x-hex.svg -> text-html.svg
+text-x-java.svg -> text-html.svg
+text-x-java-source.svg -> text-html.svg
+text-x-javascript.svg -> text-html.svg
+text-x-kotlin.svg -> text-html.svg
+text-x-ldif.svg -> text-html.svg
+text-x-lilypond.svg -> text-html.svg
+text-x-lua.svg -> text-html.svg
+text-x-makefile.svg -> text-html.svg
+text-x-microdvd.svg -> text-html.svg
+text-x-mpsub.svg -> text-html.svg
+text-x-nim.svg -> text-html.svg
+text-x-objchdr.svg -> text-html.svg
+text-x-objcsrc.svg -> text-html.svg
+text-x-opml.svg -> text-html.svg
+text-x-opml+xml.svg -> text-html.svg
+text-x-pascal.svg -> text-html.svg
+text-x-po.svg -> text-html.svg
+text-x-python.svg -> text-html.svg
+text-x-python2.svg -> text-html.svg
+text-x-python3.svg -> text-html.svg
+text-x-qml.svg -> text-html.svg
+text-x-r.svg -> text-html.svg
+text-x-rpm-spec.svg -> text-html.svg
+text-x-rust.svg -> text-html.svg
+text-x-sass.svg -> text-html.svg
+text-x-scala.svg -> text-html.svg
+text-x-scss.svg -> text-html.svg
+text-x-ssa.svg -> text-html.svg
+text-x-subviewer.svg -> text-html.svg
+text-x-tcl.svg -> text-html.svg
+text-x-tex.svg -> text-html.svg
+text-x-texinfo.svg -> text-html.svg
+text-x-xslfo.svg -> text-html.svg
+text-xmcd.svg -> text-html.svg
+text-xml.svg -> text-html.svg
+
+# text-markdown
+text-x-markdown.svg -> text-markdown.svg
+
+# text-x-generic
+application-x-sami.svg -> text-x-generic.svg
+application-x-srt.svg -> text-x-generic.svg
+application-x-srtrip.svg -> text-x-generic.svg
+application-x-subrip.svg -> text-x-generic.svg
+text-plain.svg -> text-x-generic.svg
+text-x-authors.svg -> text-x-generic.svg
+text-x-changelog.svg -> text-x-generic.svg
+text-x-copying.svg -> text-x-generic.svg
+text-x-credits.svg -> text-x-generic.svg
+text-x-install.svg -> text-x-generic.svg
+text-x-katefilelist.svg -> text-x-generic.svg
+text-x-log.svg -> text-x-generic.svg
+text-x-nfo.svg -> text-x-generic.svg
+text-x-plain.svg -> text-x-generic.svg
+text-x-readme.svg -> text-x-generic.svg
+
+# unknown
+application-octet-stream.svg -> unknown.svg
+application-x-core.svg -> unknown.svg
+application-x-object.svg -> unknown.svg
+application-x-trash.svg -> unknown.svg
+application-x-zerosize.svg -> unknown.svg
+none.svg -> unknown.svg
+x-kde-nsplugin-generated.svg -> unknown.svg
+
+# video-x-generic
+application-vnd.rn-realmedia.svg -> video-x-generic.svg
+application-x-flash-video.svg -> video-x-generic.svg
+application-x-kdenlive.svg -> video-x-generic.svg
+application-x-kdenlivetitle.svg -> video-x-generic.svg
+application-x-mplayer2.svg -> video-x-generic.svg
+application-x-shockwave-flash.svg -> video-x-generic.svg
+audio-vn.rn-realmedia.svg -> video-x-generic.svg
+podcast.svg -> video-x-generic.svg
+uri-mms.svg -> video-x-generic.svg
+uri-mmst.svg -> video-x-generic.svg
+uri-pnm.svg -> video-x-generic.svg
+uri-rtspt.svg -> video-x-generic.svg
+uri-rtspu.svg -> video-x-generic.svg
+video-mlt-playlist.svg -> video-x-generic.svg
+video-mp2t.svg -> video-x-generic.svg
+video-mp4.svg -> video-x-generic.svg
+video-vivo.svg -> video-x-generic.svg
+video-vnd.rn-realvideo.svg -> video-x-generic.svg
+video-wavelet.svg -> video-x-generic.svg
+video-webm.svg -> video-x-generic.svg
+video-x-anim.svg -> video-x-generic.svg
+video-x-flic.svg -> video-x-generic.svg
+video-x-flv.svg -> video-x-generic.svg
+video-x-google-vlc-plugin.svg -> video-x-generic.svg
+video-x-javafx.svg -> video-x-generic.svg
+video-x-matroska.svg -> video-x-generic.svg
+video-x-mng.svg -> video-x-generic.svg
+video-x-ms-wmp.svg -> video-x-generic.svg
+video-x-ms-wmv.svg -> video-x-generic.svg
+video-x-msvideo.svg -> video-x-generic.svg
+video-x-ogm+ogg.svg -> video-x-generic.svg
+video-x-theora+ogg.svg -> video-x-generic.svg
+video-x-wmv.svg -> video-x-generic.svg
+x-media-podcast.svg -> video-x-generic.svg
+
+# x-office-calendar
+text-calendar.svg -> x-office-calendar.svg
+text-vcalendar.svg -> x-office-calendar.svg
+
+# x-office-contact
+text-x-vcard.svg -> x-office-contact.svg
+x-mail-distribution-list.svg -> x-office-contact.svg
+x-office-address-book.svg -> x-office-contact.svg
+
+# x-office-document
+application-epub+zip.svg -> x-office-document.svg
+application-mathml+xml.svg -> x-office-document.svg
+application-msonenote.svg -> x-office-document.svg
+application-msword.svg -> x-office-document.svg
+application-msword-template.svg -> x-office-document.svg
+application-pdf.svg -> x-office-document.svg
+application-postscript.svg -> x-office-document.svg
+application-rtf.svg -> x-office-document.svg
+application-sxw.svg -> x-office-document.svg
+application-vnd.ms-infopath.svg -> x-office-document.svg
+application-vnd.ms-publisher.svg -> x-office-document.svg
+application-vnd.ms-word.svg -> x-office-document.svg
+application-vnd.ms-word.document.macroenabled.12.svg -> x-office-document.svg
+application-vnd.ms-word.template.macroenabled.12.svg -> x-office-document.svg
+application-vnd.oasis.opendocument.formula.svg -> x-office-document.svg
+application-vnd.oasis.opendocument.formula-template.svg -> x-office-document.svg
+application-vnd.oasis.opendocument.text.svg -> x-office-document.svg
+application-vnd.oasis.opendocument.text-master.svg -> x-office-document.svg
+application-vnd.oasis.opendocument.text-template.svg -> x-office-document.svg
+application-vnd.oasis.opendocument.web-template.svg -> x-office-document.svg
+application-vnd.openxmlformats-officedocument.wordprocessingml.document.svg -> x-office-document.svg
+application-vnd.stardivision.math.svg -> x-office-document.svg
+application-vnd.sun.xml.math.svg -> x-office-document.svg
+application-vnd.sun.xml.writer.svg -> x-office-document.svg
+application-vnd.sun.xml.writer.global.svg -> x-office-document.svg
+application-vnd.sun.xml.writer.template.svg -> x-office-document.svg
+application-vnd.wordperfect.svg -> x-office-document.svg
+application-wps-office.doc.svg -> x-office-document.svg
+application-wps-office.docx.svg -> x-office-document.svg
+application-wps-office.dot.svg -> x-office-document.svg
+application-wps-office.dotx.svg -> x-office-document.svg
+application-x-abiword.svg -> x-office-document.svg
+application-x-applix-word.svg -> x-office-document.svg
+application-x-bzdvi.svg -> x-office-document.svg
+application-x-chm.svg -> x-office-document.svg
+application-x-fictionbook+xml.svg -> x-office-document.svg
+application-x-gettext-translation.svg -> x-office-document.svg
+application-x-gzdvi.svg -> x-office-document.svg
+application-x-gzpostscript.svg -> x-office-document.svg
+application-x-kformula.svg -> x-office-document.svg
+application-x-kvtml.svg -> x-office-document.svg
+application-x-kword.svg -> x-office-document.svg
+application-x-lyx.svg -> x-office-document.svg
+application-x-mswrite.svg -> x-office-document.svg
+application-x-troff-man.svg -> x-office-document.svg
+application-x-xliff.svg -> x-office-document.svg
+application-x-zip-compressed-fb2.svg -> x-office-document.svg
+libreoffice-formula.svg -> x-office-document.svg
+libreoffice-master-document.svg -> x-office-document.svg
+libreoffice-oasis-formula.svg -> x-office-document.svg
+libreoffice-oasis-master-document.svg -> x-office-document.svg
+libreoffice-oasis-text.svg -> x-office-document.svg
+libreoffice-oasis-text-template.svg -> x-office-document.svg
+libreoffice-oasis-web-template.svg -> x-office-document.svg
+libreoffice-text.svg -> x-office-document.svg
+libreoffice-text-template.svg -> x-office-document.svg
+odf.svg -> x-office-document.svg
+text-rtf.svg -> x-office-document.svg
+text-troff.svg -> x-office-document.svg
+text-x-gettext-translation.svg -> x-office-document.svg
+viewbib.svg -> x-office-document.svg
+viewdvi.svg -> x-office-document.svg
+viewhtml.svg -> x-office-document.svg
+viewpdf.svg -> x-office-document.svg
+viewps.svg -> x-office-document.svg
+vnd.ms-publisher.svg -> x-office-document.svg
+
+# x-office-drawing
+application-vnd.google-earth.kml+xml.svg -> x-office-drawing.svg
+application-vnd.oasis.opendocument.draw.template.svg -> x-office-drawing.svg
+application-vnd.oasis.opendocument.drawing.svg -> x-office-drawing.svg
+application-vnd.oasis.opendocument.drawing.template.svg -> x-office-drawing.svg
+application-vnd.oasis.opendocument.graphics.svg -> x-office-drawing.svg
+application-vnd.scribus.svg -> x-office-drawing.svg
+application-vnd.stardivision.draw.svg -> x-office-drawing.svg
+application-vnd.sun.xml.draw.svg -> x-office-drawing.svg
+application-vnd.sun.xml.draw.template.svg -> x-office-drawing.svg
+application-vnd.visio.svg -> x-office-drawing.svg
+application-x-designer.svg -> x-office-drawing.svg
+application-x-egon.svg -> x-office-drawing.svg
+application-x-kplato.svg -> x-office-drawing.svg
+application-x-marble.svg -> x-office-drawing.svg
+application-x-qet-element.svg -> x-office-drawing.svg
+application-x-qet-project.svg -> x-office-drawing.svg
+application-xmind.svg -> x-office-drawing.svg
+libreoffice-drawing.svg -> x-office-drawing.svg
+libreoffice-drawing-template.svg -> x-office-drawing.svg
+libreoffice-oasis-drawing.svg -> x-office-drawing.svg
+libreoffice-oasis-drawing-template.svg -> x-office-drawing.svg
+
+# x-office-presentation
+application-vnd.ms-powerpoint.svg -> x-office-presentation.svg
+application-vnd.ms-powerpoint.addin.macroenabled.12.svg -> x-office-presentation.svg
+application-vnd.ms-powerpoint.presentation.macroenabled.12.svg -> x-office-presentation.svg
+application-vnd.ms-powerpoint.slide.macroenabled.12.svg -> x-office-presentation.svg
+application-vnd.ms-powerpoint.slideshow.macroenabled.12.svg -> x-office-presentation.svg
+application-vnd.ms-powerpoint.template.macroenabled.12.svg -> x-office-presentation.svg
+application-vnd.oasis.opendocument.presentation.svg -> x-office-presentation.svg
+application-vnd.oasis.opendocument.presentation-template.svg -> x-office-presentation.svg
+application-vnd.sun.xml.impress.svg -> x-office-presentation.svg
+application-vnd.sun.xml.impress.template.svg -> x-office-presentation.svg
+application-wps-office.pot.svg -> x-office-presentation.svg
+application-wps-office.potx.svg -> x-office-presentation.svg
+application-wps-office.ppt.svg -> x-office-presentation.svg
+application-wps-office.pptx.svg -> x-office-presentation.svg
+libreoffice-oasis-presentation.svg -> x-office-presentation.svg
+libreoffice-oasis-presentation-template.svg -> x-office-presentation.svg
+libreoffice-presentation.svg -> x-office-presentation.svg
+libreoffice-presentation-template.svg -> x-office-presentation.svg
+
+# x-office-spreadsheet
+application-vnd.ms-excel.svg -> x-office-spreadsheet.svg
+application-vnd.ms-excel.addin.macroenabled.12.svg -> x-office-spreadsheet.svg
+application-vnd.ms-excel.sheet.binary.macroenabled.12.svg -> x-office-spreadsheet.svg
+application-vnd.ms-excel.sheet.macroenabled.12.svg -> x-office-spreadsheet.svg
+application-vnd.ms-excel.template.macroenabled.12.svg -> x-office-spreadsheet.svg
+application-vnd.oasis.opendocument.chart.svg -> x-office-spreadsheet.svg
+application-vnd.oasis.opendocument.spreadsheet.svg -> x-office-spreadsheet.svg
+application-vnd.oasis.opendocument.spreadsheet-template.svg -> x-office-spreadsheet.svg
+application-vnd.openxmlformats-officedocument.spreadsheetml.sheet.svg -> x-office-spreadsheet.svg
+application-vnd.stardivision.calc.svg -> x-office-spreadsheet.svg
+application-vnd.sun.xml.calc.svg -> x-office-spreadsheet.svg
+application-vnd.sun.xml.calc.template.svg -> x-office-spreadsheet.svg
+application-wps-office.xls.svg -> x-office-spreadsheet.svg
+application-wps-office.xlsx.svg -> x-office-spreadsheet.svg
+application-wps-office.xlt.svg -> x-office-spreadsheet.svg
+application-wps-office.xltx.svg -> x-office-spreadsheet.svg
+application-x-applix-spreadsheet.svg -> x-office-spreadsheet.svg
+application-x-gnumeric.svg -> x-office-spreadsheet.svg
+application-x-kmymoney.svg -> x-office-spreadsheet.svg
+application-x-labplot2.svg -> x-office-spreadsheet.svg
+application-x-quattropro.svg -> x-office-spreadsheet.svg
+application-x-siag.svg -> x-office-spreadsheet.svg
+application-x-skg.svg -> x-office-spreadsheet.svg
+application-x-skgc.svg -> x-office-spreadsheet.svg
+libreoffice-oasis-spreadsheet.svg -> x-office-spreadsheet.svg
+libreoffice-oasis-spreadsheet-template.svg -> x-office-spreadsheet.svg
+libreoffice-spreadsheet.svg -> x-office-spreadsheet.svg
+libreoffice-spreadsheet-template.svg -> x-office-spreadsheet.svg
+text-csv.svg -> x-office-spreadsheet.svg
+
+# folders as the file manager and the desktop ask for them by type
+inode-directory.svg -> ../places/folder.svg

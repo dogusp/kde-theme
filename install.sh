@@ -395,7 +395,9 @@ c_icons() {
     local v
     for v in "${PKGS[@]}"; do install_tree "$BUILD/icons/$v" "$DATA/icons/$v"; done
     (( APPLY )) || return 0
-    if (( CHANGED )); then run rm -f "$CACHE"/icon-cache.kcache; fi
+    # the desktop's folder view keeps icons it has drawn until the shell restarts (seen with the file
+    # type icons): a changed icon set restarts it once, at the end
+    if (( CHANGED )); then run rm -f "$CACHE"/icon-cache.kcache; RESTART_SHELL=1; fi
     local changer
     changer="$(ls /usr/libexec/plasma-changeicons /usr/lib/plasma-changeicons /usr/lib/*/libexec/plasma-changeicons 2>/dev/null | head -1 || true)"
     if [[ -n "$changer" ]]; then
@@ -1356,7 +1358,7 @@ fi
 
 # The shell loads widget code and its application style only at start: one restart for both.
 if (( RESTART_SHELL && APPLY )); then
-    CURRENT="shell"; step "restart the shell (new widget code or application style)"
+    CURRENT="shell"; step "restart the shell (new widget code, application style or icons)"
     # again here: applications still running on the old style refill Union's cache in between
     run rm -rf "$CACHE/union"
     run systemctl --user restart plasma-plasmashell.service

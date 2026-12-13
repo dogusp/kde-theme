@@ -106,7 +106,7 @@ Rules that follow from the table:
 | Terminal | Konsole scheme + tab CSS | hover from `state.hover` |
 | Alt+Tab | `src/switcher` QML | same hover and selection as the launcher |
 | Editors | Kate theme, VS Code extension | token colours shared |
-| Icons (`src/icons/`) | hand-written 24 px SVGs, built with the palette | one duotone line style everywhere: a 1.75 px stroke in `fg` (`ColorScheme-Text`, so it follows the scheme) and one soft `accent` fill at 0.30. Applications (`apps/`) are drawn the same way: they show in KRunner, Alt+Tab and the launcher, beside our controls (not in Discover, see section 8). Third-party apps keep their own logos (Firefox, LibreOffice, VS Code, Fedora's tools); anything we do not draw falls back to Breeze |
+| Icons (`src/icons/`) | hand-written 24 px SVGs, built with the palette | one duotone line style everywhere: a 1.75 px stroke in `fg` (`ColorScheme-Text`, so it follows the scheme) and one soft `accent` fill at 0.30. Applications (`apps/`) are drawn the same way: they show in KRunner, Alt+Tab and the launcher, beside our controls (not in Discover, see section 8). Third-party apps keep their own logos (Firefox, LibreOffice, VS Code, Fedora's tools); anything we do not draw falls back to Breeze. File types (`mimetypes/`, 2026-12-13): one page shape with a line glyph for the kind, 27 kinds; `ALIASES` sorts every name Breeze ships into them. In the light variant file and folder fills are opaque (the colour the 0.30 accent shows over a view), because the desktop keeps the dark wallpaper |
 
 **Complementary is dark in both variants** (2026-12-13). Plasma's lock and logout screens draw with
 the Complementary set on the wallpaper or a black backdrop; a light Complementary made the light
@@ -134,8 +134,7 @@ Accept these unless the user asks otherwise. Each was probed.
   Breeze Dark too). The icon theme is not asked, so our `apps/` icons cannot reach it (2026-12-13).
 - KRunner selects the row under the pointer, so hover shows the selection tint, not the neutral
   lift of the launcher: compiled into KRunner.
-- Still Breeze's (2026-12-13 sweep): file type icons (`mimetypes/`, the theme has none yet) and a
-  tail of app-specific actions in Okular, Gwenview and Kdenlive (pens, paper colour, timers).
+- Still Breeze's (2026-12-13 sweep): a tail of app-specific actions in Okular, Gwenview and Kdenlive (pens, paper colour, timers).
 - "Configure for System" in Notifications settings shows the Plasma logo (`plasma-symbolic`): a
   brand mark, left alone like Firefox's and Fedora's.
 - Union's dial handle size; the lock screen's QML (layout and blur are Plasma's);
