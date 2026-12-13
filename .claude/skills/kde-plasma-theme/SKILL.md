@@ -248,9 +248,9 @@ confirmed on the target machine yet; confirm them there and drop the marker.
 
 - `~/.local/share/wallpapers/<Name>/metadata.json` + `contents/images/<W>x<H>.<ext>` (several sizes)
   and optionally `contents/images_dark/` (used automatically with dark color schemes).
-- The lock screen (Breeze `WallpaperFader`) blurs its wallpaper and multiplies it by 1.6 when the
-  scheme is light (0.7 when dark), and draws the clock in the scheme's text colour: a light scheme
-  gets dark text on a brightened image. The theme cannot change that QML.
+- The lock screen (Breeze `WallpaperFader`) blurs its wallpaper and brightens it 1.6x when its text
+  is dark (0.7x when light). Its text is the **Complementary** set: keep that set dark in a light
+  scheme (as Breeze Light does) and the lock screen stays deep with light text in both variants.
 - Re-applying the same package path after its image changed keeps showing the cached picture: apply
   the image file itself first, then the package again.
 - Apply: `plasma-apply-wallpaperimage ~/.local/share/wallpapers/<Name>` (desktop). Lock screen

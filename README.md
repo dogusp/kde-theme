@@ -106,9 +106,9 @@ The window decoration has a 4 px side and bottom frame in the window colour. App
 square client area; inset by that much, its corners fall inside the 10 px rounded outline, so all
 four corners read round without a compiled decoration.
 
-The lock screen is Plasma's own, dressed by the theme: the Bloom wallpaper, our fonts and colours.
-Plasma blurs the picture there and, in the light variant, brightens it and writes the clock in dark
-text.
+The lock screen is Plasma's own, dressed by the theme: the Bloom wallpaper, our fonts, colours and
+icons. It looks the same in both variants, light text on the blurred wallpaper, as the logout and
+login screens do.
 
 VS Code gets "My KDE Dark" and "My KDE Light", built from the palette with Kate's syntax colours. The
 install picks the one for the active variant in `settings.json` and sets `window.titleBarStyle` to

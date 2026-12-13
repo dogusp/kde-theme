@@ -178,17 +178,15 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
 - **Lock screen: Plasma's own, dressed by the theme** (2026-12-11). Plasma 6.8's `kscreenlocker_greet` loads
   its QML only from the shell package; a `lockscreen/` folder in the look-and-feel package is ignored
   (probed: the greeter still ran `/usr/share/plasma/shells/.../lockscreen`). It takes our wallpaper,
-  fonts, Plasma style and 24-hour clock, which is all a data-only theme can change there.
-  2026-12-12: in the light variant the greeter writes dark text and brightens the wallpaper 1.6x
-  (Breeze's `WallpaperFader`, by the scheme's lightness); a light lock image was tried and the user
-  rejected it ("a silly whiteness"). The Bloom wallpaper (below) solved it: brightened, it is a clear
-  mid blue under dark text, and stays deep under light text in the dark variant.
-  2026-12-13: the dark text was a bug, not a choice. The lock and logout screens draw with the
-  Complementary colour set, which KDE means to be dark in every scheme (Breeze Light's is), and the
-  Plasma style's metadata lacked `X-Plasma-API`, without which the logout screen ignored it: light
-  logout text turned dark on its black backdrop, unreadable. Both fixed, so the light lock screen
-  now matches the dark one (light text, Bloom unbrightened), like every other surface of the
-  wallpaper decision.
+  fonts, Plasma style, icons and 24-hour clock, which is all a data-only theme can change there.
+  **The lock, logout and login screens look the same in both variants** (2026-12-13, KDE's own rule):
+  light text on the deep Bloom wallpaper (logout: on Plasma's black backdrop). They draw with the
+  Complementary colour set, which KDE means to be dark in every scheme (Breeze Light's is), so ours
+  is built from the dark palette for both variants, and the Plasma style declares `X-Plasma-API`,
+  without which the logout screen ignored that set. Before this the light variant showed dark text
+  on a 1.6x brightened wallpaper on the lock screen and unreadable dark text on the logout screen;
+  that was the bug, not a choice. A light lock image was tried on 2026-12-12 and rejected ("a silly
+  whiteness"), so the light variant has no light lock screen of its own.
 - **Window buttons as Firefox draws them** (2026-12-11): the user liked Firefox's title bar buttons and
   asked for them everywhere, matched exactly. A muted glyph; on hover a solid 17.5 px circle in that colour
   with the glyph cut dark into it; close turns a soft pink derived from `negative`. It is the theme's

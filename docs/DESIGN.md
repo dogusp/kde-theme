@@ -122,7 +122,7 @@ Accept these unless the user asks otherwise. Each was probed.
   2026-12-13): the stack ends in Union's own `IconPropertyGroup::color` while the style reloads.
   Not reproducible from any single step (style, colours, icons, Plasma style alone never did);
   upstream, the app just needs reopening.
-- Union's dial handle size; the lock screen's QML (`WallpaperFader` brightens 1.6x in light);
+- Union's dial handle size; the lock screen's QML (layout and blur are Plasma's);
   the logout screen and OSDs (shell package).
 - At scale 2.0 one device pixel next to the window outline is a shade lighter than the shadow beyond it
   (KWin filters the shadow texture at the frame's edge; absent at 1.0, lost in the outline's antialiasing
