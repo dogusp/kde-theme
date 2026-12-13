@@ -85,6 +85,8 @@ notebook > header tab {
     box-shadow: none;
     color: {{muted}};
     margin: 4px 2px;
+    padding: 4px 12px;
+    border-radius: {{radius_control}}px;
 }
 notebook > header tab:hover {
     background-color: alpha({{fg}}, {{state_hover}});

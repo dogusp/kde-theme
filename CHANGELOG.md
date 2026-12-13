@@ -6,6 +6,12 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- GTK tabs are rounded chips with room around their label, like every other tab (they were
+  square and the label touched the frame).
+- Icons on Dolphin's tabs sit level with the label: Qt Widgets tabs drew the icon lower by the
+  chip's top inset, which is now 2 px.
+
 ## [0.8.2] - 2026-12-13
 
 ### Changed

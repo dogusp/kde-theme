@@ -210,12 +210,13 @@ tabbar {
 
 tabbutton {
     /* Union reads a two-value padding as horizontal, vertical (the reverse of CSS): spell it out */
-    padding-top: 11px;
-    padding-bottom: 11px;
+    padding-top: 14px;
+    padding-bottom: 14px;
     padding-left: 14px;
     padding-right: 14px;
-    inset-top: 5px;
-    inset-bottom: 5px;
+    /* kept small: Qt Widgets tabs (Dolphin) draw the icon lower by the top inset, the text not */
+    inset-top: 2px;
+    inset-bottom: 2px;
     inset-left: 2px;
     inset-right: 2px;
     background-color: transparent;
