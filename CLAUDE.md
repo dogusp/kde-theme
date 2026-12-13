@@ -154,7 +154,9 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   without rebuilding: no C++ Qt style, no KDecoration plugin. Applications are styled with Union CSS,
   windows with Aurorae; Aurorae gets rounded bottom corners from a 4 px frame in the window colour.
 - **The bar floats** (2026-12-11): a gap on the left, right and top, 12 px corners, a soft shadow.
-  The gap is Plasma's own (8 px) and is not ours to change from data.
+  The gap is Plasma's own (8 px) and is not ours to change from data. When a window is maximised
+  Plasma docks the bar flush to the edge and makes it opaque (`AdaptiveTransparency`); the user saw
+  the colour change and kept it (2026-12-13).
 - **Union everywhere** (2026-12-11): every control Union can style is restyled; nothing may look like Breeze.
   The default (Enter) button is not tinted: Qt Widgets marks every auto-default dialog button as
   highlighted, so a tint lands on Cancel too (seen in the file dialog); check boxes, radios and switches fill with
