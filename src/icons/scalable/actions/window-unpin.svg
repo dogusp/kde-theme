@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:{{fg}};}</style>
+<g transform="rotate(45 12 12)"><path fill="{{accent}}" fill-opacity="0.30" d="M10.25 3.5h3.5v4.75L17 12H7l3.25-3.75z"/>
+<path class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M9 3.5h6M10.25 3.5v4.75L7 12h10l-3.25-3.75V3.5M12 12v8.5"/></g>
+</svg>

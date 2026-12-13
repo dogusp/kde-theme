@@ -645,6 +645,38 @@ def bar_meter_svg():
             % (STYLESHEET % _SHEET, "\n".join(parts)))
 
 
+def switch_svg(c, focus):
+    """widgets/switch: Plasma's own switches (Do not disturb, the network and Bluetooth toggles).
+
+    Breeze's was used before: a 22 px knob hanging over a 16 px track, unlike every switch in the
+    apps. This draws Union's (src/union overrides.css): a 32x18 pill with a hairline edge, a 12 px
+    knob inside it, the pill filled with `control_fill` when on. The knob's 18 px cell keeps it
+    3 px clear of the edge, since Plasma slides the cell from one end of the pill to the other.
+    The pill is one piece, its `center`: Plasma draws it at hint-bar-size, so nothing stretches,
+    and as three pieces the joins showed a seam at 1.5 (a dark line across the blue)."""
+    W, H, D = 32, 18, 6                     # pill, knob radius
+    r = H / 2
+    parts = []
+    for row, (prefix, fill, edge) in enumerate((("inactive", c["bg3"], c["border_strong"]),
+                                                ("active", c["control_fill"], c["control_fill"]))):
+        y = row * 30
+        pill = ('<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="%s"/>'
+                '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="none" stroke="%s" stroke-width="1"/>'
+                % (0, y, W, H, r, fill, 0.5, y + 0.5, W - 1, H - 1, r - 0.5, edge))
+        parts.append('<g id="%s-center">%s%s</g>' % (prefix, _pin(0, y, W, H), pill))
+    parts.append('<rect id="hint-bar-size" x="0" y="60" width="%d" height="%d" fill="#000" fill-opacity="0"/>' % (W, H))
+    knobs = {"handle": '<circle cx="%%g" cy="%%g" r="%g" fill="%s"/>' % (D, c["fg_soft"]),
+             "handle-hover": '<circle cx="%%g" cy="%%g" r="%g" fill="%s"/>' % (D, c["fg"]),
+             "handle-pressed": '<circle cx="%%g" cy="%%g" r="%g" fill="%s"/>' % (D, c["fg"]),
+             "handle-focus": '<circle cx="%%g" cy="%%g" r="%g" fill="none" stroke="%s" stroke-opacity="%g" stroke-width="1.5"/>'
+                             % (D + 1.75, c["accent"], focus),
+             "handle-shadow": ""}
+    for i, (kid, body) in enumerate(knobs.items()):
+        x, y = 40 + i * 24, 0
+        parts.append('<g id="%s">%s%s</g>' % (kid, _pin(x, y, H, H), body % (x + H / 2, y + H / 2) if body else ""))
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90">\n%s\n</svg>\n' % "\n".join(parts)
+
+
 def slider_svg():
     """widgets/slider: groove, the filled part of it, and the handle.
 
@@ -671,7 +703,9 @@ def slider_svg():
 # Plasma style icons. Panel and tray applets look an icon up in the Plasma style's icons/<file>.svg
 # first and only then in the icon theme; without these files they fell back to Breeze's. Each element
 # is one of our icon-theme sources, so an icon is drawn once. Ids not listed here keep falling back
-# per element to the icon theme.
+# per element to the icon theme. Every Breeze Plasma style icon we draw ourselves is listed (compared
+# with Breeze's icons/*.svgz on 2026-12-13): a missing file let Breeze's gear, power buttons, pin and
+# clipboard into plasmashell beside our own icons.
 PLASMA_ICONS = {
     "audio": {"audio-volume-muted": "audio-volume-muted", "audio-volume-low": "audio-volume-low",
               "audio-volume-medium": "audio-volume-medium", "audio-volume-high": "audio-volume-high",
@@ -689,6 +723,35 @@ PLASMA_ICONS = {
                 "network-wireless-40": "network-wireless-signal-good",
                 "network-wireless-20": "network-wireless-signal-ok",
                 "network-wireless-0": "network-wireless-signal-ok"},
+    "kdeconnect": {"kdeconnect": "kdeconnect"},
+    "klipper": {"klipper": "edit-paste"},
+    "notification": {"notification-inactive": "notification-inactive", "notification-active": "notification-inactive",
+                     "notification-empty": "notification-inactive", "notification-disabled": "notifications-disabled"},
+    "preferences": {"preferences-desktop-display-randr": "preferences-desktop-display",
+                    "preferences-desktop-notification": "preferences-desktop-notification-bell",
+                    "preferences-system-bluetooth": "preferences-system-bluetooth",
+                    "preferences-system-bluetooth-activated": "preferences-system-bluetooth"},
+    "configure": {"configure": "configure"},
+    "edit": {"edit-delete": "edit-delete"},
+    "list": {"list-add": "list-add", "list-remove": "list-remove"},
+    "go": {k: k for k in ("go-down", "go-home", "go-next", "go-previous", "go-up")},
+    "view": {"view-refresh": "view-refresh"},
+    "window": {"window-pin": "window-pin", "window-unpin": "window-unpin"},
+    "document": {"document-open-recent": "document-open-recent"},
+    "input": {"input-keyboard": "input-keyboard"},
+    "user": {"user-desktop": "user-desktop"},
+    "video": {"video-display-brightness": "brightness-high"},
+    "system": {"system-lock-screen": "system-lock-screen", "system-log-out": "system-log-out",
+               "system-reboot": "view-refresh", "system-search": "edit-find", "system-shutdown": "system-shutdown",
+               "system-suspend": "system-suspend", "system-suspend-hibernate": "system-suspend",
+               "system-switch-user": "system-switch-user", "system-user-list": "system-switch-user",
+               "system-user-prompt": "system-user-prompt"},
+    # its tray icon (an app icon, so duotone without this) shows in the bar while a window is shared
+    "org.kde.xwaylandvideobridge": {"org.kde.xwaylandvideobridge": "org.kde.xwaylandvideobridge"},
+    "akregator": {"akregator": "akregator"}, "kleopatra": {"kleopatra": "kleopatra"},
+    "kmail": {"kmail": "kmail"}, "ktorrent": {"ktorrent": "ktorrent"},
+    "device": {"device-notifier": "drive-removable-media-usb-pendrive"},
+    "plasmavault": {"plasmavault": "plasmavault"},
     "software": {"software-updates-inactive": "update-none", "software-updates-updates": "update-low",
                  "software-updates-additional": "update-low", "software-updates-release": "update-low",
                  "software-updates-important": "update-high", "software-updates-security": "update-high"},
@@ -702,7 +765,7 @@ def plasma_icons_svg(ids, p):
     parts = []
     for i, (eid, source) in enumerate(sorted(ids.items())):
         path = None
-        for ctx in ("status", "apps", "places"):
+        for ctx in ("status", "apps", "places", "devices", "preferences", "actions"):
             cand = os.path.join(SRC, "icons", "scalable", ctx, source + ".svg")
             if os.path.exists(cand):
                 path = cand
@@ -869,6 +932,7 @@ def build_plasma_style(p):
     ]
     write(os.path.join(out, "widgets", "tabbar.svg"), tabbar_svg())
     write(os.path.join(out, "widgets", "slider.svg"), slider_svg())
+    write(os.path.join(out, "widgets", "switch.svg"), switch_svg(p["colors"], p["state"]["focus"]))
     for orient in ("horizontal", "vertical"):
         write(os.path.join(out, "widgets", "bar_meter_%s.svg" % orient), bar_meter_svg())
     write(os.path.join(out, "widgets", "button.svg"),

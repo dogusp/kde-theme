@@ -1,0 +1,3 @@
+# alias -> source (copied at build time)
+# the device notifier (Disks & Devices) asks the icon theme for this in the tray list
+device-notifier.svg -> drive-removable-media-usb-pendrive.svg

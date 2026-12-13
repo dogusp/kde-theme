@@ -26,3 +26,5 @@ brightness-medium-symbolic.svg -> brightness-high.svg
 brightness-low-symbolic.svg -> brightness-low.svg
 video-display-brightness.svg -> brightness-high.svg
 video-display-brightness-symbolic.svg -> brightness-high.svg
+notification-disabled.svg -> notifications-disabled.svg
+notifications-disabled-symbolic.svg -> notifications-disabled.svg

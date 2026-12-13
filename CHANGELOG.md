@@ -6,6 +6,15 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Plasma's own switches (Do not disturb, network and Bluetooth toggles) were Breeze's, a big knob
+  over a thin track; they now match the switches in apps (`widgets/switch.svg`).
+- Breeze icons inside plasmashell: the Plasma style is searched before the icon theme, so Breeze's
+  gear, pin, power buttons, clipboard, Vaults, KDE Connect and Disks & Devices icons showed beside
+  ours. Every Breeze Plasma style icon we draw is now shipped in ours.
+- Our `configure` icon was a sun (a circle and eight rays, identical to brightness); it is a gear.
+- New icons: Do not disturb (a struck bell), pin and unpin, Vaults, the Wayland to X11 Video Bridge.
+
 ## [0.5.0] - 2026-12-13
 
 ### Added

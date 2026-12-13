@@ -7,3 +7,6 @@ settings-configure.svg -> configure.svg
 system-reboot.svg -> view-refresh.svg
 system-suspend-hibernate.svg -> system-suspend.svg
 system-user-list.svg -> system-switch-user.svg
+# the one -symbolic exception: the clipboard in the bar asks for klipper-symbolic (only Plasma does), and Klipper itself
+klipper-symbolic.svg -> edit-paste.svg
+klipper.svg -> edit-paste.svg
