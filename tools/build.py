@@ -1119,7 +1119,8 @@ def build_icons(p):
     for root, _, files in os.walk(src):
         rel = os.path.relpath(root, src).replace(os.sep, "/")
         svgs = sorted(f for f in files if f.endswith(".svg"))
-        if not svgs or rel == ".":
+        # a folder may hold only aliases into another context (mimetypes/: inode-directory)
+        if (not svgs and "ALIASES" not in files) or rel == ".":
             continue
         dirs.append(rel)
         for fname in svgs:
@@ -1144,7 +1145,7 @@ def build_icons(p):
             # symbolic means monochrome: lines and status badges, no duotone fill
             text = re.sub(r'<[^>]*fill-opacity="0\.30"[^>]*/>\s*', "", text)
         write(os.path.join(out, rel, alias), text)
-    # Light variant: file and folder icons also sit on the desktop, which keeps the dark wallpaper in
+    # Light variant: folder icons also sit on the desktop, which keeps the dark wallpaper in
     # both variants; a see-through page there drew dark lines on a dark ground. Their soft fill is made
     # opaque in the very colour it shows over a view (the accent at 0.30 over bg2), so Dolphin looks
     # the same and the desktop gets a pale sheet. Symbolic copies have no fill left to change.

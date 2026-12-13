@@ -6,6 +6,12 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-13
+
+### Changed
+- File type icons are Breeze's again: the line-style set of 0.8.0 read worse than Breeze's coloured
+  documents. Folders the desktop asks for by type keep our folder.
+
 ## [0.8.0] - 2026-12-13
 
 ### Changed
