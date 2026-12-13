@@ -114,6 +114,11 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   `@import` of Breeze's style is ignored by every Breeze rule (measured 2026-12-12: `--scrollbar-size`
   set after Breeze kept Breeze's 20 px; set before, it applied). Put overriding variables in a file
   imported *before* Breeze (`tokens.css`); a variable that refers to another may still be read later.
+- **Union ignores per-item `Kirigami.Theme` colours.** Its CSS colours come from
+  `custom-color("kcolorscheme", "active", ...)`, the system scheme, so a QML item that sets
+  `Kirigami.Theme.textColor` etc. for itself still draws in the active scheme. Visible in
+  System Settings › Colors: light cards under a dark theme get a dark button and invisible
+  "Normal text". Probed 2026-12-13 with stock Union Breeze too: upstream, not fixable from CSS.
 - **Switching `unionStyle`: running apps follow, plasmashell does not.** Dolphin and Konsole reload
   their style when the palette changes (so write `unionStyle` *before* applying the colour scheme).
   plasmashell loads its style once, and Union keeps compiled styles in `~/.cache/union`, which apps

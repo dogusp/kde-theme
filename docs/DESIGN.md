@@ -107,6 +107,10 @@ Accept these unless the user asks otherwise. Each was probed.
   brightens the icon (`active`). Our widgets beside it do have the fill.
 - Dolphin's free-space bar (`KCapacityBar`): Union does not draw it; KF6 paints its own gradient.
 - Dolphin's places panel rows: KIO's own delegate, cannot be padded from CSS.
+- System Settings › Colors: the scheme cards draw their button and list rows with the *active*
+  scheme, not the card's, so a light card under a dark theme shows a dark button and near-invisible
+  "Normal text" (Breeze Light too). Union reads colours from the system scheme and ignores the
+  per-item `Kirigami.Theme` the card sets; stock Union Breeze does the same (probed 2026-12-13).
 - Union's dial handle size; the lock screen's QML (`WallpaperFader` brightens 1.6x in light);
   the logout screen and OSDs (shell package).
 
