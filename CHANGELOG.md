@@ -6,6 +6,10 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- A second `./install.sh` run copied the JetBrains plugin jar again and reported it written;
+  it is copied only when it changed.
+
 ## [0.6.0] - 2026-12-13
 
 ### Added

@@ -517,9 +517,9 @@ c_jetbrains() {
         step "would install the theme plugin into: $(echo "$ides" | tr '\n' ' ')"
         return 0
     fi
-    local path
-    while IFS= read -r path; do
-        step "write      ${path/#$HOME/\~}"
+    local how path
+    while IFS=$'\t' read -r how path; do
+        [[ "$how" == write ]] && step "write      ${path/#$HOME/\~}"
         record "$path"
     done < <(python3 "$BUILD/jetbrains/jetbrains.py" apply "$STATE" "$BUILD/jetbrains/$NAME-theme.jar" \
                  "$NAME" "$NAME-light" "$VARIANT" "$(shown_name "$PKG")")

@@ -9,7 +9,7 @@ An IDE is found by its settings folder (it exists once the IDE has run): ~/.conf
 for a tarball or Toolbox install, ~/.var/app/<app id>/config/JetBrains/<Name> for a Flatpak. Its
 plugins live in the matching .../share/JetBrains/<Name> or .../data/JetBrains/<Name>.
 
-apply copies the plugin jar there (prints each path, for install.sh's manifest) and touches only
+apply copies the plugin jar there when it differs (prints "write" or "same" and the path, for install.sh's manifest) and touches only
 the theme choice: options/laf.xml (the theme, and "sync with OS" with our two variants, so the IDE
 follows a dark/light switch while it runs) and options/colors.scheme.xml (the editor scheme). Both
 files are saved once under STATE/jetbrains/ first; restore puts them back. Nothing else of the IDE
@@ -97,8 +97,17 @@ def apply(state, jar, dark_id, light_id, variant, scheme):
         save_once(state, conf)
         os.makedirs(plugins, exist_ok=True)
         dst = os.path.join(plugins, JAR)
-        shutil.copyfile(jar, dst)
-        print(dst)
+        # copied only when it differs, so a second install run writes nothing
+        with open(jar, "rb") as f:
+            data = f.read()
+        try:
+            with open(dst, "rb") as f:
+                same = f.read() == data
+        except OSError:
+            same = False
+        if not same:
+            shutil.copyfile(jar, dst)
+        print("%s\t%s" % ("same" if same else "write", dst))
         laf = os.path.join(conf, "options", "laf.xml")
         root, comp = component(laf, "LafManager")
         comp.set("autodetect", "true")
