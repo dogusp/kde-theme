@@ -43,7 +43,7 @@ every choice below.
 | **Hover** | A fill of the text colour at `state.hover`, with the control's corner radius. **Never an outline**, never the accent. A raised control keeps its fill and its edge turns `border_strong`. | Union `--mk-hover`; Plasma `widgets/button.svg` `toolbutton-hover`; QML `Pal.state.hover`; Konsole tab CSS |
 | **Pressed / open** | The same fill at `state.press`. An open popup's button stays at this strength while the popup is open. | `--mk-press`, `toolbutton-pressed`, `Pal.state.press` |
 | **Selected** | The `selection` tint (a dark blue in dark, a pale blue in light), text stays `fg`. In our widgets the tint is drawn at 0.55 opacity. Inactive windows use `selection_inactive`. Never outlined. | Plasma lists (KRunner, clipboard, notifications): `widgets/viewitem.svg`, the tint with the control radius |
-| **Keyboard focus** | The accent: a ring (`--focus-outline`, the accent at 35%) on controls; in lists the selection tint follows the keyboard. The pointer wins over the keyboard: an item under the pointer shows hover, not the selection tint. | |
+| **Keyboard focus** | The accent: a 2 px ring (`--focus-outline`, the accent at `state.focus`, 80%) on controls, at least 3:1 against the ground in both variants (`check.py`); tool buttons draw it as a border, since Qt Widgets' tool buttons draw no outline and their focus fill alone matched the checked buttons beside them; in lists the selection tint follows the keyboard. The pointer wins over the keyboard: an item under the pointer shows hover, not the selection tint. | |
 | Disabled | Text `faint`, fields `bg2`, no hover. | |
 
 Rules that follow from the table:

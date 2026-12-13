@@ -1015,7 +1015,7 @@ def _tokens(p):
                    "{{ui_font}}": p["fonts"]["ui"], "{{mono_font}}": p["fonts"]["mono"],
                    "{{panel_height}}": str(p["panel"]["height"]), "{{author}}": p["author"]})
     tokens.update({"{{radius_%s}}" % k: str(v) for k, v in p["radius"].items() if k != "comment"})
-    tokens.update({"{{state_%s}}" % k: str(v) for k, v in p["state"].items() if k != "comment"})
+    tokens.update({"{{state_%s}}" % k: str(v) for k, v in p["state"].items() if not k.endswith("comment")})
     tokens["{{close_soft}}"] = close_soft(c)
     return tokens
 

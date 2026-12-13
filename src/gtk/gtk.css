@@ -49,7 +49,7 @@ headerbar .stack-switcher > button:not(.titlebutton):not(.minimize):not(.maximiz
 
 /* keyboard focus: the accent ring at 35% */
 button, entry, spinbutton, check, radio, switch, scale slider, notebook > header tab {
-    outline-color: alpha({{accent}}, 0.35);
+    outline-color: alpha({{accent}}, {{state_focus}});
 }
 
 /* linked groups (combo + entry, segmented buttons): only the outer corners are round */

@@ -6,6 +6,13 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- The keyboard focus ring was the accent at 35 %, 1.6-1.8:1 against the window: on check boxes it
+  was nearly invisible. It is now a palette token, `state.focus` (80 %), held to WCAG 2.2's 3:1 by
+  `check.py` in both variants, and used by Union and the GTK layer alike.
+- Focused tool buttons (file dialog, Dolphin's toolbar) showed only a soft fill, the same as the
+  checked view buttons beside them; they now draw the focus ring.
+
 ## [0.4.0] - 2026-12-13
 
 ### Added

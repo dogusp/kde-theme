@@ -33,7 +33,7 @@
     --mk-hover: modify-color({{fg}} set-alpha {{state_hover}});
     --mk-press: modify-color({{fg}} set-alpha {{state_press}});
     --mk-checked: modify-color({{fg}} set-alpha 0.09);
-    --mk-ring: modify-color({{accent}} set-alpha 0.35);
+    --mk-ring: modify-color({{accent}} set-alpha {{state_focus}});
 
     /* Breeze variables other rules read */
     --focus-color: var(--mk-ring);

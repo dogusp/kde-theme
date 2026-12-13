@@ -74,6 +74,8 @@ def check_palette():
     h, pr = st.get("hover"), st.get("press")
     if not (isinstance(h, (int, float)) and isinstance(pr, (int, float)) and 0 < h < pr <= 0.2):
         fail("%s: state needs 0 < hover < press <= 0.2, got %r / %r" % (rel(path), h, pr))
+    if not (isinstance(st.get("focus"), (int, float)) and 0 < st["focus"] <= 1):
+        fail("%s: state.focus needs 0 < focus <= 1, got %r" % (rel(path), st.get("focus")))
     w = p.get("wallpaper", {})
     for col in [w.get("ground", "")] + [b.get("color", "") for b in w.get("blooms", [])]:
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", col):
@@ -162,6 +164,15 @@ def check_contrast():
     for name, v in sets:
         c = v["colors"]
         check_status(name, c)
+        # the keyboard focus ring (accent at state.focus over the ground): WCAG 2.2 wants 3:1 for a
+        # focus indicator against what is next to it
+        a = p.get("state", {}).get("focus", 0)
+        for g in ("bg1", "bg2"):
+            ring = "#%02x%02x%02x" % tuple(round(int(c[g][i:i + 2], 16) * (1 - a) + int(c["accent"][i:i + 2], 16) * a)
+                                           for i in (1, 3, 5))
+            if contrast(ring, c[g]) < 3.0:
+                fail("contrast (%s): the focus ring on %s is %.2f, needs at least 3.0 (raise state.focus)"
+                     % (name, g, contrast(ring, c[g])))
         for fg, grounds, low, high in CONTRAST:
             for g in grounds:
                 r = contrast(c[fg], c[g])

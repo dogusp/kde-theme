@@ -72,10 +72,6 @@ roundbutton.flat {
         background-color: var(--mk-hover);
     }
 
-    &:visual-focus {
-        outline: var(--focus-outline);
-    }
-
     &:pressed {
         border: none;
         background-color: var(--mk-press);
@@ -86,6 +82,14 @@ roundbutton.flat {
     applicationheader &:checked {
         border: none;
         background-color: var(--mk-checked);
+    }
+
+    /* keyboard focus: the ring as a border, after :checked so a focused checked button shows it too.
+       Qt Widgets' tool buttons do not draw an outline, and the soft fill alone matched the checked
+       view buttons beside it (seen in the file dialog, 2026-12-13) */
+    &:visual-focus {
+        border: 2px solid var(--mk-ring);
+        outline: var(--focus-outline);
     }
 
     &.with-menu-button > indicator,
