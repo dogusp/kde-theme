@@ -91,7 +91,7 @@
     --tab-text-color: var(--mk-muted);
     --tab-open-background-color: var(--mk-bg2);
     --tab-open-text-color: var(--mk-fg);
-    --tab-highlight-border: 2px solid var(--mk-accent);
+    --tab-highlight-border: 0px solid transparent;
 
     --indicator-color: modify-color({{fg}} set-alpha 0.25);
     --indicator-press-color: modify-color({{fg}} set-alpha 0.5);
@@ -99,6 +99,6 @@
 }
 
 :root {
-    --tab-highlight-size: 2px;
+    --tab-highlight-size: 0px;
     --tab-default-height: 30px;
 }

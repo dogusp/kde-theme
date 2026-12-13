@@ -51,6 +51,13 @@ Rules that follow from the table:
   the selection tint is for keyboard choice.
 - A hover fill covers the whole control, inset 3 px from its edge on the bar. It must not look smaller
   than its neighbours' (check it live next to them).
+- **Tabs speak the same language** (2026-12-13, option A of the tabs canvas): no accent line anywhere.
+  Tabs that switch a page (Plasma's popups, settings dialogs, Kirigami pages) fill the open one at
+  `state.press`, like a pressed button. Document tabs (Dolphin, Kate, Konsole, the file dialog's
+  properties, GTK notebooks, IDEs) are chips floating in the tab bar: the open one in the view colour
+  with a `border` hairline, the others bare muted text with the usual hover. Plasma's `widgets/tabbar`
+  is also the marker behind an open bar widget, which the shell stretches over the bar's height: the
+  fill keeps 4 px clear above and below inside the SVG itself.
 - Hover changes fade in Plasma's short duration (`Kirigami.Units.shortDuration`) where we draw them.
 
 ## 4. Shapes
@@ -69,7 +76,7 @@ Rules that follow from the table:
 
 ## 5. Colour use
 
-- Accent: focus rings, the current desktop, the current tab's 2 px line, links, the focused field's
+- Accent: focus rings, the current desktop, links, the focused field's
   edge, the clock's open-app marks. Not on hover, not on large fills.
 - Status colours mean a threshold: the usage widget's values turn `neutral` above 80 % and
   `negative` above 95 %, the same steps the alarms use.

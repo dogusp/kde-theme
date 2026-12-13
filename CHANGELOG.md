@@ -6,6 +6,13 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Tabs speak one language with the buttons, everywhere: no accent line. The open tab in Plasma's
+  popups (calendar, Audio Volume) and in settings dialogs fills like a pressed button; document tabs
+  (Dolphin, Kate, Konsole, GTK, VS Code, JetBrains) are chips floating in the tab bar, the open one in
+  the view colour with a hairline frame. The marker behind an open bar widget is the same fill, kept
+  clear of the bar's edges.
+
 ### Added
 - `./install.sh --doctor`: after a Fedora or Plasma update, checks what of the theme still holds and
   says what to run: Union's CSS format, Aurorae, the settings an install chose, installed files

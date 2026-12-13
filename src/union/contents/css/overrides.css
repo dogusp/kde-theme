@@ -196,9 +196,10 @@ focusframe {
 }
 
 /* ---- tabs ------------------------------------------------------------- */
-/* Open tab: lifted into the view colour, 1 px frame, a 2 px accent line on its outer edge.
-   Other tabs: no box at all, muted text. */
-
+/* One language with the buttons (2026-12-13, option A of the tabs canvas): no accent anywhere.
+   Document tabs (Dolphin, Kate, Konsole's own bar is in konsole/*-tabs.css) are chips that float in
+   the tab bar: the open one in the view colour with a 1 px frame, the others bare muted text that
+   lift like any control under the pointer. Inset keeps a gap between chips and to the bar's edges. */
 
 tabbar {
     &[direction="top"] { border-bottom: 1px solid var(--mk-border); }
@@ -211,28 +212,37 @@ tabbutton {
     /* Union reads a two-value padding as horizontal, vertical (the reverse of CSS): spell it out */
     padding-top: 11px;
     padding-bottom: 11px;
-    padding-left: 12px;
-    padding-right: 12px;
+    padding-left: 14px;
+    padding-right: 14px;
+    inset-top: 5px;
+    inset-bottom: 5px;
+    inset-left: 2px;
+    inset-right: 2px;
     background-color: transparent;
     color: var(--mk-muted);
     border: none;
-    border-radius: 0px;
+    border-radius: var(--mk-radius-control);
 
     &[direction="top"],
     &[direction="bottom"],
     &[direction="left"],
     &[direction="right"] {
         border: none;
+        border-radius: var(--mk-radius-control);
 
         &.first,
         &.last {
-            border-radius: 0px;
+            border-radius: var(--mk-radius-control);
         }
     }
 
-    &:hovered,
-    &:pressed {
+    &:hovered {
         background-color: var(--mk-hover);
+        color: var(--mk-fg);
+    }
+
+    &:pressed {
+        background-color: var(--mk-press);
         color: var(--mk-fg);
     }
 
@@ -240,34 +250,13 @@ tabbutton {
     &:highlighted {
         background-color: var(--view-background-color);
         color: var(--mk-fg);
-        border: 1px solid var(--mk-border);
 
-        &[direction="top"] {
-            border-bottom: none;
-            border-top: 2px solid var(--mk-accent);
-            border-top-left-radius: 7px;
-            border-top-right-radius: 7px;
-        }
-
-        &[direction="bottom"] {
-            border-top: none;
-            border-bottom: 2px solid var(--mk-accent);
-            border-bottom-left-radius: 7px;
-            border-bottom-right-radius: 7px;
-        }
-
-        &[direction="left"] {
-            border-right: none;
-            border-left: 2px solid var(--mk-accent);
-            border-top-left-radius: 7px;
-            border-bottom-left-radius: 7px;
-        }
-
+        &[direction="top"],
+        &[direction="bottom"],
+        &[direction="left"],
         &[direction="right"] {
-            border-left: none;
-            border-right: 2px solid var(--mk-accent);
-            border-top-right-radius: 7px;
-            border-bottom-right-radius: 7px;
+            border: 1px solid var(--mk-border);
+            border-radius: var(--mk-radius-control);
         }
     }
 
@@ -830,23 +819,31 @@ selectionrectanglehandle {
 }
 
 /* ---- non-document tabs (settings pages, dialogs) ---------------------- */
-/* Same language as the document tabs: no boxes, the open one lifted with an accent edge. */
+/* The open one fills the way a pressed button does (text colour at state.press); no frame, no line. */
 
 tabbar.immutable {
     background-color: transparent;
-}
-
-tabbutton.immutable {
-    background-color: transparent;
-    color: var(--mk-muted);
-    border: none;
-    border-radius: 0px;
 
     &[direction="top"],
     &[direction="bottom"],
     &[direction="left"],
     &[direction="right"] {
         border: none;
+    }
+}
+
+tabbutton.immutable {
+    background-color: transparent;
+    color: var(--mk-muted);
+    border: none;
+    border-radius: var(--mk-radius-control);
+
+    &[direction="top"],
+    &[direction="bottom"],
+    &[direction="left"],
+    &[direction="right"] {
+        border: none;
+        border-radius: var(--mk-radius-control);
     }
 
     &:hovered {
@@ -855,36 +852,14 @@ tabbutton.immutable {
     }
 
     &:checked {
-        background-color: var(--view-background-color);
+        background-color: var(--mk-press);
         color: var(--mk-fg);
-        border: 1px solid var(--mk-border);
 
-        &[direction="top"] {
-            border-bottom: none;
-            border-top: 2px solid var(--mk-accent);
-            border-top-left-radius: 7px;
-            border-top-right-radius: 7px;
-        }
-
-        &[direction="bottom"] {
-            border-top: none;
-            border-bottom: 2px solid var(--mk-accent);
-            border-bottom-left-radius: 7px;
-            border-bottom-right-radius: 7px;
-        }
-
-        &[direction="left"] {
-            border-right: none;
-            border-left: 2px solid var(--mk-accent);
-            border-top-left-radius: 7px;
-            border-bottom-left-radius: 7px;
-        }
-
+        &[direction="top"],
+        &[direction="bottom"],
+        &[direction="left"],
         &[direction="right"] {
-            border-left: none;
-            border-right: 2px solid var(--mk-accent);
-            border-top-right-radius: 7px;
-            border-bottom-right-radius: 7px;
+            border: none;
         }
     }
 }
@@ -1033,7 +1008,7 @@ navigationtabbutton {
     }
 
     &:checked {
-        background-color: var(--mk-checked);
+        background-color: var(--mk-press);
         border: none;
         color: var(--mk-fg);
     }

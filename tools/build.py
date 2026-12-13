@@ -228,8 +228,8 @@ def build_konsole(p):
     ])
     write(os.path.join(BUILD, "konsole", name + ".profile"), profile)
 
-    # Konsole's tab bar takes a Qt style sheet of its own (konsolerc [TabBar]). It lets the open
-    # tab take the terminal's colour, which the application style cannot: there one open-tab colour
+    # Konsole's tab bar takes a Qt style sheet of its own (konsolerc [TabBar]): the same floating chips
+    # as Union's document tabs (option A of the tabs canvas). It lets the open tab take the terminal's colour, which the application style cannot: there one open-tab colour
     # serves every application, and Dolphin's view is lighter than a terminal.
     fg = c["fg"].lstrip("#")
     hover = "rgba(%d, %d, %d, %s)" % (int(fg[0:2], 16), int(fg[2:4], 16), int(fg[4:6], 16), p["state"]["hover"])
@@ -243,10 +243,9 @@ QTabBar::tab {
     background: transparent;
     color: %(muted)s;
     border: 1px solid transparent;
-    border-bottom: none;
-    padding: 7px 12px;
-    margin-top: 4px;
-    margin-right: 2px;
+    border-radius: %(radius)spx;
+    padding: 5px 12px;
+    margin: 5px 2px;
     min-width: 6em;
 }
 QTabBar::tab:first {
@@ -265,18 +264,11 @@ QTabBar::close-button:hover {
 QTabBar::tab:hover {
     color: %(fg)s;
     background: %(hover)s;
-    border-top-left-radius: %(radius)spx;
-    border-top-right-radius: %(radius)spx;
 }
 QTabBar::tab:selected {
     color: %(fg)s;
     background: %(editor)s;
     border: 1px solid %(border)s;
-    border-top: 2px solid %(accent)s;
-    border-bottom: 1px solid %(editor)s;
-    border-top-left-radius: %(radius)spx;
-    border-top-right-radius: %(radius)spx;
-    margin-bottom: -1px;
 }
 """ % dict(c, hover=hover, radius=p["radius"]["control"], close="@KONSOLE_DIR@/%s-tab-close.svg" % name,
            close_hover="@KONSOLE_DIR@/%s-tab-close-hover.svg" % name))
@@ -571,53 +563,39 @@ def _shadow(s, r):
     return "\n".join(out)
 
 
-def tabbar_svg():
-    """widgets/tabbar: the marker under an open panel widget and under the current tab.
+def tabbar_svg(r, press):
+    """widgets/tabbar: the open tab in Plasma's tab bars (the calendar, Audio Volume), the marker
+    behind an open panel widget and the bar's keyboard focus.
 
-    A 2px accent line with round ends, kept 6px in from the sides, on the edge facing the content:
-    north-active-tab (panel at the top, tabs above their page) draws it at the bottom.
+    One language with the buttons (2026-12-13, option A of the tabs canvas): the open tab fills the
+    way a pressed tool button does, the text colour at the palette's press strength, in a rounded
+    control; no accent line. The bar stretches its marker over the panel's whole height on purpose
+    (CompactApplet.qml), so the fill keeps `I` px clear above and below inside the pieces themselves;
+    the margins are the tab button's padding (TabButton.qml), tall enough to hold the inset.
     """
-    T, INSET, E = 2, 6, 8
-    cw = INSET + T                      # corner piece: transparent inset, then a round cap
+    I, E = 4, 4
+    fill = 'class="ColorScheme-Text" fill="currentColor" fill-opacity="%.2f"' % press
+    h = r + I                                   # corner and edge pieces: inset band, then the curve
     parts = []
-    acc = 'class="ColorScheme-ButtonFocus" fill="currentColor"'
-    for pi, (prefix, side) in enumerate((("north", "bottom"), ("south", "top"), ("west", "right"), ("east", "left"))):
-        oy = pi * 60
-        horizontal = side in ("top", "bottom")
-        # cells (x, y, w, h); thickness of the line strip is T, everything else transparent
-        if horizontal:
-            cells = {"topleft": (0, oy, cw, T), "top": (cw + 2, oy, E, T), "topright": (cw + E + 4, oy, cw, T),
-                     "left": (0, oy + T + 2, cw, E), "center": (cw + 2, oy + T + 2, E, E), "right": (cw + E + 4, oy + T + 2, cw, E),
-                     "bottomleft": (0, oy + T + E + 4, cw, T), "bottom": (cw + 2, oy + T + E + 4, E, T), "bottomright": (cw + E + 4, oy + T + E + 4, cw, T)}
-            line_row = "bottom" if side == "bottom" else "top"
-        else:
-            cells = {"topleft": (0, oy, T, cw), "top": (T + 2, oy, E, cw), "topright": (T + E + 4, oy, T, cw),
-                     "left": (0, oy + cw + 2, T, E), "center": (T + 2, oy + cw + 2, E, E), "right": (T + E + 4, oy + cw + 2, T, E),
-                     "bottomleft": (0, oy + cw + E + 4, T, cw), "bottom": (T + 2, oy + cw + E + 4, E, cw), "bottomright": (T + E + 4, oy + cw + E + 4, T, cw)}
-            line_row = side
-        for name, (x, y, w, h) in cells.items():
-            body = _pin(x, y, w, h)
-            if horizontal and name.startswith(line_row):
-                if name == line_row:                                    # middle of the line
-                    body += '<rect x="%g" y="%g" width="%g" height="%g" %s/>' % (x, y, w, h, acc)
-                elif name.endswith("left"):                             # left cap at the inner end
-                    body += '<path d="M%g %g A1 1 0 0 0 %g %g Z" %s/>' % (x + w, y, x + w, y + T, acc)
-                else:                                                   # right cap
-                    body += '<path d="M%g %g A1 1 0 0 1 %g %g Z" %s/>' % (x, y, x, y + T, acc)
-            elif not horizontal and (name == line_row or name.endswith(line_row)):
-                if name == line_row:
-                    body += '<rect x="%g" y="%g" width="%g" height="%g" %s/>' % (x, y, w, h, acc)
-                elif name.startswith("top"):
-                    body += '<path d="M%g %g A1 1 0 0 1 %g %g Z" %s/>' % (x, y + h, x + T, y + h, acc)
-                else:
-                    body += '<path d="M%g %g A1 1 0 0 0 %g %g Z" %s/>' % (x, y, x + T, y, acc)
-            parts.append('<g id="%s-active-tab-%s">%s</g>' % (prefix, name, body))
-        for i, m in enumerate(("top", "left", "right", "bottom")):
-            parts.append('<rect id="%s-active-tab-hint-%s-margin" x="300" y="%d" width="1" height="1" fill="#000" fill-opacity="0"/>'
-                         % (prefix, m, oy + 4 * i))
-        parts.append('<rect id="%s-active-tab-hint-stretch-borders" x="320" y="%d" width="1" height="1" fill="#000" fill-opacity="0"/>' % (prefix, oy))
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260">\n%s\n%s\n</svg>\n'
-            % (STYLESHEET % _SHEET, "\n".join(parts)))
+    for pi, prefix in enumerate(("north", "south", "west", "east")):
+        oy = pi * (2 * h + E + 16)
+        pid = prefix + "-active-tab"
+        cells = {"topleft": (0, oy, r, h), "top": (r + 2, oy, E, h), "topright": (r + E + 4, oy, r, h),
+                 "left": (0, oy + h + 2, r, E), "center": (r + 2, oy + h + 2, E, E), "right": (r + E + 4, oy + h + 2, r, E),
+                 "bottomleft": (0, oy + h + E + 4, r, h), "bottom": (r + 2, oy + h + E + 4, E, h),
+                 "bottomright": (r + E + 4, oy + h + E + 4, r, h)}
+        for name, (x, y, w, hh) in cells.items():
+            body = _pin(x, y, w, hh)
+            fy = y + I if name.startswith("top") else y       # where the fill starts in this cell
+            fh = hh - I if name.startswith(("top", "bottom")) else hh
+            if name in ("topleft", "topright", "bottomleft", "bottomright"):
+                body += '<path d="%s" %s/>' % (_corner_path(name, x, fy, r), fill)
+            else:
+                body += '<rect x="%g" y="%g" width="%g" height="%g" %s/>' % (x, fy, w, fh, fill)
+            parts.append('<g id="%s-%s">%s</g>' % (pid, name, body))
+        parts += _hints(pid, "margin", oy, (("top", 1, I + 3), ("left", 10, 1), ("right", 10, 1), ("bottom", 1, I + 3)))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="340" height="%d">\n%s\n%s\n</svg>\n'
+            % (4 * (2 * h + E + 16), STYLESHEET % _SHEET, "\n".join(parts)))
 
 
 def _track_parts(rest, filled):
@@ -1055,7 +1033,7 @@ def build_plasma_style(p):
         ("widgets/tooltip.svg", rad["tooltip"], op["popup"], 0.08, (8, 10, 10, 8), "all", 18),
         ("widgets/background.svg", rad["popup"], op["popup"], 0.08, (14, 14, 14, 14), "all", 20),
     ]
-    write(os.path.join(out, "widgets", "tabbar.svg"), tabbar_svg())
+    write(os.path.join(out, "widgets", "tabbar.svg"), tabbar_svg(rad["control"], p["state"]["press"]))
     write(os.path.join(out, "widgets", "slider.svg"), slider_svg())
     write(os.path.join(out, "widgets", "switch.svg"), switch_svg(p["colors"], p["state"]["focus"]))
     write(os.path.join(out, "widgets", "lineedit.svg"), lineedit_svg(p["colors"], rad["control"], p["state"]["focus"]))
@@ -1688,8 +1666,8 @@ def vscode_theme(p):
         "editorGroupHeader.tabsBackground": c["bg1"], "editorGroupHeader.tabsBorder": c["border"],
         "editorGroup.border": c["border"], "editorGroup.dropBackground": c["selection"] + "80",
         "tab.activeBackground": ed, "tab.activeForeground": c["fg"], "tab.inactiveBackground": c["bg1"],
-        "tab.inactiveForeground": c["muted"], "tab.border": c["border"], "tab.activeBorderTop": c["accent"],
-        "tab.hoverBackground": c["bg3"], "tab.unfocusedActiveBorderTop": c["border_strong"],
+        "tab.inactiveForeground": c["muted"], "tab.border": c["border"],
+        "tab.hoverBackground": c["bg3"],
         "tab.unfocusedActiveForeground": c["fg_soft"], "tab.unfocusedInactiveForeground": c["faint"],
         "editor.background": ed, "editor.foreground": c["fg"],
         "editorLineNumber.foreground": c["faint"], "editorLineNumber.activeForeground": c["fg_soft"],
@@ -2111,8 +2089,10 @@ def jetbrains_theme(p):
         "core-border-transparent": _alpha(c["fg"], s["press"]),
         "selection-bg-active": c["selection"], "selection-bg-active-muted": c["selection_inactive"],
         "selection-bg-inactive": c["selection_inactive"], "selection-bg-hovered": hover,
-        "tab-selected-bg-active": c["selection"], "tab-selected-bg-inactive": c["bg3"],
-        "tab-selected-border-active": c["accent"], "tab-selected-border-inactive": c["border_strong"],
+        # tabs as everywhere in the theme (option A of the tabs canvas): the open one a chip in the
+        # editor's colour with a hairline frame, no accent
+        "tab-selected-bg-active": ed, "tab-selected-bg-inactive": ed,
+        "tab-selected-border-active": c["border_strong"], "tab-selected-border-inactive": c["border"],
         "tab-file-color-mask-bg": _alpha(ed, 0.5),
         "toolbar-selected-bg": c["selection"], "toolbar-selected-bg-hovered": soft(c["accent"], 0.6),
         "control-bg-raised": c["bg3"], "control-border": c["border_strong"],
