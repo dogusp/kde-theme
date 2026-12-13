@@ -73,4 +73,9 @@ fi
 # because applications still running on the old style refill it in between
 rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/union"
 systemctl --user restart plasma-plasmashell.service
+# and once more when everything has settled: running applications get the style and the palette
+# change one after the other and can still write an entry made of the new style and the old
+# palette (a file dialog then opened with black fields and invisible text)
+sleep 5
+rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/union"
 exit 0

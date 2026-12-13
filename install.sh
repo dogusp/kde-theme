@@ -385,8 +385,9 @@ c_konsole() {
     # open terminals too, where a session uses our other variant's profile
     local other=$NAME svc ses
     [[ "$PKG" == "$NAME" ]] && other="$NAME-light"
-    for svc in $("$QDBUS" 2>/dev/null | grep -o 'org\.kde\.konsole-[0-9]*'); do
-        for ses in $("$QDBUS" "$svc" 2>/dev/null | grep '^/Sessions/'); do
+    # no Konsole running (a fresh login) is normal: grep finding nothing must not fail the step
+    for svc in $("$QDBUS" 2>/dev/null | grep -o 'org\.kde\.konsole-[0-9]*' || true); do
+        for ses in $("$QDBUS" "$svc" 2>/dev/null | grep '^/Sessions/' || true); do
             [[ "$("$QDBUS" "$svc" "$ses" org.kde.konsole.Session.profile 2>/dev/null)" == "$other" ]] || continue
             run "$QDBUS" "$svc" "$ses" org.kde.konsole.Session.setProfile "$PKG" >/dev/null 2>&1 || true
         done
@@ -702,7 +703,7 @@ drop_stale_widget_shortcuts() {
             "$QDBUS" org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel.unregister plasmashell "$name" >/dev/null 2>&1 || true
             step "dropped    stale shortcut: $name"
         fi
-    done < <("$QDBUS" org.kde.kglobalaccel /component/plasmashell org.kde.kglobalaccel.Component.shortcutNames 2>/dev/null | grep '^activate widget ')
+    done < <("$QDBUS" org.kde.kglobalaccel /component/plasmashell org.kde.kglobalaccel.Component.shortcutNames 2>/dev/null | grep '^activate widget ' || true)
 }
 
 # ------------------------------------------------------------------ uninstall
@@ -739,6 +740,11 @@ uninstall() {
             run kwriteconfig6 --notify --file "$file" "${args[@]}" --key "$key" "$old"
         fi
     done < "$BACKUP"
+    # a settings file we created holds nothing once its keys are gone: an empty file is the same
+    # as none, so it goes (a fresh account kept empty katerc, plasmarc, krunnerrc...)
+    while IFS= read -r file; do
+        [[ -f "$CONF/$file" ]] && ! grep -q '[^[:space:]]' "$CONF/$file" && run rm -f "$CONF/$file"
+    done < <(cut -f1 "$BACKUP" | cut -d'|' -f1 | sort -u)
     # Applying a scheme also copies its colours into kdeglobals ([Colors:*], [WM]); putting the old
     # name back is not enough, the old scheme has to be applied again. No name recorded means the
     # look-and-feel default (Fedora: BreezeLight).
@@ -802,6 +808,8 @@ uninstall() {
         step "remove     ${path/#$HOME/\~}"
         run rm -rf "$path"
     done < "$MANIFEST"
+    # the folder the follower lived in, once empty
+    (( DRY_RUN )) || rmdir "$DATA/$NAME" 2>/dev/null || true
     run systemctl --user daemon-reload >/dev/null 2>&1 || true
     run fc-cache -f >/dev/null 2>&1 || true
     run rm -rf "$CACHE"/icon-cache.kcache "$CACHE"/plasma_theme_*.kcache "$CACHE"/plasma-svgelements*
@@ -1112,6 +1120,12 @@ if (( RESTART_SHELL && APPLY )); then
             "$QDBUS" org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break
             sleep 0.5
         done
+        # and once more when everything has settled: applications that were running (the file
+        # dialog portal, kded, akonadi agents...) get the style and the palette change one after the
+        # other and can still write an entry compiled from the new style with the old palette; a
+        # file dialog opened later then had black fields and invisible text in the light variant
+        sleep 3
+        rm -rf "$CACHE/union"
     fi
 fi
 if (( LAYOUT )); then apply_layout

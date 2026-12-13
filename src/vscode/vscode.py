@@ -99,7 +99,12 @@ def restore(state):
                 data[k] = old["value"]
             else:
                 data.pop(k, None)
-        save(path, data)
+        if data:
+            save(path, data)
+        elif os.path.exists(path):
+            # nothing left but our keys were there: VS Code reads a missing file as {}, so a file
+            # the install created does not stay behind
+            os.remove(path)
 
 
 def main(argv):

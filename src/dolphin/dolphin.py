@@ -12,7 +12,7 @@ What it changes:
     with an arrow (its icon part switches the mode, only the arrow opens the menu), and the hamburger
     menu takes in every action the toolbar does not show: the view choices then open from there with
     one click, no arrow (the user's pick, 2026-12-11). Only in Dolphin's own full copy of the file, which it writes on its first start
-    after the shortcuts are merged: on a fresh system the button moves on the next install run.
+    after the shortcuts are merged: on a fresh system the install starts Dolphin once off screen for it.
   - up goes after forward, into the empty space left of the path (the path stays aligned with the file
     view, so that space is otherwise bare; the user's pick, 2026-12-11). Home went with it at first and
     was dropped once the places panel closed: the path's own places button already starts with home.
@@ -23,7 +23,9 @@ What it changes:
     the panel back (the user's pick, 2026-12-12; navigation is back/forward/up/home and Ctrl+L). Done
     once, so a panel the user opens later stays open across install runs. It edits Dolphin's saved
     window state (~/.local/state/dolphinstaterc), which exists only after Dolphin's first start and
-    which Dolphin rewrites on quit: with Dolphin running this step waits for the next run.
+    which Dolphin rewrites on quit: with Dolphin running this step waits for the next run. Where
+    Dolphin never ran, it is started once off screen first so that file (and the full ui.rc the
+    toolbar change needs) exists, and a new user's first Dolphin is already ours.
 
   - every folder's view (details, folders first, dot files, the four columns): Dolphin's global view
     properties. Dolphin 24.05+ keeps them in an extended attribute of
@@ -47,6 +49,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import xml.etree.ElementTree as ET
 
 HOME = os.path.expanduser("~")
@@ -389,6 +392,41 @@ def _running():
         return False
 
 
+def _primed():
+    """Dolphin has written its own files: the full ui.rc (with the toolbar) and the window state."""
+    if not os.path.exists(STATE_RC) or not os.path.exists(UI_RC):
+        return False
+    try:
+        return _toolbar(ET.parse(UI_RC)) is not None
+    except ET.ParseError:
+        return False
+
+
+def prime():
+    """On a system where Dolphin never ran, the toolbar and the places panel exist only after its
+    first start (it then turns our ui.rc stub into a full copy and saves its window state), so the
+    first Dolphin a new user opened still had Dolphin's own toolbar and panel. Start it once,
+    off screen, until both files are there, then stop it: everything applies in the same run."""
+    if _primed() or _running() or not shutil.which("dolphin"):
+        return False
+    env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
+    proc = subprocess.Popen(["dolphin", "--new-window", HOME], env=env,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(100):
+            if _primed():
+                break
+            time.sleep(0.1)
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+    return _primed()
+
+
 def panel(state):
     """Close the places panel, once. 'later' when Dolphin runs (it would write its state back)."""
     flag = os.path.join(state, "dolphin", "places-closed")
@@ -432,7 +470,9 @@ def main():
         return
     backup(state)
     done = []
-    for n, f in (("shortcuts", shortcuts), ("places", places), ("toolbar", lambda: toolbar(state)),
+    # shortcuts first: prime() needs the ui.rc stub for Dolphin to turn into a full copy
+    for n, f in (("shortcuts", shortcuts), ("places", places), ("first start", prime),
+                 ("toolbar", lambda: toolbar(state)),
                  ("panel", lambda: panel(state)), ("views", lambda: viewprops(state))):
         r = f()
         if r == "later":

@@ -42,7 +42,7 @@ every choice below.
 | Rest | Flat controls (tool buttons, rows, bar items) draw nothing. Raised controls (push buttons, combos, fields) are `bg3` with a `border` hairline. | |
 | **Hover** | A fill of the text colour at `state.hover`, with the control's corner radius. **Never an outline**, never the accent. A raised control keeps its fill and its edge turns `border_strong`. | Union `--mk-hover`; Plasma `widgets/button.svg` `toolbutton-hover`; QML `Pal.state.hover`; Konsole tab CSS |
 | **Pressed / open** | The same fill at `state.press`. An open popup's button stays at this strength while the popup is open. | `--mk-press`, `toolbutton-pressed`, `Pal.state.press` |
-| **Selected** | The `selection` tint (a dark blue in dark, a pale blue in light), text stays `fg`. In our widgets the tint is drawn at 0.55 opacity. Inactive windows use `selection_inactive`. | |
+| **Selected** | The `selection` tint (a dark blue in dark, a pale blue in light), text stays `fg`. In our widgets the tint is drawn at 0.55 opacity. Inactive windows use `selection_inactive`. Never outlined. | Plasma lists (KRunner, clipboard, notifications): `widgets/viewitem.svg`, the tint with the control radius |
 | **Keyboard focus** | The accent: a ring (`--focus-outline`, the accent at 35%) on controls; in lists the selection tint follows the keyboard. The pointer wins over the keyboard: an item under the pointer shows hover, not the selection tint. | |
 | Disabled | Text `faint`, fields `bg2`, no hover. | |
 
@@ -111,6 +111,12 @@ Accept these unless the user asks otherwise. Each was probed.
   scheme, not the card's, so a light card under a dark theme shows a dark button and near-invisible
   "Normal text" (Breeze Light too). Union reads colours from the system scheme and ignores the
   per-item `Kirigami.Theme` the card sets; stock Union Breeze does the same (probed 2026-12-13).
+- System Settings page titles drop an `&` ("Wi-Fi  Networking"): stock Union Breeze does the same
+  (probed 2026-12-13), it is read as a keyboard mnemonic upstream.
+- A QtQuick app open during a dark/light switch can crash (Discover: twice in about eight switches,
+  2026-12-13): the stack ends in Union's own `IconPropertyGroup::color` while the style reloads.
+  Not reproducible from any single step (style, colours, icons, Plasma style alone never did);
+  upstream, the app just needs reopening.
 - Union's dial handle size; the lock screen's QML (`WallpaperFader` brightens 1.6x in light);
   the logout screen and OSDs (shell package).
 

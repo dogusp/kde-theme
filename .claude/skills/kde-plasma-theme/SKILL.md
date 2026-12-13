@@ -99,6 +99,10 @@ confirmed on the target machine yet; confirm them there and drop the marker.
 - `widgets/button.svg` prefixes: `normal`, `pressed`, `hover`, `focus`, `shadow`, `mask-normal` (push
   buttons), `toolbutton-hover`, `toolbutton-pressed`, `toolbutton-focus` (flat tool buttons; at rest
   they draw nothing). Each is a 9-slice with `<prefix>-hint-{top,left,right,bottom}-margin`.
+- `widgets/viewitem.svg` is the row highlight of Plasma lists (`PlasmaExtras.Highlight`: KRunner,
+  clipboard, notifications, network). Prefixes `normal`, `hover`, `selected`, `selected+hover`; inside a
+  ListView or GridView `hovered` is always true, so the current row is drawn with `hover`, the keyboard's
+  as much as the pointer's. Breeze's file adds a 1 px accent outline to `hover` and `selected`.
 - **Overlay frames are drawn outset by their own margins.** PC3 draws `hover` and `focus` around the
   button, outset by those frames' margins; with no hint elements the margin is the corner size, so a
   ring appeared as a second outline 8 px outside. Give overlays 1 px hints and draw their ring 1 px in.

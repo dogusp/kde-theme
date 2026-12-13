@@ -13,6 +13,22 @@ All notable changes to this project are written down here. The format follows
 - VS Code: the install also sets `window.titleBarStyle` to `native`, so KDE draws its title bar with
   the theme's decoration; `--uninstall` restores the previous value.
 
+### Fixed
+Found by installing on a new, empty account exactly as the README says, then uninstalling:
+- The Konsole step failed when no Konsole was running (a fresh login): an empty search counted
+  as an error.
+- A new user's first Dolphin still had Dolphin's own toolbar and the places panel; they changed
+  only after a second install run. The install now starts Dolphin once, off screen, so the files it
+  edits exist and the first window is already ours.
+- `--uninstall` left empty settings files (`katerc`, `plasmarc`, `krunnerrc`...), an empty
+  `~/.local/share/my-kde` and a VS Code `settings.json` holding `{}`; they are removed now.
+- KRunner's current row and the rows of Plasma's lists (clipboard, notifications, networks) no
+  longer have Breeze's accent outline: the Plasma style ships its own `widgets/viewitem.svg`, the
+  selection tint alone with the control corners.
+- After a switch between dark and light, a file dialog could open with black fields and
+  invisible text in the light variant: applications still running cached the new style with the
+  old palette. The install and the follower clear that cache once more when everything settled.
+
 ## [0.3.0] - 2026-12-12
 
 ### Added

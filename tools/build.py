@@ -780,6 +780,38 @@ def button_frames_svg(r, hover, press):
             % (len(rows) * (2 * r + E + 10), STYLESHEET % _SHEET, "\n".join(parts)))
 
 
+def viewitem_svg(r):
+    """widgets/viewitem: the highlight of Plasma's lists (KRunner, notifications, clipboard, network...).
+
+    Breeze's file draws the current row as an accent tint with a 1 px accent outline; the theme marks
+    a selected row with the selection tint alone, as Union and the launcher do, and never outlines.
+    In a list Plasma's Highlight always asks for the "hover" prefix, so hover, selected and both
+    look the same: the row the keyboard and the pointer are on. "normal" is empty.
+    """
+    E = 8
+    fill = 'class="ColorScheme-Highlight" fill="currentColor"'
+    rows = [("normal", None), ("hover", fill), ("selected", fill), ("selected+hover", fill)]
+    parts = []
+    for row, (prefix, style) in enumerate(rows):
+        ox, oy = 0, row * (2 * r + E + 10)
+        pos = {
+            "topleft": (ox, oy, r, r), "top": (ox + r + 2, oy, E, r), "topright": (ox + r + E + 4, oy, r, r),
+            "left": (ox, oy + r + 2, r, E), "center": (ox + r + 2, oy + r + 2, E, E), "right": (ox + r + E + 4, oy + r + 2, r, E),
+            "bottomleft": (ox, oy + r + E + 4, r, r), "bottom": (ox + r + 2, oy + r + E + 4, E, r),
+            "bottomright": (ox + r + E + 4, oy + r + E + 4, r, r),
+        }
+        for name, (x, y, w, h) in pos.items():
+            body = _pin(x, y, w, h)
+            if style:
+                body += ('<path d="%s" %s/>' % (_corner_path(name, x, y, r), style)
+                         if name in ("topleft", "topright", "bottomleft", "bottomright")
+                         else '<rect x="%g" y="%g" width="%g" height="%g" %s/>' % (x, y, w, h, style))
+            parts.append('<g id="%s-%s">%s</g>' % (prefix, name, body))
+    parts.append('<rect id="hint-stretch-borders" x="320" y="0" width="1" height="1" fill="#000" fill-opacity="0"/>')
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="340" height="%d">\n%s\n%s\n</svg>\n'
+            % (len(rows) * (2 * r + E + 10), STYLESHEET % _SHEET, "\n".join(parts)))
+
+
 _SHEET = {}
 
 
@@ -825,6 +857,7 @@ def build_plasma_style(p):
         write(os.path.join(out, "widgets", "bar_meter_%s.svg" % orient), bar_meter_svg())
     write(os.path.join(out, "widgets", "button.svg"),
           button_frames_svg(rad["control"], p["state"]["hover"], p["state"]["press"]))
+    write(os.path.join(out, "widgets", "viewitem.svg"), viewitem_svg(rad["control"]))
     for fname, ids in PLASMA_ICONS.items():
         write(os.path.join(out, "icons", fname + ".svg"), plasma_icons_svg(ids, p))
 
