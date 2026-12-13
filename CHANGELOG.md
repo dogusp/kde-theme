@@ -6,6 +6,8 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-13
+
 ### Added
 - The shell surfaces are part of the live checklist (DESIGN.md §9): notifications and their history,
   the volume and brightness OSD, KRunner, Discover and System Settings pages, in both variants.
