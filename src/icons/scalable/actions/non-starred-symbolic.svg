@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:{{fg}};}</style>
+<!-- filled shapes, not strokes: GTK fills every shape of a -symbolic icon -->
+<path class="ColorScheme-Text" fill="currentColor" fill-rule="evenodd" d="M12.00 1.65L14.77 8.79L22.41 9.22L16.48 14.06L18.44 21.46L12.00 17.31L5.56 21.46L7.52 14.06L1.59 9.22L9.23 8.79zM12.00 6.49L13.55 10.47L17.81 10.71L14.50 13.41L15.59 17.54L12.00 15.23L8.41 17.54L9.50 13.41L6.19 10.71L10.45 10.47z"/>
+</svg>

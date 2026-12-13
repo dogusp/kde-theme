@@ -11,3 +11,6 @@ system-user-list.svg -> system-switch-user.svg
 klipper-symbolic.svg -> edit-paste.svg
 klipper.svg -> edit-paste.svg
 edit-clear.svg -> edit-clear-locationbar-rtl.svg
+non-starred.svg -> non-starred-symbolic.svg
+starred.svg -> starred-symbolic.svg
+help-about.svg -> documentinfo.svg

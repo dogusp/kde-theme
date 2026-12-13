@@ -7,6 +7,13 @@ All notable changes to this project are written down here. The format follows
 ## [Unreleased]
 
 ### Fixed
+- Plasma's check boxes, radio buttons, text fields and scroll bars (popups, the clipboard search,
+  applet settings) kept Breeze's shapes; they are drawn as in apps. Breeze's unchecked radio was
+  nearly invisible on the dark popup.
+- Breeze icons left in Plasma and System Settings are drawn in our line style: the microphone,
+  speaker and equalizer in Sound, the weather and power profile (tray list and Power Management),
+  the block-sleep moon, the info button, the clipboard's row buttons (run, QR code, edit, star)
+  and the dialog icons (information, question, warning, error).
 - A second `./install.sh` run copied the JetBrains plugin jar again and reported it written;
   it is copied only when it changed.
 

@@ -92,7 +92,7 @@ Rules that follow from the table:
 | Surface | Made by | Notes |
 | --- | --- | --- |
 | Qt apps (Dolphin, Konsole, Kate, Settings) | Union CSS over Union's Breeze style | `src/union/contents/css/overrides.css`; a rule that does not match draws Breeze, so check it live. **Union keeps the first definition of a variable**: our values live in `tokens.css`, imported *before* Breeze; a variable set in `overrides.css` reaches only our own rules |
-| Plasma popups, tray popups, bar | Plasma style SVGs we generate (`build_plasma_style`) + `FallbackTheme=default` | any `widgets/*.svg` we do not ship falls back to **Breeze**; that is how the outlined "All apps" hover appeared. When a Plasma element looks foreign, first check whether we ship that SVG. The same holds for icons: plasmashell looks an icon up in the Plasma style's `icons/<file>.svg` before the icon theme, so every Breeze `icons/*.svgz` element we draw ourselves is listed in `PLASMA_ICONS` (2026-12-13: Breeze's gear, pin and clipboard showed there). `widgets/switch.svg` draws Union's switch, one piece (three pieces left a seam at 1.5) |
+| Plasma popups, tray popups, bar | Plasma style SVGs we generate (`build_plasma_style`) + `FallbackTheme=default` | any `widgets/*.svg` we do not ship falls back to **Breeze**; that is how the outlined "All apps" hover appeared. When a Plasma element looks foreign, first check whether we ship that SVG. The same holds for icons: plasmashell looks an icon up in the Plasma style's `icons/<file>.svg` before the icon theme, so every Breeze `icons/*.svgz` element we draw ourselves is listed in `PLASMA_ICONS` (2026-12-13: Breeze's gear, pin and clipboard showed there). `widgets/switch.svg` draws Union's switch, one piece (three pieces left a seam at 1.5); `checkmarks`, `radiobutton`, `lineedit` and `scrollbar` draw Union's check box, radio, text field and thin scroll pill (2026-12-13: Breeze's unchecked radio was nearly invisible). The check box's frame is `widgets/button`'s; the checkmark element is the whole filled box, since Plasma fades it in over the frame |
 | GTK apps (Firefox's dialogs, GNOME tools) | Breeze GTK, coloured by KDE's `colors.css`, plus our layer `src/gtk/gtk.css` | a marked block in the user's `gtk.css` at user priority: control corners, hover without an outline, tabs like Union's, checked buttons in the selection tint, GTK4 title buttons from KDE's renders of our decoration. **User priority beats specificity against the theme, not within our file**: a broad rule of ours (`headerbar button`) outranks our own `.linked` corners unless kept low. Flatpaks: a read-only grant of both GTK folders (checked 2026-12-13 with a GTK3 Flatpak, both variants) |
 | Our widgets | QML under `src/plasmoids/` | colours and states only from `Palette.js` |
 | Window frame | Aurorae SVG (`decoration_svg`) | Firefox-style buttons, centred title, 4 px frame for round bottom corners |
@@ -127,8 +127,8 @@ Accept these unless the user asks otherwise. Each was probed.
   Breeze Dark too). The icon theme is not asked, so our `apps/` icons cannot reach it (2026-12-13).
 - KRunner selects the row under the pointer, so hover shows the selection tint, not the neutral
   lift of the launcher: compiled into KRunner.
-- Not drawn by us yet, so Breeze's: the microphone and speaker icons in Sound settings, the
-  "Configure for System" icon in Notifications settings, the weather and power-profile tray icons.
+- "Configure for System" in Notifications settings shows the Plasma logo (`plasma-symbolic`): a
+  brand mark, left alone like Firefox's and Fedora's.
 - Union's dial handle size; the lock screen's QML (layout and blur are Plasma's);
   the logout screen and OSDs (shell package).
 - At scale 2.0 one device pixel next to the window outline is a shade lighter than the shadow beyond it

@@ -677,6 +677,113 @@ def switch_svg(c, focus):
     return '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90">\n%s\n</svg>\n' % "\n".join(parts)
 
 
+def _nine(prefix, oy, r, fill=None, ring=None, o=0):
+    """The nine pieces of one rounded frame at row `oy`: `fill` and `ring` are SVG style attributes
+    (either may be None); the 1 px ring is drawn `o` px in from the cell's edge, for overlay frames
+    that Plasma draws outset by their 1 px margin so the ring lands on the base frame's edge."""
+    E = 4
+    pos = {"topleft": (0, oy, r, r), "top": (r + 2, oy, E, r), "topright": (r + E + 4, oy, r, r),
+           "left": (0, oy + r + 2, r, E), "center": (r + 2, oy + r + 2, E, E), "right": (r + E + 4, oy + r + 2, r, E),
+           "bottomleft": (0, oy + r + E + 4, r, r), "bottom": (r + 2, oy + r + E + 4, E, r),
+           "bottomright": (r + E + 4, oy + r + E + 4, r, r)}
+    parts = []
+    for name, (x, y, w, h) in pos.items():
+        body = _pin(x, y, w, h)
+        corner = name in ("topleft", "topright", "bottomleft", "bottomright")
+        if fill:
+            body += ('<path d="%s" %s/>' % (_corner_path(name, x, y, r), fill) if corner
+                     else '<rect x="%g" y="%g" width="%g" height="%g" %s/>' % (x, y, w, h, fill))
+        if ring:
+            if corner:
+                cx = x + (o if name.endswith("left") else 0)
+                cy = y + (o if name.startswith("top") else 0)
+                body += '<path d="%s" %s/>' % (_corner_ring(name, cx, cy, r - o), ring)
+            elif name != "center":
+                edge = {"top": (x, y + o, w, 1), "bottom": (x, y + h - 1 - o, w, 1),
+                        "left": (x + o, y, 1, h), "right": (x + w - 1 - o, y, 1, h)}[name]
+                body += '<rect x="%g" y="%g" width="%g" height="%g" %s/>' % (edge + (ring,))
+        parts.append('<g id="%s-%s">%s</g>' % (prefix, name, body))
+    return parts
+
+
+def _hints(prefix, kind, oy, sizes):
+    # `<prefix>-hint-<side>-<kind>` size hints (margin or inset), as invisible rects of the given sizes
+    return ['<rect id="%s-hint-%s-%s" x="300" y="%d" width="%g" height="%g" fill="#000" fill-opacity="0"/>'
+            % (prefix, side, kind, oy + 6 * i, w, h) for i, (side, w, h) in enumerate(sizes)]
+
+
+def lineedit_svg(c, r, focus):
+    """widgets/lineedit: Plasma's text fields (the clipboard's and the launcher's search, KRunner's
+    settings). Breeze's is a raised field with a highlight glow; this is Union's text field: a dark
+    well (`bg0`) with a hairline edge that firms up under the pointer and turns accent with focus."""
+    step = 2 * r + 20
+    parts = _nine("base", 0, r, 'fill="%s"' % c["bg0"], 'fill="%s"' % c["border"])
+    parts += _hints("base", "margin", 0, (("top", 1, 4), ("left", 6, 1), ("right", 6, 1), ("bottom", 1, 4)))
+    for row, (prefix, ring) in enumerate((("hover", 'fill="%s"' % c["border_strong"]),
+                                          ("focus", 'fill="%s"' % c["accent"]),
+                                          ("focusframe", 'fill="%s" fill-opacity="%g"' % (c["accent"], focus))), 1):
+        oy = row * step
+        parts += _nine(prefix, oy, r, None, ring, 1)
+        parts += _hints(prefix, "margin", oy, (("top", 1, 1), ("left", 1, 1), ("right", 1, 1), ("bottom", 1, 1)))
+    parts.append('<rect id="hint-focus-over-base" x="320" y="0" width="1" height="1" fill="#000" fill-opacity="0"/>')
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="340" height="%d">\n%s\n</svg>\n' % (4 * step, "\n".join(parts))
+
+
+def scrollbar_svg(c):
+    """widgets/scrollbar: Plasma's scroll bars (long popups: the clipboard, notifications, KRunner).
+
+    Breeze's is a 2 px line that grows into an outlined bar with a track. This is Union's: no track,
+    a 6 px pill in the text colour, faint at rest and firmer under the pointer, in a 12 px lane."""
+    T, P = 12, 3                            # lane width, padding around the pill
+    r = (T - 2 * P) / 2
+    step = 2 * r + 20
+    pill = 'fill="%s" fill-opacity="%%g"' % c["fg"]
+    parts = []
+    rows = (("background-vertical", None), ("background-horizontal", None),
+            ("slider", pill % 0.16), ("mouseover-slider", pill % 0.30))
+    for row, (prefix, fill) in enumerate(rows):
+        oy = row * step
+        parts += _nine(prefix, oy, r, fill)
+        if fill:
+            parts += _hints(prefix, "inset", oy, tuple((s, P, P) for s in ("top", "left", "right", "bottom")))
+    # the size is the pill's: Plasma adds the insets around it to make the lane
+    parts.append('<rect id="hint-scrollbar-size" x="320" y="0" width="%g" height="%g" fill="#000" fill-opacity="0"/>' % (2 * r, 2 * r))
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="340" height="%d">\n%s\n</svg>\n' % (len(rows) * step, "\n".join(parts))
+
+
+def checkmarks_svg(c, r):
+    """widgets/checkmarks: the mark of Plasma's check boxes. Plasma draws it over a button frame,
+    filling the box, fading in with the check; so the element is Union's checked box whole: the
+    control blue, the corner of the button frame under it, a light tick."""
+    S = 16
+    tick = '<path d="M4.2 8.3l2.5 2.4 5.1-5.3" fill="none" stroke="%s" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' % c["fg"]
+    box = '<rect x="0" y="0" width="%d" height="%d" rx="%g" fill="%s"/>' % (S, S, r, c["control_fill"])
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">\n<g id="checkbox">%s%s%s</g>\n</svg>\n'
+            % (S, S, _pin(0, 0, S, S), box, tick))
+
+
+def radiobutton_svg(c, focus):
+    """widgets/radiobutton: Plasma's radio buttons, as Union draws them: a dark well with a clear edge,
+    filled with the control blue when chosen, a light dot in it; focus is the accent ring."""
+    S, F = 16, 22
+    items = []
+    x = 0
+
+    def add(name, size, body):
+        nonlocal x
+        cx = x + size / 2
+        items.append('<g id="%s">%s%s</g>' % (name, _pin(x, 0, size, size), body.replace("CX", "%g" % cx).replace("CY", "%g" % (size / 2))))
+        x += size + 4
+    add("normal", S, '<circle cx="CX" cy="CY" r="7.5" fill="%s" stroke="%s" stroke-width="1"/>' % (c["bg0"], c["border_strong"]))
+    add("hover", S, '<circle cx="CX" cy="CY" r="7.5" fill="none" stroke="%s" stroke-width="1"/>' % mix(c["border_strong"], c["fg"], 0.3))
+    add("checked", S, '<circle cx="CX" cy="CY" r="8" fill="%s"/>' % c["control_fill"])
+    add("symbol", S, '<circle cx="CX" cy="CY" r="3" fill="%s"/>' % c["fg"])
+    add("focus", F, '<circle cx="CX" cy="CY" r="9.75" fill="none" stroke="%s" stroke-opacity="%g" stroke-width="1.5"/>' % (c["accent"], focus))
+    add("shadow", S, "")
+    items.append('<rect id="hint-size" x="%d" y="0" width="%d" height="%d" fill="#000" fill-opacity="0"/>' % (x, S, S))
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">\n%s\n</svg>\n' % (x + S, F, "\n".join(items))
+
+
 def slider_svg():
     """widgets/slider: groove, the filled part of it, and the handle.
 
@@ -933,6 +1040,10 @@ def build_plasma_style(p):
     write(os.path.join(out, "widgets", "tabbar.svg"), tabbar_svg())
     write(os.path.join(out, "widgets", "slider.svg"), slider_svg())
     write(os.path.join(out, "widgets", "switch.svg"), switch_svg(p["colors"], p["state"]["focus"]))
+    write(os.path.join(out, "widgets", "lineedit.svg"), lineedit_svg(p["colors"], rad["control"], p["state"]["focus"]))
+    write(os.path.join(out, "widgets", "scrollbar.svg"), scrollbar_svg(p["colors"]))
+    write(os.path.join(out, "widgets", "checkmarks.svg"), checkmarks_svg(p["colors"], rad["control"]))
+    write(os.path.join(out, "widgets", "radiobutton.svg"), radiobutton_svg(p["colors"], p["state"]["focus"]))
     for orient in ("horizontal", "vertical"):
         write(os.path.join(out, "widgets", "bar_meter_%s.svg" % orient), bar_meter_svg())
     write(os.path.join(out, "widgets", "button.svg"),

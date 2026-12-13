@@ -124,6 +124,16 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   `handle`, `handle-hover`, `handle-pressed`, `handle-focus`, `handle-shadow` cells the knob slides in
   from end to end. Three-piece frames seam at 1.5 (one device pixel darker at the join); the pill
   drawn whole as `<prefix>-center` at exactly hint-bar-size does not.
+- `widgets/scrollbar.svg`: `hint-scrollbar-size` is the **handle's** width; the `slider-hint-*-inset`
+  elements become the control's padding around it (size 6 + insets 3 = a 12 px lane). Prefixes
+  `slider`, `mouseover-slider`, `background-vertical`, `background-horizontal`.
+- `widgets/lineedit.svg`: `base`, `hover`, `focus` (+ optional `focusframe`); hover and focus are
+  drawn outset by their own margins, `hint-focus-over-base` puts focus above base.
+- `widgets/radiobutton.svg`: `normal`, `hover`, `checked`, `symbol` (scaled in), `focus`, `shadow`,
+  `hint-size`, each centred at its natural size. `widgets/checkmarks.svg` `checkbox` is drawn over a
+  `widgets/button` `normal` frame and faded in with the check.
+- Finding the icon names a compiled applet asks for: its QML sits zstd-compressed in the `.so`;
+  Python 3.14+ `compression.zstd` decompresses every `(\xb5/\xfd` blob, then grep `icon.name`/`source`.
 - `widgets/button.svg` prefixes: `normal`, `pressed`, `hover`, `focus`, `shadow`, `mask-normal` (push
   buttons), `toolbutton-hover`, `toolbutton-pressed`, `toolbutton-focus` (flat tool buttons; at rest
   they draw nothing). Each is a 9-slice with `<prefix>-hint-{top,left,right,bottom}-margin`.

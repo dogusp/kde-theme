@@ -28,3 +28,17 @@ video-display-brightness.svg -> brightness-high.svg
 video-display-brightness-symbolic.svg -> brightness-high.svg
 notification-disabled.svg -> notifications-disabled.svg
 notifications-disabled-symbolic.svg -> notifications-disabled.svg
+microphone-sensitivity-high-symbolic.svg -> microphone-sensitivity-high.svg
+microphone-sensitivity-medium-symbolic.svg -> microphone-sensitivity-medium.svg
+microphone-sensitivity-low-symbolic.svg -> microphone-sensitivity-low.svg
+microphone-sensitivity-muted-symbolic.svg -> microphone-sensitivity-muted.svg
+speaker.svg -> audio-volume-high.svg
+speaker-symbolic.svg -> audio-volume-high.svg
+player-volume.svg -> audio-volume-high.svg
+player-volume-symbolic.svg -> audio-volume-high.svg
+player-volume-muted.svg -> audio-volume-muted.svg
+player-volume-muted-symbolic.svg -> audio-volume-muted.svg
+battery-profile-performance-symbolic.svg -> battery-profile-performance.svg
+battery-profile-powersave-symbolic.svg -> battery-profile-powersave.svg
+weather-clouds-symbolic.svg -> weather-clouds.svg
+system-suspend-inhibited-symbolic.svg -> system-suspend-inhibited.svg
