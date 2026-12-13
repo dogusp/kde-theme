@@ -6,6 +6,8 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-13
+
 ### Fixed
 - Plasma's check boxes, radio buttons, text fields and scroll bars (popups, the clipboard search,
   applet settings) kept Breeze's shapes; they are drawn as in apps. Breeze's unchecked radio was
