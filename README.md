@@ -78,9 +78,9 @@ When a window is maximised the bar docks flush to the edge.
 | colors | generated | `~/.local/share/color-schemes/my-kde.colors` |
 | plasma (panel, popups, tooltips) | generated | `~/.local/share/plasma/desktoptheme/my-kde/` |
 | decoration (Aurorae: rounded outline, shadow, line buttons) | generated | `~/.local/share/aurorae/themes/my-kde/` |
-| appstyle (application style, CSS for Union) | `src/union/` | `~/.local/share/union/styles/my-kde/` |
+| appstyle (application style, CSS for Union) | `src/union/` | `~/.local/share/union/styles/my-kde/`, and `~/.var/app/<id>/data/union/styles/` for KDE Flatpaks |
 | icons (duotone line icons for KDE apps, settings, places and actions; inherits Breeze) | `src/icons/` | `~/.local/share/icons/my-kde/` |
-| gtk (GTK apps: the theme's corners, hover, focus, tabs and title buttons over Breeze GTK) | `src/gtk/` | `~/.local/share/my-kde/gtk/`, a marked block in `~/.config/gtk-{3,4}.0/gtk.css` |
+| gtk (GTK apps: the theme's corners, hover, focus, tabs and title buttons over Breeze GTK) | `src/gtk/` | `~/.local/share/my-kde/gtk/`, a marked block in `~/.config/gtk-{3,4}.0/gtk.css`, a read-only grant of both folders in `~/.local/share/flatpak/overrides/global` |
 | konsole | generated | `~/.local/share/konsole/` |
 | kate | generated | `~/.local/share/org.kde.syntax-highlighting/themes/` |
 | vscode (VS Code, Insiders or VSCodium, if present) | generated | an extension, `mykde.my-kde-theme`, through the editor's own `--install-extension` |
@@ -101,6 +101,12 @@ buttons, fields, lists, tabs, scrollbars, menus, tooltips. It is data, not a com
 Fedora or Plasma upgrade does not break it. It covers Qt Widgets apps (Dolphin, Konsole, Kate) and
 Qt Quick apps (System Settings, Discover) alike. If Union is missing, or its CSS format version moves
 past the one this style declares, the install warns and keeps the classic Breeze style instead.
+
+Flatpak apps see neither `~/.local/share` nor `~/.config` from their sandbox. A KDE Flatpak gets the
+application style copied into its own data folder (`~/.var/app/<id>/data/union/styles/`), checked
+against its runtime's Union; GTK Flatpaks get a read-only view of `gtk-3.0` and `gtk-4.0` through the
+user's global Flatpak override. Both follow the variant on their own. A Flatpak installed later is
+covered the next time `./install.sh` runs; `--uninstall` takes back exactly what it added.
 
 The window decoration has a 4 px side and bottom frame in the window colour. Applications draw a
 square client area; inset by that much, its corners fall inside the 10 px rounded outline, so all

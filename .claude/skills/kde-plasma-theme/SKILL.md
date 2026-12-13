@@ -66,6 +66,15 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   KDE's `window_decorations.css` only uses GTK3 names (`button.titlebutton`) and renders the assets into
   `gtk-3.0/assets` only; GTK4's title buttons are `windowcontrols button.close` and Breeze GTK4 paints
   its own pictures there (a chevron for minimise) unless pointed at `../gtk-3.0/assets/`.
+- Flatpak: an app's `$XDG_CONFIG_HOME` and `$XDG_DATA_HOME` are its own `~/.var/app/<id>/{config,data}`.
+  Only `~/.local/share/icons` (and fonts) reach it, via `/run/host/user-share`; `kdeglobals` reaches KDE
+  runtime apps read-only. So GTK Flatpaks draw plain light Breeze (the `Gtk3theme.Breeze` extension)
+  until `xdg-config/gtk-3.0:ro` and `gtk-4.0:ro` are granted in `~/.local/share/flatpak/overrides/global`
+  (`[Context] filesystems=`); a granted `xdg-config/X` is also mounted at the sandbox's own
+  `$XDG_CONFIG_HOME/X`, which is where GTK looks. Union in a KDE Flatpak finds styles only in its own
+  data folder and in its runtime (`/usr/share/union/styles/breeze` there); a granted `xdg-data` folder
+  would not be on its search path. The runtime's files are at `flatpak info --show-location runtime/<ref>`
+  `/files` on the host.
 
 ## 2. Plasma style (desktoptheme)
 

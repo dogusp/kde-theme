@@ -8,6 +8,14 @@ applying again replaces them and removing takes out exactly those lines.
 
     gtk.py apply FILE.css   write FILE.css's rules into both gtk.css files (prints "changed")
     gtk.py remove           take our rules out; a gtk.css left empty is deleted
+    gtk.py flatpak STATE    let Flatpak apps read both GTK folders (prints "changed")
+    gtk.py unflatpak STATE  take back exactly the grants flatpak added
+
+Flatpak apps get $XDG_CONFIG_HOME inside their own ~/.var/app folder, so they miss both the colours
+and our block and draw plain light Breeze. A read-only grant of xdg-config/gtk-3.0 and gtk-4.0 in
+the user's global override (~/.local/share/flatpak/overrides/global) mounts the real folders there.
+Grants the user already has, or has denied (!xdg-config/...), are left alone; the ones we add are
+listed in STATE/flatpak-gtk so that uninstall removes only those.
 """
 import os
 import sys
@@ -72,10 +80,89 @@ def remove():
             os.remove(path)
 
 
+GRANTS = ("xdg-config/gtk-3.0:ro", "xdg-config/gtk-4.0:ro")
+
+
+def override_path():
+    data = os.environ.get("XDG_DATA_HOME") or os.path.join(os.path.expanduser("~"), ".local", "share")
+    return os.path.join(data, "flatpak", "overrides", "global")
+
+
+def context_filesystems(lines):
+    """(index of the filesystems= line or None, index of [Context] or None, entries)"""
+    section, ctx, fs = None, None, None
+    for i, line in enumerate(lines):
+        t = line.strip()
+        if t.startswith("[") and t.endswith("]"):
+            section = t
+            if t == "[Context]":
+                ctx = i
+        elif section == "[Context]" and t.startswith("filesystems="):
+            fs = i
+    entries = [e for e in lines[fs].split("=", 1)[1].split(";") if e] if fs is not None else []
+    return fs, ctx, entries
+
+
+def write_filesystems(path, lines, fs, ctx, entries):
+    if entries:
+        line = "filesystems=" + ";".join(entries) + ";"
+        if fs is not None:
+            lines[fs] = line
+        elif ctx is not None:
+            lines.insert(ctx + 1, line)
+        else:
+            lines += (["", "[Context]"] if lines else ["[Context]"]) + [line]
+    elif fs is not None:
+        del lines[fs]
+        # a [Context] left with nothing under it goes too
+        rest = [t.strip() for t in lines[ctx + 1:] if t.strip()]
+        if not rest or rest[0].startswith("["):
+            del lines[ctx]
+    text = "\n".join(lines).strip("\n")
+    if text:
+        save(path, text + "\n")
+    elif os.path.exists(path):
+        os.remove(path)
+
+
+def flatpak(state):
+    path = override_path()
+    lines = (read(path) or "").splitlines()
+    fs, ctx, entries = context_filesystems(lines)
+    have = {e.lstrip("!").split(":", 1)[0] for e in entries}
+    added = [g for g in GRANTS if g.split(":", 1)[0] not in have]
+    if not added:
+        return
+    write_filesystems(path, lines, fs, ctx, entries + added)
+    with open(os.path.join(state, "flatpak-gtk"), "a", encoding="utf-8") as f:
+        f.write("".join(g + "\n" for g in added))
+    print("changed")
+
+
+def unflatpak(state):
+    mine = os.path.join(state, "flatpak-gtk")
+    ours = set((read(mine) or "").split())
+    if not ours:
+        return
+    path = override_path()
+    old = read(path)
+    if old is not None:
+        lines = old.splitlines()
+        fs, ctx, entries = context_filesystems(lines)
+        kept = [e for e in entries if e not in ours]
+        if kept != entries:
+            write_filesystems(path, lines, fs, ctx, kept)
+    os.remove(mine)
+
+
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "apply":
         apply(sys.argv[2])
     elif len(sys.argv) == 2 and sys.argv[1] == "remove":
         remove()
+    elif len(sys.argv) == 3 and sys.argv[1] == "flatpak":
+        flatpak(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == "unflatpak":
+        unflatpak(sys.argv[2])
     else:
         sys.exit(__doc__)

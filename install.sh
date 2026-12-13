@@ -310,6 +310,40 @@ union_breeze() {
     done
 }
 
+# Flatpak apps do not see ~/.local/share: each KDE one gets our Union style in its own data folder
+# (~/.var/app/<id>/data), importing the Breeze style of its own runtime, which it finds at /usr inside
+# the sandbox. Which variant it draws comes from kdeglobals, which the KDE runtime lets every app
+# read, so a variant switch needs nothing here. An app installed later is covered at the next run.
+flatpak_appstyle() {
+    local want="$1" app runtime loc meta ver v tmp stage n=0 was="$CHANGED"
+    command -v flatpak >/dev/null 2>&1 || return 0
+    while read -r app runtime; do
+        [[ -n "$app" && -n "$runtime" ]] || continue
+        loc="$(flatpak info --show-location "runtime/$runtime" 2>/dev/null)" || continue
+        meta="$loc/files/share/union/styles/breeze/metadata.json"
+        [[ -f "$meta" ]] || continue
+        ver="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("input-version",""))' "$meta" 2>/dev/null || true)"
+        if [[ "$ver" != "$want" ]]; then
+            warn "Flatpak $app: its runtime's Union CSS format is ${ver:-unknown}, not $want; it keeps Breeze"
+            continue
+        fi
+        tmp="$(mktemp -d)"
+        for v in "${PKGS[@]}"; do
+            stage="$tmp/$v"
+            cp -r "$BUILD/union/$v" "$stage"
+            sed -i "s|@BREEZE_CSS@|/usr/share/union/styles/breeze/contents/css|" "$stage/contents/css/style.css"
+            CHANGED=0
+            install_tree "$stage" "$HOME/.var/app/$app/data/union/styles/$v"
+            (( CHANGED )) && run rm -rf "$HOME/.var/app/$app/cache/union"
+        done
+        rm -rf "$tmp"
+        n=$((n + 1))
+    done < <(flatpak list --app --columns=application,runtime 2>/dev/null)
+    CHANGED="$was"
+    (( n )) && step "Flatpak: the application style reaches $n KDE app(s)"
+    return 0
+}
+
 c_appstyle() {
     # Our application style is CSS for Union, Plasma's style engine, layered on the Breeze (Union)
     # style that ships with Plasma. Without Union, or when Union's CSS format moved on from the one
@@ -339,6 +373,7 @@ c_appstyle() {
         install_tree "$stage" "$DATA/union/styles/$v"
     done
     rm -rf "$tmp"
+    flatpak_appstyle "$want"
     (( APPLY )) || return 0
     # Union keeps compiled styles in ~/.cache/union; after a variant switch the shell kept drawing its
     # menus from the other variant's entry (dark menus with light text)
@@ -422,6 +457,14 @@ c_gtk() {
         step "would write the GTK layer into gtk-3.0/gtk.css and gtk-4.0/gtk.css"
     elif [[ -n "$(python3 "$DATA/$NAME/gtk/gtk.py" apply "$DATA/$NAME/gtk/$PKG.css")" ]]; then
         step "write      ~/.config/gtk-{3,4}.0/gtk.css (our block; GTK apps take it when they start)"
+        CHANGED=1
+    fi
+    # Flatpak GTK apps see neither file from their sandbox: a read-only grant lets them (gtk.py)
+    command -v flatpak >/dev/null 2>&1 || return 0
+    if (( DRY_RUN )); then
+        step "would let Flatpak apps read gtk-3.0 and gtk-4.0 (read-only, global override)"
+    elif [[ -n "$(python3 "$DATA/$NAME/gtk/gtk.py" flatpak "$STATE")" ]]; then
+        step "write      ~/.local/share/flatpak/overrides/global (Flatpak apps read gtk-3.0 and gtk-4.0)"
         CHANGED=1
     fi
 }
@@ -800,6 +843,7 @@ uninstall() {
     retire_cursors
     [[ -d "$STATE/dolphin" ]] && run python3 "$REPO/src/dolphin/dolphin.py" restore "$STATE"
     run python3 "$REPO/src/gtk/gtk.py" remove
+    run python3 "$REPO/src/gtk/gtk.py" unflatpak "$STATE"
     [[ -d "$STATE/jetbrains" ]] && run python3 "$REPO/src/jetbrains/jetbrains.py" restore "$STATE"
     if [[ -s "$STATE/vscode-editors" ]]; then
         run python3 "$REPO/src/vscode/vscode.py" restore "$STATE"

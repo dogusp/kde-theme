@@ -62,10 +62,10 @@ Components and where they install (details in the skill):
 | Color scheme | `~/.local/share/color-schemes/` |
 | Plasma style (panel, popup, tooltip SVGs) | `~/.local/share/plasma/desktoptheme/` |
 | Window decoration (Aurorae, SVG) | `~/.local/share/aurorae/themes/` |
-| Application style (CSS for Union, layered on its Breeze style) | `~/.local/share/union/styles/` |
+| Application style (CSS for Union, layered on its Breeze style; KDE Flatpaks get a copy) | `~/.local/share/union/styles/`, `~/.var/app/<id>/data/union/styles/` |
 | Global theme (L&F: splash, defaults, panel layout) | `~/.local/share/plasma/look-and-feel/` |
 | Icons (`Inherits=breeze`, only the overridden ones) | `~/.local/share/icons/` |
-| GTK layer (over Breeze GTK, both variants; the active one between markers) | `~/.local/share/my-kde/gtk/`, `~/.config/gtk-{3,4}.0/gtk.css` |
+| GTK layer (over Breeze GTK, both variants; the active one between markers; Flatpaks get a read-only grant) | `~/.local/share/my-kde/gtk/`, `~/.config/gtk-{3,4}.0/gtk.css`, `~/.local/share/flatpak/overrides/global` |
 | Konsole colors + profile | `~/.local/share/konsole/` |
 | Kate/KWrite color theme | `~/.local/share/org.kde.syntax-highlighting/themes/` |
 | VS Code color theme (an extension; only if VS Code, Insiders or VSCodium is installed) | the editor's extensions folder via `--install-extension`, `workbench.colorTheme` and `window.titleBarStyle` in its `settings.json` |

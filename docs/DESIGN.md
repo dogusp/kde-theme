@@ -93,7 +93,7 @@ Rules that follow from the table:
 | --- | --- | --- |
 | Qt apps (Dolphin, Konsole, Kate, Settings) | Union CSS over Union's Breeze style | `src/union/contents/css/overrides.css`; a rule that does not match draws Breeze, so check it live. **Union keeps the first definition of a variable**: our values live in `tokens.css`, imported *before* Breeze; a variable set in `overrides.css` reaches only our own rules |
 | Plasma popups, tray popups, bar | Plasma style SVGs we generate (`build_plasma_style`) + `FallbackTheme=default` | any `widgets/*.svg` we do not ship falls back to **Breeze**; that is how the outlined "All apps" hover appeared. When a Plasma element looks foreign, first check whether we ship that SVG |
-| GTK apps (Firefox's dialogs, GNOME tools) | Breeze GTK, coloured by KDE's `colors.css`, plus our layer `src/gtk/gtk.css` | a marked block in the user's `gtk.css` at user priority: control corners, hover without an outline, tabs like Union's, checked buttons in the selection tint, GTK4 title buttons from KDE's renders of our decoration. **User priority beats specificity against the theme, not within our file**: a broad rule of ours (`headerbar button`) outranks our own `.linked` corners unless kept low |
+| GTK apps (Firefox's dialogs, GNOME tools) | Breeze GTK, coloured by KDE's `colors.css`, plus our layer `src/gtk/gtk.css` | a marked block in the user's `gtk.css` at user priority: control corners, hover without an outline, tabs like Union's, checked buttons in the selection tint, GTK4 title buttons from KDE's renders of our decoration. **User priority beats specificity against the theme, not within our file**: a broad rule of ours (`headerbar button`) outranks our own `.linked` corners unless kept low. Flatpaks: a read-only grant of both GTK folders (checked 2026-12-13 with a GTK3 Flatpak, both variants) |
 | Our widgets | QML under `src/plasmoids/` | colours and states only from `Palette.js` |
 | Window frame | Aurorae SVG (`decoration_svg`) | Firefox-style buttons, centred title, 4 px frame for round bottom corners |
 | Terminal | Konsole scheme + tab CSS | hover from `state.hover` |
@@ -139,6 +139,9 @@ default 4500 K, both ways KWin may apply it): at least 20 delta E apart and 3:1 
 screenshot cannot show this, the tint is applied at the output. Not covered: red-green colour
 blindness *and* Night Light together, where positive and negative fall to about 2-6 L* apart in the
 dark variant.
+Motion was audited on 2026-12-13: every animation in our QML takes `Kirigami.Units` durations (so
+Plasma's 0.8 factor applies), the CSS has no transitions, the terminal cursor and the launch feedback
+do not blink. A new animation keeps to that; a hard-coded millisecond is a bug.
 
 **Live, every time a control or surface changes:**
 1. **Hover sweep.** Point at every interactive thing the change touches *and its neighbours*, take a
@@ -158,9 +161,7 @@ dark variant.
 
 **Proposed, not yet done regularly** (worth adding as the theme matures):
 - Scale 1.0 and 2.0, not just 1.5; a second monitor with another scale.
-- A GTK app (Firefox's own widgets, a GTK dialog) and a Flatpak app side by side with a Qt one.
 - Notifications, the volume/brightness OSD, KRunner results, Discover, System Settings pages.
-- Motion: every hover and open uses Plasma's short duration; nothing blinks or bounces.
 
 ## 10. Working method
 
