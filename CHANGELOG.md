@@ -6,6 +6,10 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `check.py` checks the status colours with Night Light on (4500 K, Plasma's default): they stay at
+  least 20 delta E apart and 3:1 on the window in both variants.
+
 ### Fixed
 - The keyboard focus ring was the accent at 35 %, 1.6-1.8:1 against the window: on check boxes it
   was nearly invisible. It is now a palette token, `state.focus` (80 %), held to WCAG 2.2's 3:1 by

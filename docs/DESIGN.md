@@ -134,7 +134,11 @@ Run through this for every visual change. Something is done when it was installe
 looked at, in **both variants**, at the target scale (1.5).
 
 **Static:** `python3 tools/check.py` (palette, no hand-written colour, contrast, deterministic build,
-outputs parse), `bash -n install.sh`.
+outputs parse), `bash -n install.sh`. It also checks the status colours with Night Light on (Plasma's
+default 4500 K, both ways KWin may apply it): at least 20 delta E apart and 3:1 on the window. A
+screenshot cannot show this, the tint is applied at the output. Not covered: red-green colour
+blindness *and* Night Light together, where positive and negative fall to about 2-6 L* apart in the
+dark variant.
 
 **Live, every time a control or surface changes:**
 1. **Hover sweep.** Point at every interactive thing the change touches *and its neighbours*, take a
@@ -157,7 +161,6 @@ outputs parse), `bash -n install.sh`.
 - A GTK app (Firefox's own widgets, a GTK dialog) and a Flatpak app side by side with a Qt one.
 - Notifications, the volume/brightness OSD, KRunner results, Discover, System Settings pages.
 - Motion: every hover and open uses Plasma's short duration; nothing blinks or bounces.
-- Night Light on: status colours still distinguishable when the screen is warm.
 
 ## 10. Working method
 

@@ -156,6 +156,54 @@ def check_status(name, c):
                      % (name, vision, keys[a], keys[b], gap, STATUS_SEPARATION))
 
 
+# Night Light (Plasma's default night temperature, 4500 K): the blackbody white point relative to D65,
+# as channel factors. KWin may apply them to linear light or to the encoded signal; both are checked.
+NIGHT_LIGHT = {"kelvin": 4500, "factors": (1.0, 0.727, 0.502)}
+NIGHT_SEPARATION = 20.0  # CIE76 delta E between any two status colours on a warm screen
+
+
+def _lin(x):
+    return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+
+
+def _enc(x):
+    return 12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055
+
+
+def warm(hexcolour, linear):
+    f = NIGHT_LIGHT["factors"]
+    c = [int(hexcolour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    o = [_enc(_lin(c[i]) * f[i]) if linear else c[i] * f[i] for i in range(3)]
+    return "#%02x%02x%02x" % tuple(round(min(1.0, max(0.0, x)) * 255) for x in o)
+
+
+def lab(hexcolour):
+    r, g, b = [_lin(int(hexcolour[i:i + 2], 16) / 255) for i in (1, 3, 5)]
+    xyz = ((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, 0.2126 * r + 0.7152 * g + 0.0722 * b,
+           (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883)
+    f = [t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116 for t in xyz]
+    return 116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2])
+
+
+def check_night_light(name, c):
+    """With Night Light on, status colours must still read apart (normal vision: hue survives the warm
+    tint, lightness may not) and still stand off the window."""
+    keys = ("positive", "neutral", "negative")
+    for linear in (True, False):
+        w = {k: warm(c[k], linear) for k in keys + ("bg1",)}
+        model = "linear" if linear else "encoded"
+        for a, b in ((0, 1), (0, 2), (1, 2)):
+            d = sum((x - y) ** 2 for x, y in zip(lab(w[keys[a]]), lab(w[keys[b]]))) ** 0.5
+            if d < NIGHT_SEPARATION:
+                fail("night light (%s, %d K, %s): %s and %s are %.1f delta E apart, need %.1f"
+                     % (name, NIGHT_LIGHT["kelvin"], model, keys[a], keys[b], d, NIGHT_SEPARATION))
+        for k in keys:
+            r = contrast(w[k], w["bg1"])
+            if r < 3.0:
+                fail("night light (%s, %d K, %s): %s on bg1 is %.2f, needs at least 3.0"
+                     % (name, NIGHT_LIGHT["kelvin"], model, k, r))
+
+
 def check_contrast():
     path = os.path.join(ROOT, "palette", "my-kde.json")
     with open(path, encoding="utf-8") as f:
@@ -164,6 +212,7 @@ def check_contrast():
     for name, v in sets:
         c = v["colors"]
         check_status(name, c)
+        check_night_light(name, c)
         # the keyboard focus ring (accent at state.focus over the ground): WCAG 2.2 wants 3:1 for a
         # focus indicator against what is next to it
         a = p.get("state", {}).get("focus", 0)
