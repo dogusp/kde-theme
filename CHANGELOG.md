@@ -10,6 +10,8 @@ All notable changes to this project are written down here. The format follows
 - JetBrains IDEs: the title bar they draw themselves matches the theme's window decoration: our
   minimize, maximize and close buttons (hover circle, soft pink close) instead of JetBrains' Breeze
   look-alikes, and one window colour instead of the per-project gradient.
+- VS Code: the install also sets `window.titleBarStyle` to `native`, so KDE draws its title bar with
+  the theme's decoration; `--uninstall` restores the previous value.
 
 ## [0.3.0] - 2026-12-12
 

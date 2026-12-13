@@ -5,9 +5,11 @@
     vscode.py restore STATE               every editor this changed, back as it was
 
 The extension itself is installed by the editor's own command line (install.sh). This only sets
-"workbench.colorTheme" in settings.json. The file may hold comments and trailing commas (VS Code
-allows them); a file this cannot read as plain JSON is left alone and the theme is picked by hand
-(Ctrl+K Ctrl+T). The value it replaces is saved once under STATE/vscode/ for restore.
+two keys in settings.json: "workbench.colorTheme", and "window.titleBarStyle" = "native", so KDE
+draws the window's title bar with the theme's decoration like every other window (VS Code's own
+title bar has buttons a colour theme cannot change). The file may hold comments and trailing commas
+(VS Code allows them); a file this cannot read as plain JSON is left alone and the theme is picked by
+hand (Ctrl+K Ctrl+T). The values it replaces are saved once under STATE/vscode/ for restore.
 
 Standard library only. Prints a short word for install.sh: "set", "kept" or "skipped".
 """
@@ -17,6 +19,7 @@ import os
 import sys
 
 KEY = "workbench.colorTheme"
+TITLE_BAR = ("window.titleBarStyle", "native")
 DIRS = {"code": "Code", "code-insiders": "Code - Insiders", "codium": "VSCodium"}
 
 
@@ -48,19 +51,33 @@ def save(path, data):
     os.replace(tmp, path)
 
 
+def read_backup(path):
+    """{key: {"had": bool, "value": ...}}; a backup from 0.3.0 and earlier held the theme key alone."""
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        old = json.load(f)
+    return {KEY: old} if "had" in old else old
+
+
 def apply(state, editor, label):
     path = settings_path(editor)
     data = load(path)
     if data is None:
         return "skipped"
-    if data.get(KEY) == label:
+    wanted = {KEY: label, TITLE_BAR[0]: TITLE_BAR[1]}
+    if all(data.get(k) == v for k, v in wanted.items()):
         return "kept"
     backup = os.path.join(state, "vscode", editor + ".json")
-    if not os.path.exists(backup):
-        os.makedirs(os.path.dirname(backup), exist_ok=True)
-        with open(backup, "w", encoding="utf-8", newline="\n") as f:
-            json.dump({"had": KEY in data, "value": data.get(KEY)}, f)
-    data[KEY] = label
+    saved = read_backup(backup)
+    # each key's own value is saved the first time this changes it, and never again
+    for k in wanted:
+        if k not in saved:
+            saved[k] = {"had": k in data, "value": data.get(k)}
+    os.makedirs(os.path.dirname(backup), exist_ok=True)
+    with open(backup, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(saved, f, sort_keys=True)
+    data.update(wanted)
     save(path, data)
     return "set"
 
@@ -73,16 +90,15 @@ def restore(state):
         editor = name[:-5]
         if not name.endswith(".json") or editor not in DIRS:
             continue
-        with open(os.path.join(folder, name), encoding="utf-8") as f:
-            old = json.load(f)
         path = settings_path(editor)
         data = load(path)
         if data is None:
             continue
-        if old["had"]:
-            data[KEY] = old["value"]
-        else:
-            data.pop(KEY, None)
+        for k, old in read_backup(os.path.join(folder, name)).items():
+            if old["had"]:
+                data[k] = old["value"]
+            else:
+                data.pop(k, None)
         save(path, data)
 
 

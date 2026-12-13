@@ -67,7 +67,7 @@ Components and where they install (details in the skill):
 | Icons (`Inherits=breeze`, only the overridden ones) | `~/.local/share/icons/` |
 | Konsole colors + profile | `~/.local/share/konsole/` |
 | Kate/KWrite color theme | `~/.local/share/org.kde.syntax-highlighting/themes/` |
-| VS Code color theme (an extension; only if VS Code, Insiders or VSCodium is installed) | the editor's extensions folder via `--install-extension`, `workbench.colorTheme` in its `settings.json` |
+| VS Code color theme (an extension; only if VS Code, Insiders or VSCodium is installed) | the editor's extensions folder via `--install-extension`, `workbench.colorTheme` and `window.titleBarStyle` in its `settings.json` |
 | Wallpaper | `~/.local/share/wallpapers/` |
 | Window switcher (Alt+Tab, QML) | `~/.local/share/kwin/tabbox/` |
 | Dolphin commander (settings and shortcuts; no files of its own) | `~/.config/dolphinrc`, `~/.local/share/dolphin/view_properties/global/`, `~/.local/share/kxmlgui5/dolphin/`, `~/.local/share/user-places.xbel`, `~/.local/state/dolphinstaterc` |
@@ -246,7 +246,9 @@ GTK.
   (the user's call): Firefox, LibreOffice, VS Code and Fedora's own tools keep their logos.
   Info Center's sidebar followed the same day (the user asked); Wayland and X.Org keep theirs.
 - **VS Code follows the palette** (2026-12-12): a generated extension with both variants, Kate's token
-  colours, installed only where VS Code is.
+  colours, installed only where VS Code is. 2026-12-12, the user asked: `window.titleBarStyle` is
+  set to `native`, so KDE draws its title bar with our decoration (VS Code's own has buttons no
+  colour theme can change).
 - **JetBrains IDEs follow the palette** (2026-12-12; the user develops in Python and Rust with
   PyCharm and RustRover): a generated theme plugin, both variants, on top of JetBrains' Islands theme
   (only its semantic colours are overridden), editor and console in Kate's token colours. The install

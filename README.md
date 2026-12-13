@@ -110,8 +110,10 @@ Plasma blurs the picture there and, in the light variant, brightens it and write
 text.
 
 VS Code gets "My KDE Dark" and "My KDE Light", built from the palette with Kate's syntax colours. The
-install picks the one for the active variant in `settings.json` (only when that file is plain JSON,
-without comments; otherwise choose it under *Preferences › Color Theme*). Nothing happens when no VS Code is
+install picks the one for the active variant in `settings.json` and sets `window.titleBarStyle` to
+`native`, so KDE draws VS Code's title bar with the theme's window buttons like every other window
+(only when that file is plain JSON, without comments; otherwise choose both under *Preferences*).
+`--uninstall` puts both values back. Nothing happens when no VS Code is
 installed.
 
 JetBrains IDEs (PyCharm, RustRover, IntelliJ IDEA, CLion, GoLand and the rest; Flatpak too) get a
