@@ -68,9 +68,12 @@ Rules that follow from the table:
   No radius is written by hand: QML uses `{{radius_*}}`, Union CSS `var(--mk-radius-*)`.
 - **Pills and circles stay round** whatever the scale: radios, switches, slider and scroll handles,
   progress bars, the desktop dots.
-- **Circles are reserved for window buttons** (minimise, maximise, close) and the small buttons that
-  stand for them: Firefox-style, a 17.5 px solid disc in the glyph's colour, close in the soft pink of
-  `close_soft()`. This includes the launcher's lock, sleep and power buttons and tab close buttons.
+- **Window buttons follow the one hover** (minimise, maximise, close, 2026-12-13; until then
+  Firefox-style circles): a muted glyph; under the pointer a rounded rectangle in the hover fill
+  (`state.hover`, pressed `state.press`) with the glyph in the text colour; close is no different (a
+  pink fill, then a red tint, both read as heavy). Title bar buttons are 36 x 26 px, wider than
+  tall. The same rule reaches the small buttons that stand for them: tab close buttons (Union,
+  Konsole), dock and sub-window title bars, JetBrains' title bar, the launcher's lock, sleep and power.
 - Pills (fully round ends) only for the current desktop dot and things that read as one token.
 - Surfaces: windows 10 px, popups 14 px, tooltips 10 px, the floating bar 12 px.
 
@@ -102,7 +105,7 @@ Rules that follow from the table:
 | Plasma popups, tray popups, bar | Plasma style SVGs we generate (`build_plasma_style`) + `FallbackTheme=default` | any `widgets/*.svg` we do not ship falls back to **Breeze**; that is how the outlined "All apps" hover appeared. When a Plasma element looks foreign, first check whether we ship that SVG. The same holds for icons: plasmashell looks an icon up in the Plasma style's `icons/<file>.svg` before the icon theme, so every Breeze `icons/*.svgz` element we draw ourselves is listed in `PLASMA_ICONS` (2026-12-13: Breeze's gear, pin and clipboard showed there). `widgets/switch.svg` draws Union's switch, one piece (three pieces left a seam at 1.5); `checkmarks`, `radiobutton`, `lineedit` and `scrollbar` draw Union's check box, radio, text field and thin scroll pill (2026-12-13: Breeze's unchecked radio was nearly invisible). Frames come in `translucent/`, `opaque/` and `solid/`: `solid/` is named directly by the bar when it turns opaque and by PC3 menus, combo box lists and tooltips (with an empty `shadow` frame round them). The check box's frame is `widgets/button`'s; the checkmark element is the whole filled box, since Plasma fades it in over the frame |
 | GTK apps (Firefox's dialogs, GNOME tools) | Breeze GTK, coloured by KDE's `colors.css`, plus our layer `src/gtk/gtk.css` | a marked block in the user's `gtk.css` at user priority: control corners, hover without an outline, tabs like Union's, checked buttons in the selection tint, GTK4 title buttons from KDE's renders of our decoration. **User priority beats specificity against the theme, not within our file**: a broad rule of ours (`headerbar button`) outranks our own `.linked` corners unless kept low. Flatpaks: a read-only grant of both GTK folders (checked 2026-12-13 with a GTK3 Flatpak, both variants) |
 | Our widgets | QML under `src/plasmoids/` | colours and states only from `Palette.js` |
-| Window frame | Aurorae SVG (`decoration_svg`) | Firefox-style buttons, centred title, 4 px frame for round bottom corners |
+| Window frame | Aurorae SVG (`decoration_svg`) | buttons in the one hover (close alike), centred title, 4 px frame for round bottom corners |
 | Terminal | Konsole scheme + tab CSS | hover from `state.hover` |
 | Alt+Tab | `src/switcher` QML | same hover and selection as the launcher |
 | Editors | Kate theme, VS Code extension | token colours shared |

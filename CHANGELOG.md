@@ -6,6 +6,18 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-13
+
+The first stable release: every surface of Plasma speaks one design language, both variants were
+checked live, and `./install.sh --doctor` says after an upgrade what still holds.
+
+### Changed
+- Window buttons follow the theme's one hover instead of Firefox's circles: a muted glyph; under the
+  pointer a rounded rectangle in the hover fill, wider than tall (36 x 26 px), and the glyph in the
+  text colour. Close is no different from minimise and maximise, no red. The same rule reaches tab
+  close buttons (Union, Konsole), dock and sub-window title bars, JetBrains' title bar and the
+  launcher's lock, sleep and power buttons.
+
 ### Fixed
 - GTK tabs are rounded chips with room around their label, like every other tab (they were
   square and the label touched the frame).

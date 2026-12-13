@@ -492,8 +492,9 @@ PlasmoidItem {
         property string glyph
         property string tip
         readonly property bool lit: hovered || down || visualFocus
-        // the window buttons' look (taken from Firefox): a muted glyph, on hover a solid circle in
-        // that colour with the glyph dark inside it. Drawn here: the Plasma button ignores icon.color.
+        // the window buttons' look (option B, 2026-12-13): a muted glyph, on hover the theme's one
+        // hover fill in a rounded square and the glyph in the text colour. Drawn here: the Plasma
+        // button ignores icon.color.
         contentItem: Item {
             Kirigami.Icon {
                 anchors.centerIn: parent
@@ -501,7 +502,7 @@ PlasmoidItem {
                 height: width
                 source: Qt.resolvedUrl("glyphs/" + foot.glyph + ".svg")
                 isMask: true
-                color: foot.lit ? Kirigami.Theme.backgroundColor : Pal.c("muted", Kirigami.Theme.backgroundColor)
+                color: foot.lit ? Kirigami.Theme.textColor : Pal.c("muted", Kirigami.Theme.backgroundColor)
             }
         }
         display: PC3.AbstractButton.IconOnly
@@ -517,8 +518,9 @@ PlasmoidItem {
                 anchors.centerIn: parent
                 width: Kirigami.Units.gridUnit * 1.6
                 height: width
-                radius: width / 2
-                color: foot.down ? Pal.c("fg_soft", Kirigami.Theme.backgroundColor) : Pal.c("muted", Kirigami.Theme.backgroundColor)
+                radius: {{radius_control}}
+                color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b,
+                               foot.down ? Pal.state.press : Pal.state.hover)
                 visible: foot.lit
             }
         }

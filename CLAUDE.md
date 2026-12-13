@@ -188,12 +188,14 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   on a 1.6x brightened wallpaper on the lock screen and unreadable dark text on the logout screen;
   that was the bug, not a choice. A light lock image was tried on 2026-12-12 and rejected ("a silly
   whiteness"), so the light variant has no light lock screen of its own.
-- **Window buttons as Firefox draws them** (2026-12-11): the user liked Firefox's title bar buttons and
-  asked for them everywhere, matched exactly. A muted glyph; on hover a solid 17.5 px circle in that colour
-  with the glyph cut dark into it; close turns a soft pink derived from `negative`. It is the theme's
-  standard for every small window-like button: Aurorae, the icon theme's `window-*` icons (apps that draw
-  their own title bar), tab close buttons (Union and Konsole), dock and sub-window title bar buttons
-  (Union) and the launcher's icon buttons. The pink comes from `close_soft()` in `tools/build.py`.
+- **Window buttons in the one hover** (2026-12-13, option B of the window button canvas; from
+  2026-12-11 they were Firefox's circles). A muted glyph; under the pointer a rounded rectangle in the
+  theme's hover fill and the glyph in the text colour, wider than tall (36 x 26 px). Close is no
+  different: a pink fill and then a red tint were tried and read as heavy ("no red at all, like min
+  and max"). It is the
+  theme's standard for every small window-like button: Aurorae, the icon theme's `window-*` icons
+  (apps that draw their own title bar), tab close buttons (Union and Konsole), dock and sub-window
+  title bar buttons (Union), JetBrains' title bar and the launcher's icon buttons.
 - **Window title centred** (2026-12-11): the title sits in the middle of the title bar (Aurorae
   `TitleAlignment=Center`).
 - **Dolphin is a developer's commander** (2026-12-11, the user picked every option): two panes, details
@@ -242,7 +244,7 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   fill with the text colour at `state.hover` (0.07), pressed or open at `state.press` (0.11), both
   palette tokens used by Union, Plasma's buttons, our widgets, Konsole and Alt+Tab. Every control is a
   rounded rectangle (`radius.control`); icon-only buttons in apps were circles and now match (user's
-  pick); circles stay only for the Firefox-style window buttons. The launcher's pointed-at item shows
+  pick); since 2026-12-13 the window buttons too. The launcher's pointed-at item shows
   the neutral lift, the selection tint only for the keyboard (user's pick). We ship our own
   `widgets/button.svg`: without it Plasma fell back to Breeze's outlined hover. Tray icons keep
   Plasma's icon-only hover (compiled QML).

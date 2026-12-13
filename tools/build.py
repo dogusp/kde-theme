@@ -72,9 +72,9 @@ def mix(a, b, t):
     return "#%02x%02x%02x" % tuple(round(x + (y - x) * t) for x, y in zip(ra, rb))
 
 
-def close_soft(c):
-    """Close-button pink, measured off Firefox's title bar: `negative` softened toward `fg`, laid on `bg1`."""
-    return mix(c["bg1"], mix(c["negative"], c["fg"], 0.35), 0.6)
+def hover_fill(c, alpha):
+    """The theme's one hover (and press) fill: the text colour at a state opacity, as an SVG fill."""
+    return 'fill="%s" fill-opacity="%g"' % (c["fg"], alpha)
 
 
 def write(path, text):
@@ -272,9 +272,10 @@ QTabBar::tab:selected {
 }
 """ % dict(c, hover=hover, radius=p["radius"]["control"], close="@KONSOLE_DIR@/%s-tab-close.svg" % name,
            close_hover="@KONSOLE_DIR@/%s-tab-close-hover.svg" % name))
-    # the window buttons' look: a muted x; on hover a soft pink circle with the x dark in it
+    # the window buttons' look: a muted x; on hover the one hover fill in a rounded square, the x in the text colour
     for suffix, ink, disc in (("", c["muted"], ""),
-                              ("-hover", c["bg1"], '<circle cx="8" cy="8" r="7" fill="%s"/>' % close_soft(c))):
+                              ("-hover", c["fg"], '<rect x="1" y="1" width="14" height="14" rx="%d" %s/>'
+                               % (p["radius"]["small"], hover_fill(c, p["state"]["hover"])))):
         write(os.path.join(BUILD, "konsole", "%s-tab-close%s.svg" % (name, suffix)),
               '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">%s'
               '<path d="M5.5 5.5l5 5M10.5 5.5l-5 5" fill="none" stroke="%s" stroke-width="1.4" stroke-linecap="round"/></svg>\n'
@@ -1219,7 +1220,6 @@ def _tokens(p):
                    "{{panel_height}}": str(p["panel"]["height"]), "{{author}}": p["author"]})
     tokens.update({"{{radius_%s}}" % k: str(v) for k, v in p["radius"].items() if k != "comment"})
     tokens.update({"{{state_%s}}" % k: str(v) for k, v in p["state"].items() if not k.endswith("comment")})
-    tokens["{{close_soft}}"] = close_soft(c)
     return tokens
 
 
@@ -1381,7 +1381,7 @@ DECO = {
     "title": 34,        # title bar height
     "blur": 44,         # how far the shadow reaches past the shadow rectangle
     "drop": 14,         # the shadow rectangle sits this much lower than the window
-    "button_w": 28, "button_h": 24, "glyph": 12,
+    "button_w": 36, "button_h": 26, "glyph": 12,
     # side and bottom frame, in the window colour. The client area is square; inset by this much its
     # corner sits inside the rounded outline (needs > R(1 - 1/sqrt 2) + 1 px for the outline), so all
     # four corners read round without a compiled decoration.
@@ -1568,30 +1568,27 @@ def button_svg(kind, p):
     c = p["colors"]
     w, h, g = DECO["button_w"], DECO["button_h"], DECO["glyph"]
     gx, gy = (w - g) / 2, (h - g) / 2
-    # Measured off Firefox's own title bar (2026-12-11, the user wants it matched exactly): a muted glyph;
-    # on hover a solid circle in that glyph colour with the glyph cut dark into it; close turns a soft
-    # pink derived from `negative`. The circle is 17.5 px across, close to the glyph.
-    close = close_soft(c)
-    close_down = mix(close, c["bg1"], 0.2)
-    hover = (close, 1.0) if kind == "close" else (c["muted"], 1.0)
-    down = (close_down, 1.0) if kind == "close" else (c["fg_soft"], 1.0)
+    # One hover, like every button in the theme (option B of the window button canvas, 2026-12-13): a
+    # muted glyph; under the pointer a rounded rectangle in the hover fill and the glyph in the text
+    # colour. Close is no different: a red or pink close read as heavy (the user, 2026-12-13).
+    st, r = p["state"], p["radius"]["control"]
+    rect = '<rect width="%d" height="%d" rx="%d" %%s/>' % (w, h, r)
+    hover = (c["fg"], rect % hover_fill(c, st["hover"]))
+    down = (c["fg"], rect % hover_fill(c, st["press"]))
     states = [
-        # name, glyph colour, background (colour, opacity) or None
-        ("active", c["muted"], None),
-        ("inactive", c["faint"], None),
-        ("hover", c["bg1"], hover),
-        ("hover-inactive", c["bg1"], hover),
-        ("pressed", c["bg1"], down),
-        ("pressed-inactive", c["bg1"], down),
-        ("deactivated", c["border_strong"], None),
-        ("deactivated-inactive", c["border_strong"], None),
+        # name, glyph colour, background
+        ("active", c["muted"], ""),
+        ("inactive", c["faint"], ""),
+        ("hover",) + hover,
+        ("hover-inactive",) + hover,
+        ("pressed",) + down,
+        ("pressed-inactive",) + down,
+        ("deactivated", c["border_strong"], ""),
+        ("deactivated-inactive", c["border_strong"], ""),
     ]
     parts = []
-    for i, (state, ink, bg) in enumerate(states):
+    for i, (state, ink, back) in enumerate(states):
         ox = i * (w + 10)
-        back = ""
-        if bg:
-            back = '<circle cx="%g" cy="%g" r="8.75" fill="%s" fill-opacity="%.2f"/>' % (w / 2, h / 2, bg[0], bg[1])
         parts.append('<g id="%s-center" transform="translate(%d 0)"><rect width="%d" height="%d" fill="none"/>%s'
                      '<g transform="translate(%g %g)" fill="none" stroke="%s" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">%s</g></g>'
                      % (state, ox, w, h, back, gx, gy, ink, DECO_GLYPHS[kind]))
@@ -2037,22 +2034,20 @@ def _alpha(c, a):
 
 # JetBrains draws its own title bar on Linux, with buttons from its icon set (linux/theme/kde/... under
 # KDE, .../gnome/... elsewhere), one file per state. A theme may swap icons by path, so the plugin ships
-# our Aurorae buttons in that shape: the same glyph, the 17.5 px hover circle, the soft pink close.
+# our Aurorae buttons in that shape: the same glyph, the rounded hover fill, close alike.
 JB_BUTTON_STATES = ("", "Hover", "Pressed", "Inactive")
 
 
 def jetbrains_button_svg(kind, state, p):
     c = p["colors"]
     g = DECO["glyph"]
-    close = close_soft(c)
+    st = p["state"]
     back, ink = None, c["muted"]
-    if state == "Hover":
-        back, ink = (close if kind == "close" else c["muted"]), c["bg1"]
-    elif state == "Pressed":
-        back, ink = (mix(close, c["bg1"], 0.2) if kind == "close" else c["fg_soft"]), c["bg1"]
+    if state in ("Hover", "Pressed"):
+        back, ink = hover_fill(c, st["hover"] if state == "Hover" else st["press"]), c["fg"]
     elif state == "Inactive":
         ink = c["faint"]
-    circle = '<circle cx="10" cy="10" r="8.75" fill="%s"/>' % back if back else ""
+    circle = '<rect width="20" height="20" rx="%d" %s/>' % (p["radius"]["control"], back) if back else ""
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">%s'
             '<g transform="translate(%g %g)" fill="none" stroke="%s" stroke-width="1.5" stroke-linecap="round" '
             'stroke-linejoin="round">%s</g></svg>\n' % (circle, (20 - g) / 2, (20 - g) / 2, ink, DECO_GLYPHS[kind]))
