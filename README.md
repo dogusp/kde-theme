@@ -36,6 +36,7 @@ cd kde-theme
 | `./install.sh --light` / `--dark` | switch variant; remembered, so a plain `./install.sh` keeps it. Both are installed, so System Settings › Global Theme (or Plasma's light/dark switch) switches everything too: the follower applies what that page cannot (application style, Konsole, Kate, VS Code); JetBrains IDEs follow by themselves |
 | `./install.sh --layout` | also apply the top bar layout |
 | `./install.sh --system` | also theme the login screen (asks for `sudo`; see below) |
+| `./install.sh --doctor` | after a Fedora or Plasma update: what of the theme still holds, and what to run; changes nothing |
 | `./install.sh --uninstall` | remove everything installed, restore previous settings and panels |
 | `./install.sh --uninstall --system` | the same, and put the login screen back |
 
@@ -227,6 +228,9 @@ changed.
 
 ## If something goes wrong
 
+- After an update something looks like Breeze again: `./install.sh --doctor` checks Union's CSS
+  format, Aurorae, the chosen settings, the installed files, Breeze style parts and icons new since
+  the last install, the fonts and the follower, and says what to run for each finding.
 - Panels broken: `./install.sh --uninstall` puts the old panels back (only if `--layout` replaced
   them). By hand:
   `cp ~/.local/state/my-kde/plasma-org.kde.plasma.desktop-appletsrc.orig ~/.config/plasma-org.kde.plasma.desktop-appletsrc`

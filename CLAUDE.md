@@ -95,6 +95,7 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
 ./install.sh --system           login screen (asks for sudo)
 ./install.sh --layout           also apply the panel layout (with a warning and a backup)
 ./install.sh --uninstall        remove manifest entries, restore backed-up settings
+./install.sh --doctor           after an update: check what still holds, change nothing, exit 1 on findings
 ```
 
 - `set -euo pipefail`; each step prints one line saying what it does; an error names its component.

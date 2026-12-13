@@ -11,6 +11,8 @@
 #   ./install.sh --system           also theme the login screen (asks for sudo once)
 #   ./install.sh --uninstall        remove what was installed, restore previous settings
 #                                   (with --system: the login screen too)
+#   ./install.sh --doctor           check the installed theme after a Fedora or Plasma update,
+#                                   change nothing; exits 1 when something needs attention
 #   ./install.sh --list             list components
 #
 # Everything goes to ~/.local/share and ~/.config. Every file written is recorded in
@@ -37,6 +39,7 @@ APPLY=1
 LAYOUT=0
 SYSTEM=0
 UNINSTALL=0
+DOCTOR=0
 RESTART_SHELL=0   # set when widget code or the application style changed: the shell loads them only at start
 VARIANT=""      # dark | light; empty: the one last applied (STATE/variant), else dark
 WANTED=()
@@ -70,7 +73,7 @@ run() {
 
 # ------------------------------------------------------------------ args
 
-usage() { sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; }
 
 for arg in "$@"; do
     case "$arg" in
@@ -79,6 +82,7 @@ for arg in "$@"; do
         --layout)    LAYOUT=1 ;;
         --system)    SYSTEM=1 ;;
         --uninstall) UNINSTALL=1 ;;
+        --doctor)    DOCTOR=1 ;;
         --light)     VARIANT=light ;;
         --dark)      VARIANT=dark ;;
         --list)      printf '%s\n' "${ALL_COMPONENTS[@]}"; exit 0 ;;
@@ -95,6 +99,7 @@ done
 # ------------------------------------------------------------------ preflight
 
 QDBUS=""
+PLASMA_VER=""
 preflight() {
     CURRENT="preflight"
     local missing=()
@@ -110,6 +115,7 @@ preflight() {
     # looking for a display, and Plasma then shows a "plasmashell crashed" notification
     ver="$(QT_QPA_PLATFORM=offscreen plasmashell --version 2>/dev/null | awk '{print $2}')" || true
     [[ "${ver%%.*}" == "6" ]] || die "needs Plasma 6, found: ${ver:-none}"
+    PLASMA_VER="$ver"
     step "Plasma $ver, ${XDG_SESSION_TYPE:-unknown} session"
     local d found=0
     for d in /usr/lib64/qt6/plugins /usr/lib/qt6/plugins /usr/lib/*/qt6/plugins; do
@@ -1135,9 +1141,187 @@ retire_cursors() {
     return 0
 }
 
+# ------------------------------------------------------------------ doctor
+
+# Breeze's icon names, one per line: a later --doctor compares them with the ones a Plasma or
+# Fedora update brings
+breeze_icon_names() {
+    find /usr/share/icons/breeze /usr/share/icons/breeze-dark -name '*.svg' -printf '%f\n' 2>/dev/null \
+        | sed 's/\.svg$//' | LC_ALL=C sort -u
+}
+
+# What the last install left behind for --doctor: the Plasma version and Breeze's icon names
+remember_versions() {
+    (( DRY_RUN )) && return 0
+    echo "$PLASMA_VER" > "$STATE/plasma-version"
+    breeze_icon_names > "$STATE/breeze-icons"
+}
+
+# --doctor: after an update, what of the theme still holds. Reads only; every finding says
+# what to do. Exit status 1 when anything needs attention.
+DOC_ISSUES=0
+doc_bad() { warn "$*"; DOC_ISSUES=$((DOC_ISSUES + 1)); }
+
+doctor() {
+    local was f
+
+    CURRENT="plasma"
+    was="$(cat "$STATE/plasma-version" 2>/dev/null || true)"
+    if [[ -z "$was" ]]; then
+        step "Plasma $PLASMA_VER (no install recorded its version yet: ./install.sh does)"
+    elif [[ "$was" != "$PLASMA_VER" ]]; then
+        doc_bad "Plasma went from $was to $PLASMA_VER since the last install: run ./install.sh, then look at the findings below"
+    else
+        ok "Plasma $PLASMA_VER, as at the last install"
+    fi
+
+    CURRENT="aurorae"
+    local d found=0
+    for d in /usr/lib64/qt6/plugins /usr/lib/qt6/plugins /usr/lib/*/qt6/plugins; do
+        [[ -e "$d/org.kde.kdecoration3/org.kde.kwin.aurorae.so" ]] && found=1
+    done
+    if (( found )); then ok "Aurorae is there (window decoration)"
+    else doc_bad "Aurorae is gone, windows fall back to Breeze: sudo dnf install aurorae"; fi
+
+    CURRENT="appstyle"
+    local dir ver want
+    IFS='|' read -r dir ver <<< "$(union_breeze)"
+    want="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["input-version"])' "$BUILD/union/$NAME/metadata.json")"
+    if [[ -z "$dir" ]] || ! command -v union-styletool >/dev/null 2>&1; then
+        doc_bad "Union is not installed, applications draw in Breeze: sudo dnf install plasma-union"
+    elif [[ "$ver" != "$want" ]]; then
+        doc_bad "Union's CSS format is now $ver, our style is written for $want: applications draw in Breeze until the style is ported"
+    else
+        ok "Union $ver, the format our style is written for"
+    fi
+
+    CURRENT="settings"
+    # what an install chose, as each component sets it; System Settings can change any of them
+    local want_cfg=(
+        "kdeglobals|General|ColorScheme|$PKG"
+        "kdeglobals|Icons|Theme|$PKG"
+        "kdeglobals|KDE|LookAndFeelPackage|$LNF_PKG"
+        "plasmarc|Theme|name|$PKG"
+        "kwinrc|org.kde.kdecoration2|library|org.kde.kwin.aurorae"
+        "kwinrc|org.kde.kdecoration2|theme|__aurorae__svg__$PKG"
+        "kwinrc|TabBox|LayoutName|$NAME"
+    )
+    [[ -n "$dir" && "$ver" == "$want" ]] && want_cfg+=("kdeglobals|KDE|widgetStyle|Union" "kdeglobals|KDE|unionStyle|$PKG")
+    local line file group key value cur off=0
+    for line in "${want_cfg[@]}"; do
+        IFS='|' read -r file group key value <<< "$line"
+        cur="$(kreadconfig6 --file "$file" --group "$group" --key "$key" 2>/dev/null || true)"
+        if [[ "$cur" != "$value" ]]; then
+            doc_bad "$file [$group] $key is \"${cur:-unset}\", the theme sets \"$value\": ./install.sh puts it back"
+            off=1
+        fi
+    done
+    (( off )) || ok "colours, icons, Plasma style, decoration, application style and Alt+Tab are ours ($VARIANT)"
+
+    CURRENT="files"
+    # installed copies against a fresh build: an install that did not finish, or a git pull without one
+    local pairs=() v id stale=() missing=()
+    for v in "${PKGS[@]}"; do
+        pairs+=("color-schemes/$v.colors|$DATA/color-schemes/$v.colors"
+                "plasma-style/$v|$DATA/plasma/desktoptheme/$v"
+                "aurorae/$v|$DATA/aurorae/themes/$v"
+                "icons/$v|$DATA/icons/$v")
+    done
+    pairs+=("fonts/$NAME|$DATA/fonts/$NAME" "wallpaper/$NAME|$DATA/wallpapers/$NAME"
+            "switcher/$NAME|$DATA/kwin/tabbox/$NAME")
+    for id in "$LNF_ID" "$LNF_ID.light"; do pairs+=("look-and-feel/$id|$DATA/plasma/look-and-feel/$id"); done
+    for f in "$BUILD"/plasmoids/*/; do id="$(basename "$f")"; pairs+=("plasmoids/$id|$DATA/plasma/plasmoids/$id"); done
+    local src dst
+    for line in "${pairs[@]}"; do
+        IFS='|' read -r src dst <<< "$line"
+        if [[ ! -e "$dst" ]]; then missing+=("${dst/#$HOME/\~}")
+        elif ! diff -rq "$BUILD/$src" "$dst" >/dev/null 2>&1; then stale+=("${dst/#$HOME/\~}"); fi
+    done
+    while IFS= read -r f; do
+        [[ -z "$f" || -e "$f" ]] && continue
+        [[ " ${missing[*]} " == *" ${f/#$HOME/\~} "* ]] || missing+=("${f/#$HOME/\~}")
+    done < "$MANIFEST"
+    (( ${#missing[@]} )) && doc_bad "missing: ${missing[*]} (./install.sh writes them again)"
+    (( ${#stale[@]} )) && doc_bad "older than this checkout: ${stale[*]} (./install.sh updates them)"
+    (( ${#missing[@]} + ${#stale[@]} )) || ok "${#pairs[@]} installed packages match this checkout"
+
+    CURRENT="style"
+    # a Breeze Plasma style file we neither ship nor list as left out on purpose: Plasma draws
+    # that part in Breeze (src/doctor/breeze-style-unshipped.txt lists the ones we leave out)
+    local breeze=/usr/share/plasma/desktoptheme/default ours="$BUILD/plasma-style/$NAME" new=()
+    if [[ -d "$breeze" ]]; then
+        while IFS= read -r f; do
+            [[ -e "$ours/$f.svg" || -e "$ours/$f.svgz" ]] && continue
+            grep -qxF "$f" "$REPO/src/doctor/breeze-style-unshipped.txt" && continue
+            new+=("$f")
+        done < <(cd "$breeze" && find . -name '*.svg*' | sed 's|^\./||; s/\.svgz\{0,1\}$//' | LC_ALL=C sort -u)
+        if (( ${#new[@]} )); then
+            doc_bad "Breeze's Plasma style has parts ours does not: ${new[*]} (they draw in Breeze; tools/build.py needs them)"
+        else
+            ok "every part of Breeze's Plasma style is ours or left out on purpose"
+        fi
+    fi
+
+    CURRENT="icons"
+    if [[ -s "$STATE/breeze-icons" ]]; then
+        local added; added="$(LC_ALL=C comm -13 "$STATE/breeze-icons" <(breeze_icon_names))"
+        local lacking=() n
+        while IFS= read -r n; do
+            [[ -z "$n" ]] && continue
+            [[ -n "$(find "$BUILD/icons/$NAME" -name "$n.svg" -print -quit)" ]] || lacking+=("$n")
+        done <<< "$added"
+        if (( ${#lacking[@]} )); then
+            warn "Breeze has ${#lacking[@]} icon(s) new since the last install that we do not draw; they show in Breeze where used:"
+            printf '      %s\n' "${lacking[@]:0:40}" >&2
+            (( ${#lacking[@]} > 40 )) && printf '      ... and %d more\n' $(( ${#lacking[@]} - 40 )) >&2
+            DOC_ISSUES=$((DOC_ISSUES + 1))
+        else
+            ok "no new Breeze icons since the last install"
+        fi
+    else
+        step "no icon list from an install yet: ./install.sh records Breeze's, later runs compare"
+    fi
+
+    CURRENT="fonts"
+    local fam fams; fams="$(fc-list : family 2>/dev/null)"
+    off=0
+    for fam in "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["fonts"]["ui"])' "$REPO/palette/my-kde.json")" \
+               "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["fonts"]["mono"])' "$REPO/palette/my-kde.json")"; do
+        grep -qxF "$fam" <<< "$fams" || { doc_bad "font $fam is not found by fontconfig: ./install.sh fonts"; off=1; }
+    done
+    (( off )) || ok "Inter and Geist Mono are found"
+
+    CURRENT="follow"
+    if [[ -e "$CONF/systemd/user/my-kde-follow.path" ]]; then
+        if systemctl --user is-active --quiet my-kde-follow.path 2>/dev/null; then
+            ok "the follower is running (a theme switch in System Settings reaches every component)"
+        else
+            doc_bad "the follower is not running: systemctl --user enable --now my-kde-follow.path"
+        fi
+    fi
+
+    CURRENT="system"
+    if [[ -d "$SYS_STATE" ]]; then
+        step "the login screen keeps its own copy: after a theme update, ./install.sh --system"
+    fi
+
+    CURRENT="doctor"
+    if (( DOC_ISSUES )); then
+        warn "$DOC_ISSUES finding(s) above"
+        return 1
+    fi
+    ok "the theme is whole"
+}
+
 # ------------------------------------------------------------------ main
 
 preflight
+
+if (( DOCTOR )); then
+    CURRENT="build"
+    python3 "$REPO/tools/build.py" >/dev/null
+    if doctor; then exit 0; else exit 1; fi
+fi
 
 if (( UNINSTALL )); then
     uninstall
@@ -1165,6 +1349,7 @@ for c in "${WANTED[@]}"; do
     "c_$c"
 done
 (( APPLY && ! DRY_RUN )) && echo "$VARIANT" > "$STATE/variant"
+remember_versions
 if [[ -e "$CONF/systemd/user/my-kde-follow.path" ]] && (( ! DRY_RUN )); then
     systemctl --user start my-kde-follow.path >/dev/null 2>&1 || warn "the follower did not start (systemctl --user start my-kde-follow.path)"
 fi

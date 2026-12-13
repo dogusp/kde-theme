@@ -6,6 +6,13 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `./install.sh --doctor`: after a Fedora or Plasma update, checks what of the theme still holds and
+  says what to run: Union's CSS format, Aurorae, the settings an install chose, installed files
+  against the checkout, Breeze Plasma style parts we do not ship (`src/doctor/breeze-style-unshipped.txt`
+  lists the ones left out on purpose), Breeze icons new since the last install, fonts and the
+  follower. Changes nothing; exits 1 when something needs attention.
+
 ## [0.7.1] - 2026-12-13
 
 ### Fixed
