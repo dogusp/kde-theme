@@ -57,7 +57,11 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   On update: apply a different scheme (e.g. `BreezeDark`) then ours again, or write the colors into
   `kdeglobals` directly. Pick one approach and use it consistently.
 - GTK: `kde-gtk-config` regenerates `~/.config/gtk-3.0/colors.css` / gtk-4.0 from the scheme when it is
-  applied; Breeze GTK uses it.
+  applied; Breeze GTK uses it. `gtk.css` there is only `@import 'colors.css';` and KDE leaves the rest of
+  it alone, so extra rules after the import are kept and load at user priority (our layer, `src/gtk/`).
+  KDE's `window_decorations.css` only uses GTK3 names (`button.titlebutton`) and renders the assets into
+  `gtk-3.0/assets` only; GTK4's title buttons are `windowcontrols button.close` and Breeze GTK4 paints
+  its own pictures there (a chevron for minimise) unless pointed at `../gtk-3.0/assets/`.
 
 ## 2. Plasma style (desktoptheme)
 

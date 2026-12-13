@@ -80,6 +80,7 @@ When a window is maximised the bar docks flush to the edge.
 | decoration (Aurorae: rounded outline, shadow, line buttons) | generated | `~/.local/share/aurorae/themes/my-kde/` |
 | appstyle (application style, CSS for Union) | `src/union/` | `~/.local/share/union/styles/my-kde/` |
 | icons (duotone line icons for KDE apps, settings, places and actions; inherits Breeze) | `src/icons/` | `~/.local/share/icons/my-kde/` |
+| gtk (GTK apps: the theme's corners, hover, focus, tabs and title buttons over Breeze GTK) | `src/gtk/` | `~/.local/share/my-kde/gtk/`, a marked block in `~/.config/gtk-{3,4}.0/gtk.css` |
 | konsole | generated | `~/.local/share/konsole/` |
 | kate | generated | `~/.local/share/org.kde.syntax-highlighting/themes/` |
 | vscode (VS Code, Insiders or VSCodium, if present) | generated | an extension, `mykde.my-kde-theme`, through the editor's own `--install-extension` |

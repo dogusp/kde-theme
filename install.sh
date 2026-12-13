@@ -30,7 +30,7 @@ STATE="${XDG_STATE_HOME:-$HOME/.local/state}/$NAME"
 MANIFEST="$STATE/manifest"
 BACKUP="$STATE/backup"
 
-ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons konsole kate vscode jetbrains wallpaper plasmoids switcher dolphin lookandfeel settings follow)
+ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons gtk konsole kate vscode jetbrains wallpaper plasmoids switcher dolphin lookandfeel settings follow)
 
 DRY_RUN=0
 APPLY=1
@@ -411,6 +411,21 @@ c_kate() {
     done
 }
 
+# GTK apps: Breeze GTK gets its colours from KDE (colors.css); our layer adds the theme's corners,
+# hover, focus and tabs. Both variants' files go to the data folder (the follower switches with
+# them); the active one is written into gtk-3.0 and gtk-4.0 gtk.css between markers (src/gtk/gtk.py).
+# GTK apps read it when they start.
+c_gtk() {
+    install_tree "$BUILD/gtk" "$DATA/$NAME/gtk"
+    (( APPLY )) || return 0
+    if (( DRY_RUN )); then
+        step "would write the GTK layer into gtk-3.0/gtk.css and gtk-4.0/gtk.css"
+    elif [[ -n "$(python3 "$DATA/$NAME/gtk/gtk.py" apply "$DATA/$NAME/gtk/$PKG.css")" ]]; then
+        step "write      ~/.config/gtk-{3,4}.0/gtk.css (our block; GTK apps take it when they start)"
+        CHANGED=1
+    fi
+}
+
 # VS Code (and Insiders, VSCodium): the my-kde extension holds both variants as colour themes. It is
 # installed through each editor's own command line, which is the only way the editor registers it;
 # the variant chosen here is selected in its settings.json (src/vscode/vscode.py backs up the old one).
@@ -784,6 +799,7 @@ uninstall() {
     [[ "$cursor" != "$NAME-cursors" ]] && { run plasma-apply-cursortheme "$cursor" >/dev/null 2>&1 || true; }
     retire_cursors
     [[ -d "$STATE/dolphin" ]] && run python3 "$REPO/src/dolphin/dolphin.py" restore "$STATE"
+    run python3 "$REPO/src/gtk/gtk.py" remove
     [[ -d "$STATE/jetbrains" ]] && run python3 "$REPO/src/jetbrains/jetbrains.py" restore "$STATE"
     if [[ -s "$STATE/vscode-editors" ]]; then
         run python3 "$REPO/src/vscode/vscode.py" restore "$STATE"

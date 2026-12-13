@@ -62,6 +62,8 @@ if [[ -n "$qdbus" ]]; then
         done
     done
 fi
+# GTK apps: our layer in the user's gtk.css (they take it when they start)
+[[ -f "$DATA/$NAME/gtk/gtk.py" ]] && python3 "$DATA/$NAME/gtk/gtk.py" apply "$DATA/$NAME/gtk/$pkg.css" >/dev/null 2>&1
 for rc in katerc kwriterc; do w "$rc" "KTextEditor Renderer" "Color Theme" "$shown"; done
 # VS Code and its siblings, where install.sh put our extension
 if [[ -s "$STATE/vscode-editors" ]]; then

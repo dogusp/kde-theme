@@ -990,7 +990,8 @@ def build_icons(p):
 # --------------------------------------------------------------------------
 # packages copied from src with palette tokens substituted
 
-def _subst_tree(src, dst, p):
+def _tokens(p):
+    """{{token}} -> value for templates: every colour, names, fonts, radii, states."""
     c = p["colors"]
     tokens = {"{{%s}}" % k: v for k, v in c.items()}
     tokens.update({"{{name}}": p["name"], "{{display_name}}": p["display_name"], "{{family_name}}": p["family_name"], "{{family_id}}": p["family_id"], "{{version}}": p["version"],
@@ -1000,6 +1001,17 @@ def _subst_tree(src, dst, p):
     tokens.update({"{{radius_%s}}" % k: str(v) for k, v in p["radius"].items() if k != "comment"})
     tokens.update({"{{state_%s}}" % k: str(v) for k, v in p["state"].items() if k != "comment"})
     tokens["{{close_soft}}"] = close_soft(c)
+    return tokens
+
+
+def _subst(text, p):
+    for k, v in _tokens(p).items():
+        text = text.replace(k, v)
+    return text
+
+
+def _subst_tree(src, dst, p):
+    tokens = _tokens(p)
     if os.path.isdir(dst):
         shutil.rmtree(dst)
     for root, _, files in os.walk(src):
@@ -1959,6 +1971,17 @@ def build_jetbrains(p):
     shutil.copy(os.path.join(SRC, "jetbrains", "jetbrains.py"), os.path.join(out, "jetbrains.py"))
 
 
+def build_gtk(p):
+    """GTK apps (src/gtk): a layer over Breeze GTK in our corners, hover, focus and tabs, one file per
+    variant. install.sh (and the follower on a switch) puts the active one into the user's
+    gtk-3.0 and gtk-4.0 gtk.css between markers, after KDE's own colors.css import."""
+    out = os.path.join(BUILD, "gtk")
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(SRC, "gtk", "gtk.css"), encoding="utf-8") as f:
+        write(os.path.join(out, p["name"] + ".css"), _subst(f.read(), p))
+    shutil.copyfile(os.path.join(SRC, "gtk", "gtk.py"), os.path.join(out, "gtk.py"))
+
+
 def build_follow(p):
     """The follower (src/follow): a script and two systemd user units that make Konsole, Kate,
     VS Code and the rest follow when the global theme is switched outside install.sh. It reads
@@ -1984,12 +2007,13 @@ COMPONENTS = {
     "fonts": build_fonts,
     "vscode": build_vscode,
     "jetbrains": build_jetbrains,
+    "gtk": build_gtk,
     "follow": build_follow,
 }
 
 # built once per palette variant (my-kde, my-kde-light); the rest is shared and reads its colours
 # from the active colour scheme at run time
-PER_VARIANT = {"aurorae", "union", "colors", "konsole", "kate", "plasma", "icons", "lookandfeel"}
+PER_VARIANT = {"aurorae", "union", "colors", "konsole", "kate", "plasma", "icons", "lookandfeel", "gtk"}
 
 
 def main(argv):

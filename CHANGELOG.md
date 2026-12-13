@@ -7,6 +7,11 @@ All notable changes to this project are written down here. The format follows
 ## [Unreleased]
 
 ### Added
+- GTK apps: a layer over Breeze GTK (`src/gtk/`, component `gtk`) in the theme's own language:
+  control corners, hover without an outline, tabs like the Qt ones, checked buttons in the
+  selection tint, and GTK4 title buttons that are our decoration's instead of Breeze's chevrons.
+  It is a marked block in `~/.config/gtk-{3,4}.0/gtk.css`; the follower switches it with the
+  variant and `--uninstall` takes it out.
 - Icons: Discover's categories (development, education, games, internet, multimedia, office,
   science, system, utilities) in the theme's line style, and KCalc, KRunner and Audio Volume in the
   Shortcuts list take our calculator, search and sound icons instead of Breeze's colour ones.

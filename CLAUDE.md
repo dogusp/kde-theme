@@ -65,6 +65,7 @@ Components and where they install (details in the skill):
 | Application style (CSS for Union, layered on its Breeze style) | `~/.local/share/union/styles/` |
 | Global theme (L&F: splash, defaults, panel layout) | `~/.local/share/plasma/look-and-feel/` |
 | Icons (`Inherits=breeze`, only the overridden ones) | `~/.local/share/icons/` |
+| GTK layer (over Breeze GTK, both variants; the active one between markers) | `~/.local/share/my-kde/gtk/`, `~/.config/gtk-{3,4}.0/gtk.css` |
 | Konsole colors + profile | `~/.local/share/konsole/` |
 | Kate/KWrite color theme | `~/.local/share/org.kde.syntax-highlighting/themes/` |
 | VS Code color theme (an extension; only if VS Code, Insiders or VSCodium is installed) | the editor's extensions folder via `--install-extension`, `workbench.colorTheme` and `window.titleBarStyle` in its `settings.json` |
@@ -80,8 +81,8 @@ The application style is **our own CSS for Union**, Plasma's data-driven style e
 `plasma-union`, Plasma 6.8+). It imports Union's Breeze style and overrides it, so every Breeze rule we
 did not rewrite still draws, but in palette colours; the goal is that no control reads as Breeze. It
 covers QtWidgets and QtQuick apps alike. If Union is missing or its CSS input version changed, install
-falls back to Breeze + our colour scheme with a warning. GTK apps pick up the color scheme through Breeze
-GTK.
+falls back to Breeze + our colour scheme with a warning. GTK apps get the colour scheme through Breeze
+GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 title buttons).
 
 ## `install.sh` contract
 

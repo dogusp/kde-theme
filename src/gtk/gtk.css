@@ -1,0 +1,144 @@
+/* GTK apps, layered over Breeze GTK: the theme's corners, hover, focus and tabs (docs/DESIGN.md
+   sections 3 and 4). Generated from the palette; KDE's colors.css still gives every other colour. */
+
+/* raised buttons and fields: the control corner; hover lightens the edge, never the accent */
+button, entry, spinbutton, combobox button, dropdown > button, menubutton > button,
+colorbutton > button, fontbutton > button, filechooserbutton > button, appchooserbutton > button {
+    border-radius: {{radius_control}}px;
+}
+button:not(.flat):not(.titlebutton):not(.image-button):hover,
+combobox button:hover {
+    border-color: {{border_strong}};
+}
+button:not(.flat):not(.titlebutton):checked,
+button:not(.flat):not(.titlebutton):active {
+    background-color: {{selection}};
+    background-image: none;
+    border-color: {{selection}};
+}
+
+/* flat buttons (header bars, toolbars, icon buttons): nothing at rest, a text-colour fill on hover.
+   Window buttons are left out by name (GTK4's carry no .titlebutton); the :not()s also make these
+   rules outrank the raised-button hover above. */
+button.flat, headerbar button, toolbar button, .toolbar button, button.image-button {
+    border-radius: {{radius_control}}px;
+}
+button.flat:hover, headerbar button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):hover, toolbar button:hover,
+.toolbar button:hover, button.image-button:hover {
+    background-color: alpha({{fg}}, {{state_hover}});
+    background-image: none;
+    border-color: transparent;
+    box-shadow: none;
+}
+button.flat:active, button.flat:checked, headerbar button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):active,
+headerbar button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):checked, toolbar button:active, toolbar button:checked,
+button.image-button:active, button.image-button:checked {
+    background-color: alpha({{fg}}, {{state_press}});
+    background-image: none;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+/* a view switcher (segmented buttons) in a header bar is a choice, not a tool: the open one keeps
+   the selection tint of a checked button */
+headerbar stackswitcher > button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):checked,
+headerbar .stack-switcher > button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):checked {
+    background-color: {{selection}};
+    border-color: {{selection}};
+}
+
+/* keyboard focus: the accent ring at 35% */
+button, entry, spinbutton, check, radio, switch, scale slider, notebook > header tab {
+    outline-color: alpha({{accent}}, 0.35);
+}
+
+/* linked groups (combo + entry, segmented buttons): only the outer corners are round */
+.linked:not(.vertical) > :not(:first-child),
+.linked:not(.vertical) > :not(:first-child) > button,
+.linked:not(.vertical) > :not(:first-child) > box > button,
+.linked:not(.vertical) > :not(:first-child) > entry {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+.linked:not(.vertical) > :not(:last-child),
+.linked:not(.vertical) > :not(:last-child) > button,
+.linked:not(.vertical) > :not(:last-child) > box > button,
+.linked:not(.vertical) > :not(:last-child) > entry {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.linked.vertical > :not(:first-child) {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+.linked.vertical > :not(:last-child) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+/* tabs: no boxes; the open one lifted into the view colour with a 2 px accent line on its outer
+   edge, the others muted text that fills on hover */
+notebook > header tab {
+    background-color: transparent;
+    background-image: none;
+    border-color: transparent;
+    box-shadow: none;
+    color: {{muted}};
+}
+notebook > header tab:hover {
+    background-color: alpha({{fg}}, {{state_hover}});
+    color: {{fg}};
+}
+notebook > header tab:checked {
+    background-color: {{bg2}};
+    color: {{fg}};
+}
+notebook > header.top tab:checked { box-shadow: inset 0 2px {{accent}}; }
+notebook > header.bottom tab:checked { box-shadow: inset 0 -2px {{accent}}; }
+notebook > header.left tab:checked { box-shadow: inset 2px 0 {{accent}}; }
+notebook > header.right tab:checked { box-shadow: inset -2px 0 {{accent}}; }
+
+/* menus and popovers: the popup corner; their rows the small one */
+popover.background, popover > contents, popover.menu {
+    border-radius: {{radius_popup}}px;
+}
+popover modelbutton, menu menuitem, .menu menuitem {
+    border-radius: {{radius_small}}px;
+}
+tooltip, tooltip.background {
+    border-radius: {{radius_tooltip}}px;
+}
+
+/* GTK4 title buttons: Breeze GTK4 paints its own (a chevron for minimise) and KDE's
+   window_decorations.css only knows GTK3's class names. KDE renders our window decoration's buttons
+   into gtk-3.0/assets for GTK3; GTK4 takes the same pictures. GTK3 ignores these selectors. */
+headerbar windowcontrols button, headerbar windowcontrols button:hover, headerbar windowcontrols button:active,
+.titlebar windowcontrols button, .titlebar windowcontrols button:hover, .titlebar windowcontrols button:active {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+headerbar windowcontrols button.close, .titlebar windowcontrols button.close { background-image: url("../gtk-3.0/assets/close-normal.svg"); }
+headerbar windowcontrols button.close:hover, .titlebar windowcontrols button.close:hover { background-image: url("../gtk-3.0/assets/close-hover.svg"); }
+headerbar windowcontrols button.close:active, .titlebar windowcontrols button.close:active { background-image: url("../gtk-3.0/assets/close-active.svg"); }
+headerbar windowcontrols button.close:backdrop, .titlebar windowcontrols button.close:backdrop { background-image: url("../gtk-3.0/assets/close-backdrop-normal.svg"); }
+headerbar windowcontrols button.close:backdrop:hover, .titlebar windowcontrols button.close:backdrop:hover { background-image: url("../gtk-3.0/assets/close-backdrop-hover.svg"); }
+headerbar windowcontrols button.close:backdrop:active, .titlebar windowcontrols button.close:backdrop:active { background-image: url("../gtk-3.0/assets/close-backdrop-active.svg"); }
+headerbar windowcontrols button.maximize, .titlebar windowcontrols button.maximize { background-image: url("../gtk-3.0/assets/maximize-normal.svg"); }
+headerbar windowcontrols button.maximize:hover, .titlebar windowcontrols button.maximize:hover { background-image: url("../gtk-3.0/assets/maximize-hover.svg"); }
+headerbar windowcontrols button.maximize:active, .titlebar windowcontrols button.maximize:active { background-image: url("../gtk-3.0/assets/maximize-active.svg"); }
+headerbar windowcontrols button.maximize:backdrop, .titlebar windowcontrols button.maximize:backdrop { background-image: url("../gtk-3.0/assets/maximize-backdrop-normal.svg"); }
+headerbar windowcontrols button.maximize:backdrop:hover, .titlebar windowcontrols button.maximize:backdrop:hover { background-image: url("../gtk-3.0/assets/maximize-backdrop-hover.svg"); }
+headerbar windowcontrols button.maximize:backdrop:active, .titlebar windowcontrols button.maximize:backdrop:active { background-image: url("../gtk-3.0/assets/maximize-backdrop-active.svg"); }
+.maximized headerbar windowcontrols button.maximize, .maximized .titlebar windowcontrols button.maximize { background-image: url("../gtk-3.0/assets/maximized-normal.svg"); }
+.maximized headerbar windowcontrols button.maximize:hover, .maximized .titlebar windowcontrols button.maximize:hover { background-image: url("../gtk-3.0/assets/maximized-hover.svg"); }
+.maximized headerbar windowcontrols button.maximize:active, .maximized .titlebar windowcontrols button.maximize:active { background-image: url("../gtk-3.0/assets/maximized-active.svg"); }
+.maximized headerbar windowcontrols button.maximize:backdrop, .maximized .titlebar windowcontrols button.maximize:backdrop { background-image: url("../gtk-3.0/assets/maximized-backdrop-normal.svg"); }
+.maximized headerbar windowcontrols button.maximize:backdrop:hover, .maximized .titlebar windowcontrols button.maximize:backdrop:hover { background-image: url("../gtk-3.0/assets/maximized-backdrop-hover.svg"); }
+.maximized headerbar windowcontrols button.maximize:backdrop:active, .maximized .titlebar windowcontrols button.maximize:backdrop:active { background-image: url("../gtk-3.0/assets/maximized-backdrop-active.svg"); }
+headerbar windowcontrols button.minimize, .titlebar windowcontrols button.minimize { background-image: url("../gtk-3.0/assets/minimize-normal.svg"); }
+headerbar windowcontrols button.minimize:hover, .titlebar windowcontrols button.minimize:hover { background-image: url("../gtk-3.0/assets/minimize-hover.svg"); }
+headerbar windowcontrols button.minimize:active, .titlebar windowcontrols button.minimize:active { background-image: url("../gtk-3.0/assets/minimize-active.svg"); }
+headerbar windowcontrols button.minimize:backdrop, .titlebar windowcontrols button.minimize:backdrop { background-image: url("../gtk-3.0/assets/minimize-backdrop-normal.svg"); }
+headerbar windowcontrols button.minimize:backdrop:hover, .titlebar windowcontrols button.minimize:backdrop:hover { background-image: url("../gtk-3.0/assets/minimize-backdrop-hover.svg"); }
+headerbar windowcontrols button.minimize:backdrop:active, .titlebar windowcontrols button.minimize:backdrop:active { background-image: url("../gtk-3.0/assets/minimize-backdrop-active.svg"); }
