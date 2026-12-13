@@ -12,6 +12,8 @@ All notable changes to this project are written down here. The format follows
   `gtk-3.0` and `gtk-4.0` in the user's global Flatpak override, so they take the colours and our
   layer instead of plain light Breeze. Both variants follow; uninstall removes only what was added.
 - Motion audited: every animation of ours uses Plasma's durations; nothing blinks (DESIGN.md §9).
+- Two screens at different scales (1.0 and 1.75) checked: corners, outline and buttons hold, the
+  wallpaper fills both (DESIGN.md §9; how to test in the skill).
 - `check.py` checks the status colours with Night Light on (4500 K, Plasma's default): they stay at
   least 20 delta E apart and 3:1 on the window in both variants.
 

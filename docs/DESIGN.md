@@ -159,8 +159,13 @@ do not blink. A new animation keeps to that; a hard-coded millisecond is a bug.
 8. **Foreign look.** Anything that still looks like Breeze is either an SVG or CSS rule we do not ship
    yet, or a known limit (section 8). Find out which, write it down.
 
+**When a decoration, the bar or a corner changes:** scale 1.0 and 2.0 besides 1.5, and two screens at
+different scales (a fractional one, 1.75, on the second), with a window moved across. Checked on
+2026-12-13: corners, outline and buttons hold at every scale, the wallpaper fills both screens, the
+bar stays on the primary screen (Plasma's default). How to get two screens in a VM: the skill's
+Debugging section.
+
 **Proposed, not yet done regularly** (worth adding as the theme matures):
-- Scale 1.0 and 2.0, not just 1.5; a second monitor with another scale.
 - Notifications, the volume/brightness OSD, KRunner results, Discover, System Settings pages.
 
 ## 10. Working method

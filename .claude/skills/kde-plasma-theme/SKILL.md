@@ -378,6 +378,15 @@ All items here are **(verify)** until checked on the machine.
   and fell back to Breeze silently.
 - When unsure about a format, read the shipped Breeze equivalent under `/usr/share/` on the machine: it is
   the authoritative reference for the installed Plasma version.
+- Two screens at different scales without a second monitor: a nested KWin on its own session bus,
+  `dbus-run-session -- kwin_wayland --virtual --output-count 2 --width 1600 --height 900
+  --exit-with-session <script>` (Fedora: `dbus-run-session` is in `dbus-daemon`, not installed by
+  default). The outputs are `Virtual-0` and `Virtual-1`; inside the script `kscreen-doctor
+  output.Virtual-1.scale.1.75 output.Virtual-1.position.1600,0`, then `plasmashell &`, an app,
+  `invokeShortcut "Window to Next Screen"` over kglobalaccel, and `spectacle -b -n -f`. It writes the
+  real `kwinoutputconfig.json`, `kwinrc` and the shell's appletsrc: back them up first, put them back
+  after. A VMware guest cannot get a second screen from the VMX alone (`svga.numDisplays` adds
+  connectors, but vmwgfx refuses a framebuffer on one the host window did not enable).
 
 ## JetBrains IDEs (theme plugin, data only)
 
