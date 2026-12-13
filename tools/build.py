@@ -951,12 +951,18 @@ def build_icons(p):
                     write(os.path.join(out, rel, alias), text)
     # window buttons drawn by apps themselves (Firefox, GTK header bars) ask the icon theme for these;
     # they take the same glyphs as our Aurorae buttons (as filled outlines, see DECO_GLYPHS_FILLED), so every title bar has one set of buttons
+    # Aurorae draws them in `muted`; the icon loader repaints ColorScheme-Text in the text colour, so
+    # the glyph keeps that class and gets the opacity at which the text colour on the window colour
+    # reads as `muted` (Plasma's notification close button was full white next to muted title bars)
+    rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+    fg_, mu_, bg_ = rgb(c["fg"]), rgb(c["muted"]), rgb(c["bg1"])
+    dim = round(sum((m - b) / (f - b) for f, m, b in zip(fg_, mu_, bg_)) / 3, 2)
     for kind, icon in (("minimize", "window-minimize"), ("maximize", "window-maximize"),
                        ("restore", "window-restore"), ("close", "window-close")):
         svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">\n'
                '<style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:%s;}</style>\n'
-               '<path class="ColorScheme-Text" transform="translate(2 2)" fill="currentColor" fill-rule="evenodd" d="%s"/>\n</svg>\n'
-               % (c["fg"], DECO_GLYPHS_FILLED[kind]))
+               '<path class="ColorScheme-Text" transform="translate(2 2)" fill="currentColor" fill-opacity="%.2f" fill-rule="evenodd" d="%s"/>\n</svg>\n'
+               % (c["fg"], dim, DECO_GLYPHS_FILLED[kind]))
         for suffix in ("", "-symbolic"):
             write(os.path.join(out, "scalable/actions", icon + suffix + ".svg"), svg)
     if "scalable/actions" not in dirs:

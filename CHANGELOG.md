@@ -6,6 +6,11 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Icons: Discover's categories (development, education, games, internet, multimedia, office,
+  science, system, utilities) in the theme's line style, and KCalc, KRunner and Audio Volume in the
+  Shortcuts list take our calculator, search and sound icons instead of Breeze's colour ones.
+
 ### Changed
 - JetBrains IDEs: the title bar they draw themselves matches the theme's window decoration: our
   minimize, maximize and close buttons (hover circle, soft pink close) instead of JetBrains' Breeze
@@ -22,6 +27,8 @@ Found by installing on a new, empty account exactly as the README says, then uni
   edits exist and the first window is already ours.
 - `--uninstall` left empty settings files (`katerc`, `plasmarc`, `krunnerrc`...), an empty
   `~/.local/share/my-kde` and a VS Code `settings.json` holding `{}`; they are removed now.
+- The window-button icons (`window-close` and friends) are drawn in the muted tone of the title
+  bar's own buttons: Plasma's notification close button was full white and looked bolder.
 - KRunner's current row and the rows of Plasma's lists (clipboard, notifications, networks) no
   longer have Breeze's accent outline: the Plasma style ships its own `widgets/viewitem.svg`, the
   selection tint alone with the control corners.
