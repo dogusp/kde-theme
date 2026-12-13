@@ -1119,8 +1119,7 @@ def build_icons(p):
     for root, _, files in os.walk(src):
         rel = os.path.relpath(root, src).replace(os.sep, "/")
         svgs = sorted(f for f in files if f.endswith(".svg"))
-        # a folder may hold only aliases into another context (mimetypes/: inode-directory)
-        if (not svgs and "ALIASES" not in files) or rel == ".":
+        if not svgs or rel == ".":
             continue
         dirs.append(rel)
         for fname in svgs:
@@ -1145,13 +1144,22 @@ def build_icons(p):
             # symbolic means monochrome: lines and status badges, no duotone fill
             text = re.sub(r'<[^>]*fill-opacity="0\.30"[^>]*/>\s*', "", text)
         write(os.path.join(out, rel, alias), text)
-    # Light variant: folder icons also sit on the desktop, which keeps the dark wallpaper in
-    # both variants; a see-through page there drew dark lines on a dark ground. Their soft fill is made
+    # BREEZE: sources kept only for their -symbolic copies; the full-size icon is left to Breeze
+    for root, _, files in os.walk(src):
+        if "BREEZE" in files:
+            rel = os.path.relpath(root, src).replace(os.sep, "/")
+            with open(os.path.join(root, "BREEZE"), encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if line and not line.startswith("#"):
+                        os.remove(os.path.join(out, rel, line))
+    # Light variant: place icons (the trash) also sit on the desktop, which keeps the dark wallpaper in
+    # both variants; a see-through fill there drew dark lines on a dark ground. Their soft fill is made
     # opaque in the very colour it shows over a view (the accent at 0.30 over bg2), so Dolphin looks
-    # the same and the desktop gets a pale sheet. Symbolic copies have no fill left to change.
+    # the same. Symbolic copies have no fill left to change.
     if p["variant"] == "light":
         solid = mix(c["bg2"], c["accent"], 0.30)
-        for ctx in ("mimetypes", "places"):
+        for ctx in ("places",):
             d = os.path.join(out, "scalable", ctx)
             for fname in sorted(os.listdir(d)) if os.path.isdir(d) else ():
                 if "-symbolic" in fname:

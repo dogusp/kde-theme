@@ -6,6 +6,12 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-13
+
+### Changed
+- Folders are Breeze's again, in Dolphin, the file dialog and on the desktop. The monochrome folders
+  of sidebars stay ours.
+
 ## [0.8.1] - 2026-12-13
 
 ### Changed

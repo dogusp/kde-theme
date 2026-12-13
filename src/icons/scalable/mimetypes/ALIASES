@@ -1,3 +1,0 @@
-# alias -> source (copied at build time). File types keep Breeze's coloured icons (the user's call,
-# 2026-12-13, after seeing our own); only folders asked for by type take our folder.
-inode-directory.svg -> ../places/folder.svg
