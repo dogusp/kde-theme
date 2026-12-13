@@ -6,6 +6,8 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-13
+
 ### Added
 - Flatpak apps follow the theme. KDE Flatpaks (KDE runtime) get the application style in their own
   data folder, checked against their runtime's Union; GTK Flatpaks get a read-only grant of
