@@ -2,7 +2,7 @@
   "name": "my-kde",
   "display_name": "My KDE",
   "description": "Ion: cool graphite with an electric blue accent. Built for long days.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "Dogus Peynirci",
   "license": "GPL-3.0-or-later",
 
@@ -111,6 +111,34 @@
   "panel": {
     "height": 36,
     "dock_height": 56
+  },
+  "app_tiles": {
+    "comment": "Large app icons (48 px and up: the dock, About dialogs) are coloured tiles with the line glyph in white, as dock icons are on macOS; below that the line icons stay. A hue is a top and bottom gradient stop; 'dark_glyph' hues are light enough to take the text colour instead of white. The same in both variants, like the wallpaper. Hues come from the terminal and wallpaper colours.",
+    "glyph": "#ffffff",
+    "glyph_dark": "#232831",
+    "hues": {
+      "blue": ["#5aa6ff", "#2c66d8"],
+      "graphite": ["#3a414c", "#1b1f26"],
+      "paper": ["#f4f6f9", "#d0d6df"],
+      "slate": ["#8f9aad", "#566072"],
+      "teal": ["#4fd3e3", "#1d93a6"],
+      "violet": ["#a68bff", "#6a4fd6"],
+      "red": ["#ff7a86", "#d23a4e"],
+      "green": ["#4fd99a", "#1f9a63"],
+      "amber": ["#ffc861", "#d98a1e"]
+    },
+    "dark_glyph": ["paper", "amber"],
+    "default": "slate",
+    "apps": {
+      "blue": ["org.kde.dolphin", "krusader_user", "kfind", "filelight", "partitionmanager", "my-kde-launcher", "plasmadiscover"],
+      "graphite": ["utilities-terminal", "utilities-system-monitor", "kwin", "hwinfo", "org.kde.kjournaldbrowser", "org.kde.xwaylandvideobridge"],
+      "paper": ["kwrite", "kate", "okular", "ktip", "help-browser", "system-help", "sieveeditor", "my-kde-dock-trash", "my-kde-dock-trash-full"],
+      "teal": ["my-kde-dock-downloads", "ktorrent", "krdc", "krfb", "akregator", "org.kde.neochat", "kdeconnect"],
+      "violet": ["gwenview", "kolourpaint", "digikam", "showfoto", "spectacle", "kamoso", "skanpage", "org.kde.qrca"],
+      "red": ["elisa", "dragonplayer", "k3b"],
+      "green": ["accessories-calculator", "kcalc", "org.kde.kcalc", "kmahjongg", "kmines", "kpat", "kontact", "kmail", "korganizer", "kaddressbook"],
+      "amber": ["ark", "kontact-import-wizard", "ktnef", "accessories-character-map", "kmouth", "preferences-desktop-emoticons"]
+    }
   },
 
   "wallpaper": {

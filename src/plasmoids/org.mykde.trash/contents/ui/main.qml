@@ -60,7 +60,7 @@ PlasmoidItem {
     ]
 
     compactRepresentation: DockTile {
-        source: Plasmoid.icon
+        source: root.count > 0 ? "my-kde-dock-trash-full" : "my-kde-dock-trash"   // the dock's own tiles (large/apps)
         lit: root.expanded
         onClicked: root.openTrash()
     }

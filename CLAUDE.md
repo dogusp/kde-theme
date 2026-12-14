@@ -294,11 +294,17 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   our own Downloads stack (`org.mykde.stack`: newest first, grid with previews or a list, switched in
   its popup's header) and trash (`org.mykde.trash`). Floating, centred, fit to content, 56 px, hides
   while a window covers it (dodge windows); size and hiding are Plasma's own panel settings, as on
-  macOS. Every item sits on one tile (`widgets/tasks.svg`, drawn by our two widgets too): the first
-  build had bare icons and the user found them scattered and foreign ("very far apart"); Plasma's
-  Folder View and trash could not take the tile, hence our own. An open app has a short line under
-  its tile, the active one in the accent: the user picked Plasma's task manager over a dot of our
-  own, which would mean rewriting it. No magnification: Plasma has none.
+  macOS. Plasma's Folder View and trash could not match the apps, hence our own. An open app has a
+  short line under its icon, the active one in the accent: the user picked Plasma's task manager
+  over a dot of our own, which would mean rewriting it. No magnification: Plasma has none.
+  **App icons are coloured tiles at 48 px and up** (2026-12-14, option B of the dock canvas's third
+  board): the first build had bare line icons ("very far apart"), then grey tiles behind them, which
+  the user found amateurish. Now every app icon is a tile of its own in a palette hue
+  (`app_tiles`) with its line glyph in white (`large/apps`, generated); below 48 px, in the bar,
+  KRunner and the launcher, the line icons stay. Nothing is drawn behind a dock icon, at rest or
+  under the pointer (a box round it pushed them apart, the user's words); the icon itself lights
+  up. Plasma rounds a task's icon to a standard size (32, 48), so the dock is sized for 48 with
+  room to spare and the tile is drawn at 44 of the 48, an even 6 px above and below it.
 - **Status colours differ in lightness** (2026-12-12, option B of the status canvas): the three sat at
   nearly one lightness and merged for red-green colour blindness (light variant: 0.1 L* apart). Same
   hues, spread: dark `positive #36c888`, `neutral #feca6e`, `negative #f15e5f`; light `#20905c`,

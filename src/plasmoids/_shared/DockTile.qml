@@ -24,7 +24,7 @@ MouseArea {
         id: frame
         anchors.fill: parent
         imagePath: "widgets/tasks"
-        prefix: (tile.containsMouse || tile.lit) ? ["launcher-hover", "hover", ""] : [""]
+        prefix: [""]                  // no box round the icon: the tile is the icon (large/apps)
     }
     Kirigami.Icon {
         id: icon
@@ -33,7 +33,7 @@ MouseArea {
         anchors.rightMargin: frame.margins.right
         anchors.topMargin: frame.margins.top
         anchors.bottomMargin: frame.margins.bottom
-        active: tile.containsMouse
-        roundToIconSize: false        // the size the apps get, not the standard size below it
+        active: tile.containsMouse || tile.lit
+        roundToIconSize: true         // the standard size, as Plasma rounds the apps beside it
     }
 }

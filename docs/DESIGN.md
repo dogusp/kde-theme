@@ -95,13 +95,18 @@ Rules that follow from the table:
 - Bar text is small; numbers in Geist Mono with a fixed width (`TextMetrics` on the widest value) so
   the bar does not shift as values change.
 - **The dock** (optional, `--dock`): a floating, centred panel at the bottom, 56 px, hiding while a
-  window covers it. Apps | separator | Downloads, trash. Every item is a square slot (`iconSpacing`
-  0) holding one tile: the text colour at 0.06, `radius.control`, 6 px clear of the dock's top and
-  bottom, 4 px between tiles; under the pointer the one hover fill is added. An open app has a short
-  line under its tile (muted text colour; the active one in the accent, a minimised one fainter,
-  one asking for attention in `neutral`), half the tile's free width, so it scales with the dock.
-  A pinned app that is not running has no line. Our Downloads and trash draw the same frame
-  (`DockTile.qml`), so nothing on the dock is drawn twice.
+  window covers it. Apps | separator | Downloads, trash. Each item is a 48 px icon in a square slot
+  (`iconSpacing` 0), the icon being a coloured tile (`large/apps`): 44 of its 48 px, corner 13/64,
+  a vertical gradient in its `app_tiles` hue, light on the top edge, a hairline, a soft shadow, the
+  line glyph in white (the text colour on `paper` and `amber`). Nothing behind it at rest or under
+  the pointer: the icon lights up. Plasma rounds a task's icon to a standard size, so the slot's
+  margins are even numbers (whole pixels at 1.25 and 1.5) and leave room above 48. An open app has
+  a short line under its icon (muted text colour; the active one in the accent, a minimised one
+  fainter, one asking for attention in `neutral`). Our Downloads and trash draw the same frame and
+  round their icon the same way (`DockTile.qml`), so they match the apps at every scale.
+- **Large app icons** (48 px and up, anywhere): the same coloured tiles; hues by kind of app
+  (files blue, terminals and system tools graphite, documents paper, graphics violet, media red,
+  network teal, office and games green, archives amber, everything else slate).
 - No graphs, meters or animation in the bar itself (mini graphs were tried for usage and dropped as
   clutter, 2026-12-12); detail goes in the click popup.
 

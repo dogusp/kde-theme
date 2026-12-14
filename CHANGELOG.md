@@ -6,6 +6,15 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-14
+
+### Changed
+- The dock's icons are coloured tiles, each app in a hue of its own with its glyph in white, as dock
+  icons are on macOS; nothing is drawn behind them any more, and under the pointer the icon itself
+  lights up. Downloads and the trash match the apps at every scale, with even room above and below.
+- App icons at 48 px and up (the dock, About dialogs) are the same tiles; smaller ones keep the line
+  style.
+
 ## [1.1.0] - 2026-12-14
 
 ### Added

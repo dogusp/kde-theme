@@ -59,7 +59,7 @@ PlasmoidItem {
     }
 
     compactRepresentation: DockTile {
-        source: "folder-download"
+        source: "my-kde-dock-downloads"   // the dock's own tile (large/apps); folders stay Breeze's
         lit: root.expanded
         onClicked: mouse => {
             if (mouse.button === Qt.MiddleButton) root.open(root.folder);

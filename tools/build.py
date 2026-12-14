@@ -993,19 +993,20 @@ def viewitem_svg(r):
 def tasks_svg(r, hover):
     """widgets/tasks: Plasma's task manager (the dock's apps).
 
-    Every app sits on its own tile, as in the dock canvas the user picked (option A, 2026-12-14):
-    without it our line-style app icons, which leave a quarter of their box empty, read as toolbar
-    glyphs scattered along the dock (the user's words: "very far apart"). The tiles stand 2 * IX
-    apart. An open app gets a short line under its tile, in the muted text colour, the active one in
-    the accent; a pinned app that is not running has none (Plasma draws this frame, so a round dot
-    is out of reach: an edge piece is stretched, never centred). The line is the middle half of the
-    bottom edge piece, which Plasma stretches (hint-stretch-borders), so it scales with the dock.
-    Under the pointer the tile takes the one hover fill on top, and keeps its line: Plasma asks for
-    "<state>-hover" first. A pinned app that is not running asks for no prefix at all ("launcher").
+    Since option B of the dock canvas (2026-12-14) the icon is the tile (large/apps), so nothing is
+    drawn behind it, at rest or under the pointer (a box round the icon pushed them apart, the
+    user's words); the icon lights up by itself. An open app gets a short line under its icon, in
+    the muted text colour, the active one in the accent; a pinned app that is not running has none
+    (Plasma draws this frame, so a round dot is out of reach: an edge piece is stretched, never
+    centred). The line is the middle half of the bottom edge piece, which Plasma stretches
+    (hint-stretch-borders). Plasma rounds a task's icon to a standard size (32, 48): the margins
+    are even, whole pixels at 1.25 and 1.5, so the room left inside a 56 px dock stays above 48.
     """
-    E, IX, IT, IB, PAD = 12, 2, 6, 6, 5      # edge piece, tile insets (side, top, bottom), icon padding
-    tile = 'class="ColorScheme-Text" fill="currentColor" fill-opacity="0.06"'
-    lift = 'class="ColorScheme-Text" fill="currentColor" fill-opacity="%.2f"' % (0.06 + hover)
+    E, IX, IT, IB, PAD = 12, 2, 4, 4, 0      # edge piece, insets (side, top, bottom), icon padding
+    # since option B (2026-12-14) the icon is the tile (large/apps): nothing behind it, at rest or
+    # under the pointer (the user: a box round the icon pushed them apart; the tooltip names it)
+    tile = None
+    lift = None
     muted = 'class="ColorScheme-Text" fill="currentColor" fill-opacity="0.45"'
     dim = 'class="ColorScheme-Text" fill="currentColor" fill-opacity="0.25"'
     accent = 'class="ColorScheme-ButtonFocus" fill="currentColor"'
@@ -1044,7 +1045,7 @@ def tasks_svg(r, hover):
                          else '<rect x="%g" y="%g" width="%g" height="%g" %s/>' % (fx, fy, fw, fh, style))
             if line and name == "bottom":
                 # 2 px in the bottom inset, under the tile, 1 px clear of the task's edge
-                body += '<rect x="%g" y="%g" width="%g" height="2" rx="1" %s/>' % (x + E / 4, y + h - 3, E / 2, line)
+                body += '<rect x="%g" y="%g" width="%g" height="2" rx="1" %s/>' % (x + E / 4, y + h - 2, E / 2, line)
             parts.append('<g id="%s%s">%s</g>' % (pid, name, body))
         # the same content margins in every state, so the icon does not move under the pointer:
         # inside the tile, with room round the icon
@@ -1173,6 +1174,67 @@ def build_wallpaper(p):
 # --------------------------------------------------------------------------
 # icons: duotone SVGs from src/icons, tokens substituted, plus index.theme
 
+def _tile_glyph(text, color, tint):
+    """A line icon's body redrawn in one fixed colour: no ColorScheme classes (the loader would paint
+    them in the text colour), its soft fill in the glyph colour."""
+    body = re.sub(r"(?s)^.*?<svg[^>]*>|</svg>\s*$", "", text)
+    body = re.sub(r'<style[^>]*>.*?</style>', "", body, flags=re.S)
+    body = re.sub(r'\s*class="ColorScheme-[A-Za-z]+"', "", body)
+    body = body.replace("currentColor", color)
+    body = re.sub(r'fill="#[0-9a-fA-F]{6}" fill-opacity="0\.30"', 'fill="%s" fill-opacity="%s"' % (color, tint), body)
+    body = body.replace('stroke-width="1.75"', 'stroke-width="1.7"')
+    return body.strip()
+
+
+def build_app_tiles(p, src, out, subst):
+    """large/apps: every app icon again as a coloured tile with its glyph in white (the dock canvas'
+    option B, 2026-12-14), for 48 px and up; the line icons stay below that. The dock's Downloads
+    and trash get tiles under names of their own (my-kde-dock-*): the full-size folder and trash
+    names stay Breeze's."""
+    t = p["app_tiles"]
+    hue_of = {name: hue for hue, names in t["apps"].items() for name in names}
+    sources = {}
+    apps = os.path.join(out, "scalable", "apps")
+    for fname in sorted(os.listdir(apps)):
+        if fname.endswith(".svg") and "-symbolic" not in fname:
+            sources[fname[:-4]] = os.path.join(apps, fname)
+    sources["preferences-system"] = os.path.join(out, "scalable", "preferences", "preferences-system.svg")
+    def from_src(rel):
+        with open(os.path.join(src, rel), encoding="utf-8") as f:
+            text = f.read()
+        for k, v in subst.items():
+            text = text.replace(k, v)
+        return text
+    texts = {n: open(path, encoding="utf-8").read() for n, path in sources.items()}
+    texts["my-kde-dock-downloads"] = from_src("scalable/places/folder-download.svg")
+    texts["my-kde-dock-trash"] = from_src("scalable/places/user-trash.svg")
+    texts["my-kde-dock-trash-full"] = texts["my-kde-dock-trash"]
+    for name, text in sorted(texts.items()):
+        hue = hue_of.get(name, t["default"])
+        top, bottom = t["hues"][hue]
+        dark = hue in t["dark_glyph"]
+        color = t["glyph_dark"] if dark else t["glyph"]
+        tint = "0.55" if name.endswith("-full") else ("0.22" if dark else "0.28")
+        gid = "g" + re.sub(r"[^a-z0-9]", "", name)
+        svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">\n'
+            '<defs><linearGradient id="%(g)s" x1="0" y1="0" x2="0" y2="1">'
+            '<stop offset="0" stop-color="%(top)s"/><stop offset="1" stop-color="%(bottom)s"/></linearGradient>'
+            '<linearGradient id="%(g)sl" x1="0" y1="0" x2="0" y2="1">'
+            '<stop offset="0" stop-color="#ffffff" stop-opacity="%(hl)s"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>\n'
+            # a soft shadow under the tile (two offset layers: Qt's SVG renderer has no blur)
+            '<rect x="3" y="5.5" width="58" height="58" rx="14" fill="#000000" fill-opacity="0.10"/>\n'
+            '<rect x="3" y="4.5" width="58" height="58" rx="13.5" fill="#000000" fill-opacity="0.14"/>\n'
+            '<rect x="3" y="3" width="58" height="58" rx="13.5" fill="url(#%(g)s)"/>\n'
+            # light on the top edge, a hairline round the whole tile so a pale tile holds on a pale ground
+            '<rect x="3.5" y="3.5" width="57" height="57" rx="13" fill="none" stroke="url(#%(g)sl)" stroke-width="1"/>\n'
+            '<rect x="3" y="3" width="58" height="58" rx="13.5" fill="none" stroke="#000000" stroke-opacity="%(edge)s" stroke-width="1"/>\n'
+            '<g transform="translate(12.2 12.2) scale(1.65)">%(glyph)s</g>\n</svg>\n'
+            % {"g": gid, "top": top, "bottom": bottom, "hl": "0.9" if dark else "0.35",
+               "edge": "0.12" if dark else "0.08", "glyph": _tile_glyph(text, color, tint)})
+        write(os.path.join(out, "large", "apps", name + ".svg"), svg)
+
+
 def build_icons(p):
     name = p["name"]
     src = os.path.join(SRC, "icons")
@@ -1255,7 +1317,9 @@ def build_icons(p):
             write(os.path.join(out, "scalable/actions", icon + suffix + ".svg"), svg)
     if "scalable/actions" not in dirs:
         dirs.append("scalable/actions")
-    dirs.sort()
+    build_app_tiles(p, src, out, subst)
+    dirs.append("large/apps")
+    dirs.sort()   # large/ before scalable/: at 48 px and up the first directory that has the name wins
     sections = [("Icon Theme", [
         ("Name", p["display_name"]), ("Comment", p["description"]),
         ("Inherits", "breeze-dark,breeze,hicolor" if p["variant"] == "dark" else "breeze,hicolor"), ("Directories", ",".join(dirs)),
@@ -1267,7 +1331,9 @@ def build_icons(p):
     for d in dirs:
         size_part, ctx = d.split("/", 1)
         ctx_name = contexts.get(ctx.split("/")[0], "Applications")
-        if size_part == "scalable":
+        if size_part == "large":
+            sections.append((d, [("Size", "64"), ("MinSize", "44"), ("MaxSize", "512"), ("Type", "Scalable"), ("Context", ctx_name)]))
+        elif size_part == "scalable":
             sections.append((d, [("Size", "48"), ("MinSize", "8"), ("MaxSize", "512"), ("Type", "Scalable"), ("Context", ctx_name)]))
         else:
             sz = size_part
