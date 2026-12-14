@@ -181,7 +181,8 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
 - **No compiled plugins, for longevity** (2026-12-11). The theme must survive Fedora upgrades for years
   without rebuilding: no C++ Qt style, no KDecoration plugin. Applications are styled with Union CSS,
   windows with Aurorae; Aurorae gets rounded bottom corners from a 4 px frame in the window colour.
-- **The bar floats** (2026-12-11): a gap on the left, right and top, 12 px corners, a soft shadow.
+- **The bar floats** (2026-12-11): a gap on the left, right and top, 12 px corners; no shadow since
+  2026-12-14 (docked under a maximised window it lay on the title bar as a band; the user asked for none).
   The gap is Plasma's own (8 px) and is not ours to change from data. When a window is maximised
   Plasma docks the bar flush to the edge and makes it opaque (`AdaptiveTransparency`); the user saw
   the colour change and kept it (2026-12-13).

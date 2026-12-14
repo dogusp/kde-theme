@@ -482,11 +482,12 @@ def _corner_ring(corner, x, y, r):
         pt(start, r), r, r, pt(start + 90, r), pt(start + 90, ri), ri, ri, pt(start, ri))
 
 
-def frame_svg(r, opacity, border_opacity, margins, borders="all", shadow=0, prefix=""):
+def frame_svg(r, opacity, border_opacity, margins, borders="all", shadow=0, prefix="", shadow_strength=0.42):
     """One 9-slice frame. r: corner radius; margins: (t, l, r, b) content margins.
 
     borders: 'all' or a set like {'bottom'} (which edges carry the 1px line).
     shadow: shadow size in px (0 = none, None = an empty "shadow" frame).
+    shadow_strength: the shadow's darkest point (the palette's opacity.shadow).
     """
     if borders == "all":
         borders = {"top", "bottom", "left", "right"}
@@ -545,7 +546,7 @@ def frame_svg(r, opacity, border_opacity, margins, borders="all", shadow=0, pref
     parts.append('<rect id="%shint-stretch-borders" x="0" y="380" width="1" height="1" fill="#000" fill-opacity="0"/>' % prefix)
 
     if shadow:
-        parts.append(_shadow(shadow, r))
+        parts.append(_shadow(shadow, r, shadow_strength))
     elif shadow is None:
         # an empty "shadow" frame: drawn in-window round a popup (see the solid/ frames)
         parts += ['<rect id="shadow-%s" x="%d" y="320" width="4" height="4" fill="#000" fill-opacity="0"/>' % (n, 300 + 6 * i)
@@ -569,7 +570,7 @@ def _edge_line(edge, x, y, w, h, line):
     return '<rect x="%g" y="%g" width="1" height="%g" %s/>' % (x + w - 1, y, h, style)
 
 
-def _shadow(s, r):
+def _shadow(s, r, strength):
     """Soft drop shadow pieces (shadow-*), drawn with gradients (QtSvg has no blur).
 
     KWin places each piece outside the window by its shadow-hint-*-margin; a piece larger than its
@@ -579,7 +580,8 @@ def _shadow(s, r):
     out of that overlap: under a translucent frame (the bar) the shadow showed as grey squares. The
     cut is a quarter arc inside the cell, so the element keeps the cell as its bounds.
     """
-    edge = [(0.0, 0.42), (0.45, 0.15), (1.0, 0.0)]          # offset over s, opacity
+    # offset over s, opacity: strength at the edge, about a third of it half-way out
+    edge = [(0.0, strength), (0.45, strength * 0.15 / 0.42), (1.0, 0.0)]
     cs = s + r
 
     def stops(points):
@@ -1074,9 +1076,11 @@ def build_plasma_style(p):
     pm = 4  # panel content margin
     # (relative path, radius, translucent opacity, border opacity, margins, borders, shadow)
     frames = [
-        # the bar floats: rounded all round, a hairline edge, a soft shadow. Docked (a maximised
-        # window touches it) Plasma drops the edges that meet the screen, so it goes flush.
-        ("widgets/panel-background.svg", rad["panel"], op["panel"], 0.07, (pm, pm, pm, pm), "all", 16),
+        # the bar floats: rounded all round, a hairline edge, no shadow. Docked (a maximised window
+        # touches it) Plasma drops the edges that meet the screen, so it goes flush; it keeps its
+        # shadow then, which lay on the window's title bar as a dark band (2026-12-14, the user
+        # asked for none: in dark it hardly showed anyway)
+        ("widgets/panel-background.svg", rad["panel"], op["panel"], 0.07, (pm, pm, pm, pm), "all", 0),
         ("dialogs/background.svg", rad["popup"], op["popup"], 0.08, (12, 12, 12, 12), "all", 28),
         ("widgets/tooltip.svg", rad["tooltip"], op["popup"], 0.08, (8, 10, 10, 8), "all", 18),
         ("widgets/background.svg", rad["popup"], op["popup"], 0.08, (14, 14, 14, 14), "all", 20),
@@ -1099,13 +1103,14 @@ def build_plasma_style(p):
         # translucent: used when KWin blur is on; root and opaque/: solid. solid/ is asked for by name:
         # the bar when it turns opaque (a maximised window), Plasma's menus, combo box lists and
         # tooltips; without it those fell back to Breeze's frames
-        write(os.path.join(out, "translucent", rel), frame_svg(r, alpha, border, margins, borders, shadow))
+        sh = op["shadow"]
+        write(os.path.join(out, "translucent", rel), frame_svg(r, alpha, border, margins, borders, shadow, shadow_strength=sh))
         for sub in ("", "opaque"):
-            write(os.path.join(out, sub, rel), frame_svg(r, 1.0, border, margins, borders, shadow))
+            write(os.path.join(out, sub, rel), frame_svg(r, 1.0, border, margins, borders, shadow, shadow_strength=sh))
         # solid/widgets/tooltip is drawn inside a window by PC3 menus, combo box lists and tooltips,
         # with its "shadow" frame round it: KWin's shadow pieces showed there as dark corner squares
         solid_shadow = None if rel == "widgets/tooltip.svg" else shadow
-        write(os.path.join(out, "solid", rel), frame_svg(r, 1.0, border, margins, borders, solid_shadow))
+        write(os.path.join(out, "solid", rel), frame_svg(r, 1.0, border, margins, borders, solid_shadow, shadow_strength=sh))
 
 
 # --------------------------------------------------------------------------
@@ -2106,10 +2111,11 @@ def jetbrains_theme(p):
         "core-border-transparent": _alpha(c["fg"], s["press"]),
         "selection-bg-active": c["selection"], "selection-bg-active-muted": c["selection_inactive"],
         "selection-bg-inactive": c["selection_inactive"], "selection-bg-hovered": hover,
-        # tabs as everywhere in the theme (option A of the tabs canvas): the open one a chip in the
-        # editor's colour with a hairline frame, no accent
-        "tab-selected-bg-active": ed, "tab-selected-bg-inactive": ed,
-        "tab-selected-border-active": c["border_strong"], "tab-selected-border-inactive": c["border"],
+        # tabs as everywhere in the theme (option A of the Konsole tabs canvas, 2026-12-14): the open
+        # one filled with the selection tint, its frame the same colour so none shows; the inactive
+        # selection when the editor does not have the focus
+        "tab-selected-bg-active": c["selection"], "tab-selected-bg-inactive": c["selection_inactive"],
+        "tab-selected-border-active": c["selection"], "tab-selected-border-inactive": c["selection_inactive"],
         "tab-file-color-mask-bg": _alpha(ed, 0.5),
         "toolbar-selected-bg": c["selection"], "toolbar-selected-bg-hovered": soft(c["accent"], 0.6),
         "control-bg-raised": c["bg3"], "control-border": c["border_strong"],

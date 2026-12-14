@@ -242,6 +242,11 @@ tabbutton {
     inset-bottom: 2px;
     inset-left: 2px;
     inset-right: 2px;
+    /* the title takes the room after the icon: Breeze centres it over the whole tab, so a long one
+       (Downloads) ran up against its icon (2026-12-14) */
+    icon-alignment: content start center 0;
+    text-alignment: content fill center 0;
+    spacing: 6px;
     background-color: transparent;
     color: var(--mk-muted);
     border: none;

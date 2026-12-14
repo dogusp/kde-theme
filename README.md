@@ -67,7 +67,7 @@ Requirements: what Fedora KDE ships (`python3`, `kwriteconfig6`, `kpackagetool6`
 
 ## The top bar
 
-One bar at the top, floating: a small gap on the left, right and top, rounded corners and a soft shadow.
+One bar at the top, floating: a small gap on the left, right and top, rounded corners and a hairline edge.
 When a window is maximised the bar docks flush to the edge.
 
 - **left**: launcher, a separator, desktop dots (current desktop is the long blue pill; scroll to switch), the app you are in

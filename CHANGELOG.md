@@ -6,6 +6,20 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.0.3] - 2026-12-14
+
+### Changed
+- GTK notebooks and the JetBrains IDEs' editor tabs follow Konsole's and Dolphin's: the open tab
+  filled with the selection tint, no frame; GTK's close x is faint until pointed at.
+- The bar has no shadow: when a maximised window docks it, Plasma keeps the shadow, and it lay on
+  the window's title bar as a dark band (plainly in light). Popups and tooltips keep theirs,
+  softer in light (0.16 instead of 0.42, the palette's `opacity.shadow`).
+- The clock drawer's shelf shows an app's windows side by side.
+
+### Fixed
+- A long tab title (Dolphin's Downloads) no longer runs up against its icon: the title takes the
+  room after the icon instead of being centred over the whole tab.
+
 ## [2.0.2] - 2026-12-14
 
 ### Changed

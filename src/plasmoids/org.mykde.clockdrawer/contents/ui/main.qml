@@ -78,7 +78,9 @@ PlasmoidItem {
     TaskManager.TasksModel {
         id: windowsModel
         sortMode: TaskManager.TasksModel.SortManual
-        groupMode: TaskManager.TasksModel.GroupDisabled
+        // grouped by app but inline: every window its own row, an app's windows side by side
+        groupMode: TaskManager.TasksModel.GroupApplications
+        groupInline: true
         separateLaunchers: false
         launchInPlace: true
         hideActivatedLaunchers: true

@@ -97,7 +97,7 @@ Rules that follow from the table:
 
 ## 6. Layout and the bar
 
-- The bar floats (Plasma's own 8 px gap on three sides, `radius.panel` corners, soft shadow) and docks flush when a window is
+- The bar floats (Plasma's own 8 px gap on three sides, `radius.panel` corners, a hairline edge and no shadow: Plasma keeps a bar's shadow when it docks, and it lay on a maximised window's title bar as a band, 2026-12-14) and docks flush when a window is
   maximised. Groups: launcher | desktop dots, active app ... clock drawer (centred) ... usage | tray.
 - **Separators** (`org.mykde.separator`) are an 18 px line in `border`, the same as the line before
   the active app's name. Use them to close a group, not between every item.

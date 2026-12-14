@@ -76,8 +76,10 @@ button, entry, spinbutton, check, radio, switch, scale slider, notebook > header
     border-bottom-right-radius: 0;
 }
 
-/* tabs: chips that float in the tab bar, no accent (option A of the tabs canvas, 2026-12-13); the
-   open one in the view colour with a 1 px frame, the others muted text that fills on hover */
+/* tabs float in the tab bar (option A of the Konsole tabs canvas, 2026-12-14, as Konsole and Union):
+   the open one filled with the selection tint, no frame; the others muted text that fills on hover;
+   the close x faint until pointed at. The notebook keeps its frame: GTK draws the bar's line as
+   part of it */
 notebook > header tab {
     background-color: transparent;
     background-image: none;
@@ -93,8 +95,14 @@ notebook > header tab:hover {
     color: {{fg}};
 }
 notebook > header tab:checked {
-    background-color: {{bg2}};
-    box-shadow: inset 0 0 0 1px {{border}};
+    background-color: {{selection}};
+    box-shadow: none;
+    color: {{fg}};
+}
+notebook > header tab button {
+    color: {{faint}};
+}
+notebook > header tab button:hover {
     color: {{fg}};
 }
 
