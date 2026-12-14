@@ -6,6 +6,18 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-14
+
+### Changed
+- Konsole's tabs: the open tab is filled with the selection tint instead of an outlined chip, the
+  tab bar has no line under it (the terminal's colour is the edge), tabs are a little lower and the
+  close x is faint until pointed at. Dolphin, Kate, GTK and the IDEs keep their tabs for now.
+
+### Fixed
+- The bar's battery showed the same plain battery plugged in and on battery: Plasma asks for
+  `battery-080-charging` and the like, Yaru draws them as `battery-level-80-charging`. The
+  symbolic layer now gives Plasma's names Yaru's level and charging drawings.
+
 ## [2.0.0] - 2026-12-14
 
 ### Added

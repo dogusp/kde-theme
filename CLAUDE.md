@@ -193,6 +193,9 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   user prefers the familiar dark Breeze pointer. The theme does not ship cursors.
 - **Launcher: own corner panel** (2026-12-11, option A of the canvas): opens under the bar's grid button
   and on Meta; search first, pinned apps, recent files, user and power in the footer.
+- **Konsole's tabs: no outline** (2026-12-14, option A of the Konsole tabs canvas): the open tab in
+  the selection tint, no line under the bar, a faint close x. Only Konsole so far; Dolphin, Kate,
+  GTK and the IDEs keep the outlined chip until the user asks (docs/DESIGN.md, tabs).
 - **Command palette: KRunner, centred** (2026-12-11): Alt+Space, `krunnerrc FreeFloating=true`; its look
   comes from the Plasma style, nothing of our own to maintain.
 - **Alt+Tab: thumbnails** (2026-12-11, option A): window previews in a row, the chosen one ringed in the

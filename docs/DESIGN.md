@@ -57,7 +57,11 @@ Rules that follow from the table:
   Tabs that switch a page (Plasma's popups, settings dialogs, Kirigami pages) fill the open one at
   `state.press`, like a pressed button. Document tabs (Dolphin, Kate, Konsole, the file dialog's
   properties, GTK notebooks, IDEs) are chips floating in the tab bar: the open one in the view colour
-  with a `border` hairline, the others bare muted text with the usual hover. Plasma's `widgets/tabbar`
+  with a `border` hairline, the others bare muted text with the usual hover. **Konsole first moved
+  on** (2026-12-14, option A of the Konsole tabs canvas: the outlined chip hung between two lines and
+  read as a hovered button): its open tab is filled with the `selection` tint, no outline, no line
+  under the bar, the close x `faint` until pointed at; `state.press` was tried and read the same as
+  a hovered neighbour. The other document tabs follow only when the user asks. Plasma's `widgets/tabbar`
   is also the marker behind an open bar widget, which the shell stretches over the bar's height: the
   fill keeps 4 px clear above and below inside the SVG itself.
 - Hover changes fade in Plasma's short duration (`Kirigami.Units.shortDuration`) where we draw them.
@@ -141,7 +145,7 @@ section 8.
 | GTK apps (Firefox's dialogs, GNOME tools) | Breeze GTK, coloured by KDE's `colors.css`, plus our layer `src/gtk/gtk.css` | a marked block in the user's `gtk.css` at user priority: control corners, hover without an outline, tabs like Union's, checked buttons in the selection tint, GTK4 title buttons from KDE's renders of our decoration. **User priority beats specificity against the theme, not within our file**: a broad rule of ours (`headerbar button`) outranks our own `.linked` corners unless kept low. Flatpaks: a read-only grant of both GTK folders (checked 2026-12-13 with a GTK3 Flatpak, both variants). **libadwaita apps** (GTK4 GNOME tools, zenity) ignore Breeze GTK and KDE's `colors.css` (it names only `*_breeze` colours): the layer's GTK4-only part sets libadwaita's custom properties on `:root` from the palette (`--window-bg-color`, `--accent-bg-color`…, text on fills in the editor ground as in VS Code) and maps its corners, which it writes as numbers (18, 15, 12 px), onto our scale. `gtk.py` keeps that part out of GTK3's file, which cannot parse it |
 | Our widgets | QML under `src/plasmoids/` | colours and states only from `Palette.js` |
 | Window frame | Aurorae SVG (`decoration_svg`) | Yaru's window glyphs (`src/yaru/glyphs.json`) in the one hover (close alike), centred title, 4 px frame for round bottom corners |
-| Terminal | Konsole scheme + tab CSS | hover from `state.hover` |
+| Terminal | Konsole scheme + tab CSS | hover from `state.hover`, the open tab in the `selection` tint |
 | Alt+Tab | `src/switcher` QML | same hover and selection as the launcher |
 | Editors | Kate theme, VS Code extension | token colours shared |
 | Icons | Ubuntu's Yaru 26.04 (`src/yaru/`, the package as Ubuntu ships it) | nothing drawn by us. Each variant's icon theme is an `index.theme`: `my-kde-symbolic` (made at install by `yaru.py`: Yaru's monochrome icons with `ColorScheme-Text`, so they take the text colour as GTK gives them on Ubuntu, also under the plain names KDE apps ask for and a short map of KDE-only names), the accent's Yaru themes (Yaru-blue-dark, Yaru-blue, Yaru-dark, Yaru), then Breeze and hicolor for names Yaru has nothing for. KDE looks a name up theme by theme and shortens a missing one inside each, so a short name in the layer could answer for a longer one in Yaru; `yaru.py` leaves such names out. Apps Yaru does not draw keep their own logo (hicolor) |

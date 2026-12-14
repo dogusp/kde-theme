@@ -72,6 +72,15 @@ KDE_NAMES = {
     "arrow-left": "pan-start", "arrow-right": "pan-end", "notifications": "preferences-system-notifications",
     "edit-delete-remove": "list-remove",
 }
+# Plasma's battery (BatteryIcon.qml) asks for battery-NNN in steps of ten, -charging while on AC and
+# -profile-<profile> when it shows the power profile; Yaru draws the same states as
+# battery-level-N[-charging]. Without these every state shortened to the plain "battery" Yaru draws
+# under devices, so plugged in and on battery looked the same (2026-12-14). Fully charged on AC with
+# a profile, Plasma asks for battery-profile-<profile> alone: Ubuntu's charged battery.
+PROFILES = ("", "-profile-balanced", "-profile-performance", "-profile-powersave")
+KDE_NAMES.update({"battery-%03d%s%s" % (n, plug, profile): "battery-level-%d%s" % (n, plug)
+                  for n in range(0, 101, 10) for plug in ("", "-charging") for profile in PROFILES})
+KDE_NAMES.update({"battery" + profile: "battery-level-100-charged" for profile in PROFILES[1:]})
 # KDE applications Ubuntu ships its own drawing for, under the name each asks for: the dock, the
 # launcher, the task bar and Alt+Tab then show Ubuntu's (2026-12-14, the user asked for the dock's
 # apps to be Yaru's like the terminal and Downloads). Dolphin was KDE's own dolphin, System Settings
