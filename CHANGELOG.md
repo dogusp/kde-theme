@@ -6,6 +6,16 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-14
+
+### Fixed
+- Switching between dark and light no longer restarts the desktop shell. Each restart kept about
+  100 MB of graphics memory in the driver (measured in a VMware guest), so a day of switching filled
+  the machine; twelve switches now leave memory where it was. The shell takes the new style without it.
+- Window corners at 1.25 and 1.75: a grey line crossed the top corners (light variant) and the bottom
+  outline was a smeared band. Every piece of the decoration is now a multiple of 4 px, so it lands on
+  whole device pixels; the shadow reaches 2 px further down to keep to that.
+
 ## [1.0.0] - 2026-12-13
 
 The first stable release: every surface of Plasma speaks one design language, both variants were

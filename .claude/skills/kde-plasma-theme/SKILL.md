@@ -171,7 +171,11 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   plasmashell loads its style once, and Union keeps compiled styles in `~/.cache/union`, which apps
   still running on the old style refill: after a switch the desktop menu was the old variant's CSS
   with the new palette's text (dark menu, invisible dark text). Remedy, measured 2026-12-12: delete
-  `~/.cache/union` and restart `plasma-plasmashell.service`, both at the very end of the switch.
+  `~/.cache/union` at the very end of the switch. 2026-12-14: Plasma 6.8's shell does take a changed
+  `unionStyle` from the notified change, so a variant switch no longer restarts it; restart only when
+  the style's files changed. **Do not restart plasmashell for a switch**: under the VMware guest
+  driver (vmwgfx) every restart leaked ~100 MB of graphics memory that only a reboot returned
+  (Breeze ↔ Breeze Dark without a restart leaked nothing).
 - **System Settings › Global Theme applies only part of a look-and-feel package**: it skipped
   `unionStyle` and kept the colour scheme install.sh had set, and nothing in the package reaches
   Konsole, Kate or VS Code. A `systemd --user` path unit on `~/.config/kdeglobals` that reads

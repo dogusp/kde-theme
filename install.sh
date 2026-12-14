@@ -381,11 +381,14 @@ c_appstyle() {
     rm -rf "$tmp"
     flatpak_appstyle "$want"
     (( APPLY )) || return 0
-    # Union keeps compiled styles in ~/.cache/union; after a variant switch the shell kept drawing its
-    # menus from the other variant's entry (dark menus with light text)
+    # Union keeps compiled styles in ~/.cache/union: drop them when the style or the variant changes.
+    # New style files restart the shell (it compiles its style once, at start). A variant switch does
+    # not: Plasma 6.8's shell takes the new unionStyle from the notified change (checked 2026-12-14,
+    # menus and the launcher in both directions), and each restart leaked about 100 MB of graphics
+    # memory in the VMware guest driver (vmwgfx), which filled an 8 GB machine within a test session.
     local was; was="$(kreadconfig6 --file kdeglobals --group KDE --key unionStyle || true)"
-    # (the shell never reloads its style: it restarts at the end)
-    if (( CHANGED )) || [[ "$was" != "$PKG" ]]; then run rm -rf "$CACHE/union"; RESTART_SHELL=1; fi
+    if (( CHANGED )); then run rm -rf "$CACHE/union"; RESTART_SHELL=1
+    elif [[ "$was" != "$PKG" ]]; then run rm -rf "$CACHE/union"; fi
     setcfg kdeglobals KDE unionStyle "$PKG" breeze
     setcfg kdeglobals KDE widgetStyle Union
     if (( CHANGED )); then ok "applied (running applications switch over; restart one if it does not)"; fi

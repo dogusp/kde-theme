@@ -1380,7 +1380,7 @@ def build_fonts(p):
 DECO = {
     "title": 34,        # title bar height
     "blur": 44,         # how far the shadow reaches past the shadow rectangle
-    "drop": 14,         # the shadow rectangle sits this much lower than the window
+    "drop": 16,         # the shadow rectangle sits this much lower than the window (a multiple of 4, see below)
     "button_w": 36, "button_h": 26, "glyph": 12,
     # side and bottom frame, in the window colour. The client area is square; inset by this much its
     # corner sits inside the rounded outline (needs > R(1 - 1/sqrt 2) + 1 px for the outline), so all
@@ -1410,6 +1410,12 @@ def decoration_svg(p):
     PL = PR = blur
     PT = blur - drop
     PB = blur + drop
+    # Every piece edge, and every edge between two shapes inside a piece, is a multiple of 4 px, so
+    # it lands on whole device pixels at every quarter scale (1.25, 1.5, 1.75...). With a 14 px drop
+    # the bottom row was 66 px (82.5 at 1.25, 115.5 at 1.75): the resampled piece smeared the bottom
+    # outline into a grey band, and the two shadow fills of a bottom corner met on a half pixel and
+    # left a faint line (2026-12-14). Extra rows, if any, are empty padding below the shadow's tail.
+    PB += -(PB + R) % 4
     S = 4                       # length of the stretchable middle of each edge piece
     defs, parts = [], []
     variants = [("decoration", c["border_strong"], 0.8), ("decoration-inactive", c["border"], 0.45)]
@@ -1425,6 +1431,11 @@ def decoration_svg(p):
     # where each piece is cut: corners hold the whole rounded corner of body and shadow
     xs = [0, bx0 + R, bx1 - R, W]
     ys = [0, sy0 + R, by1 - R, H]
+    # the outer rows and columns are drawn at their own size; the middle ones are stretched anyway
+    for edges in (xs, ys):
+        if (edges[1] - edges[0]) % 4 or (edges[3] - edges[2]) % 4 or drop % 4 or R % 4 or PT % 4:
+            sys.exit("aurorae: corner pieces %s are not multiples of 4 px; they blur at 1.25 and 1.75"
+                     % [b - a for a, b in zip(edges, edges[1:])])
     names = [["topleft", "top", "topright"], ["left", "center", "right"], ["bottomleft", "bottom", "bottomright"]]
     gap = 10                    # pieces are laid apart so their bounds never touch
     for vi, (prefix, outline, alpha) in enumerate(variants):
@@ -1493,25 +1504,19 @@ def decoration_svg(p):
                         sxs = -1 if col == 0 else 1
                         sys_ = -1 if row == 0 else 1
                         ox, oyy = cx + sxs * R, cy + sys_ * R
-                        # disc: from corner centre, out along x, arc to out along y
+                        # The piece holds the quarter disc and, towards the side piece, a straight
+                        # part. Each is one path, disc and straight part together: drawn as a disc and
+                        # a rectangle meeting at cy, both antialiased their shared edge at fractional
+                        # scales and the shadow showed through as a grey line across the corner
+                        # (light variant, 1.25 and 1.75, 2026-12-14).
                         sweep = 1 if (sxs * sys_) > 0 else 0   # convex: clockwise on screen when both signs agree
-                        el.append('<path fill="%s" d="M%g %gL%g %gA%g %g 0 0 %d %g %gZ"/>'
-                                  % (c["bg1"], cx, cy, ox, cy, R, R, sweep, cx, oyy))
-                        # fill the straight part of the corner piece below/above the disc
-                        if row == 0 and y1 > cy:
-                            el.append('<rect x="%g" y="%g" width="%g" height="%g" fill="%s"/>'
-                                      % (min(cx, ox), cy, R, y1 - cy, c["bg1"]))
-                            el.append('<rect x="%g" y="%g" width="1" height="%g" fill="%s"/>'
-                                      % (ox if col == 0 else ox - 1, cy, y1 - cy, outline))
-                        if row == 2 and y0 < cy:
-                            el.append('<rect x="%g" y="%g" width="%g" height="%g" fill="%s"/>'
-                                      % (min(cx, ox), y0, R, cy - y0, c["bg1"]))
-                            el.append('<rect x="%g" y="%g" width="1" height="%g" fill="%s"/>'
-                                      % (ox if col == 0 else ox - 1, y0, cy - y0, outline))
+                        ey = y1 if row == 0 else y0            # where the straight part ends
+                        el.append('<path fill="%s" d="M%g %gL%g %gA%g %g 0 0 %d %g %gL%g %gZ"/>'
+                                  % (c["bg1"], ox, ey, ox, cy, R, R, sweep, cx, oyy, cx, ey))
                         ri = R - 1
                         ix, iy = cx + sxs * ri, cy + sys_ * ri
-                        el.append('<path fill="%s" d="M%g %gA%g %g 0 0 %d %g %gL%g %gA%g %g 0 0 %d %g %gZ"/>'
-                                  % (outline, ox, cy, R, R, sweep, cx, oyy, cx, iy, ri, ri, 1 - sweep, ix, cy))
+                        el.append('<path fill="%s" d="M%g %gL%g %gA%g %g 0 0 %d %g %gL%g %gA%g %g 0 0 %d %g %gL%g %gZ"/>'
+                                  % (outline, ox, ey, ox, cy, R, R, sweep, cx, oyy, cx, iy, ri, ri, 1 - sweep, ix, cy, ix, ey))
                     else:
                         el.append('<rect x="%g" y="%g" width="%g" height="%g" fill="%s"/>' % (bxa, bya, bxb - bxa, byb - bya, c["bg1"]))
                         if row == 0:

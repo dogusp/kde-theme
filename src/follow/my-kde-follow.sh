@@ -31,7 +31,7 @@ shown="$(awk -F'\t' -v id="$pkg" '$1 == id { print $2 }' "$HERE/names.tsv")"
 # application style (Union), when it is the one in use: before the colour scheme, because running
 # applications reload their style when the palette changes, and must find the new one then
 # Union keeps compiled styles in ~/.cache/union, and the shell kept drawing its menus from the
-# other variant's entry: drop it (the shell restarts at the end, it never reloads its style)
+# other variant's entry: drop it
 rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/union"
 w kdeglobals KDE unionStyle "$pkg"
 # colour scheme: applying the name already active is a no-op, so step away first
@@ -71,10 +71,11 @@ if [[ -s "$STATE/vscode-editors" ]]; then
         python3 "$HERE/vscode.py" apply "$STATE" "$cli" "$shown" >/dev/null 2>&1
     done < "$STATE/vscode-editors"
 fi
-# the shell (bar, desktop menus) loads its application style once, at start; the cache goes again
-# because applications still running on the old style refill it in between
+# The shell takes the new style from the notified change; it is not restarted (2026-12-14): each
+# restart leaked about 100 MB of graphics memory in the VMware guest driver, and a restart is not
+# needed for the switch in Plasma 6.8 (menus and the launcher checked both ways). The cache goes
+# again because applications still running on the old style refill it in between,
 rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/union"
-systemctl --user restart plasma-plasmashell.service
 # and once more when everything has settled: running applications get the style and the palette
 # change one after the other and can still write an entry made of the new style and the old
 # palette (a file dialog then opened with black fields and invisible text)

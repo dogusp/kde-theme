@@ -145,6 +145,10 @@ Accept these unless the user asks otherwise. Each was probed.
 - At scale 2.0 one device pixel next to the window outline is a shade lighter than the shadow beyond it
   (KWin filters the shadow texture at the frame's edge; absent at 1.0, lost in the outline's antialiasing
   at 1.5). Not reachable from the decoration's SVG.
+- At the fractional scales (1.25, 1.75) a window's bottom edge can sit half a device pixel off, softer
+  on some window sizes than on others: KWin rounds the window to device pixels, the decoration cannot
+  choose where. Every piece of the decoration itself is a multiple of 4 px so that it lands on whole
+  device pixels at 1.25 and 1.75 (`tools/build.py` refuses to build otherwise).
 
 ## 9. Quality checklist
 
@@ -171,16 +175,19 @@ do not blink. A new animation keeps to that; a hard-coded millisecond is a bug.
 4. **Disabled and empty.** Disabled controls are `faint`; empty lists and zero values look intended.
 5. **Both variants.** Repeat 1-4 in light.
 6. **Edges and corners.** Zoom 3x on corners of popups, the bar and frames: no grey squares, seams,
-   1 px gaps or blurry half-pixel lines (scale 1.5 makes odd sizes blur).
+   1 px gaps or blurry half-pixel lines (1.5 blurs odd sizes, 1.25 and 1.75 anything that is not a
+   multiple of 4 px).
 7. **Text.** Nothing truncated or clipped (monospace columns, translations of longer strings), no
    jitter when numbers change.
 8. **Foreign look.** Anything that still looks like Breeze is either an SVG or CSS rule we do not ship
    yet, or a known limit (section 8). Find out which, write it down.
 
-**When a decoration, the bar or a corner changes:** scale 1.0 and 2.0 besides 1.5, and two screens at
-different scales (a fractional one, 1.75, on the second), with a window moved across. Checked on
-2026-12-13: corners, outline and buttons hold at every scale, the wallpaper fills both screens, the
-bar stays on the primary screen (Plasma's default). How to get two screens in a VM: the skill's
+**When a decoration, the bar or a corner changes:** every scale the user may pick, 1.0, 1.25, 1.5, 1.75
+and 2.0, in both variants, and two screens at different scales (a fractional one on the second), with a
+window moved across. Checked on 2026-12-13 (two screens) and 2026-12-14 (all five scales, both variants:
+bar, launcher, KRunner, menus, notifications, Alt+Tab, Dolphin, Konsole, System Settings, GTK, window
+buttons; the decoration's corners were fixed then), the wallpaper fills both screens, the bar stays on
+the primary screen (Plasma's default). How to get two screens in a VM: the skill's
 Debugging section.
 
 **When an icon, the Plasma style or a colour changes:** the shell surfaces too, in both variants.
