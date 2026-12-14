@@ -56,12 +56,15 @@ Rules that follow from the table:
 - **Tabs speak the same language** (2026-12-13, option A of the tabs canvas): no accent line anywhere.
   Tabs that switch a page (Plasma's popups, settings dialogs, Kirigami pages) fill the open one at
   `state.press`, like a pressed button. Document tabs (Dolphin, Kate, Konsole, the file dialog's
-  properties, GTK notebooks, IDEs) are chips floating in the tab bar: the open one in the view colour
-  with a `border` hairline, the others bare muted text with the usual hover. **Konsole first moved
-  on** (2026-12-14, option A of the Konsole tabs canvas: the outlined chip hung between two lines and
-  read as a hovered button): its open tab is filled with the `selection` tint, no outline, no line
-  under the bar, the close x `faint` until pointed at; `state.press` was tried and read the same as
-  a hovered neighbour. The other document tabs follow only when the user asks. Plasma's `widgets/tabbar`
+  properties, GTK notebooks, IDEs) float in the tab bar: the open one filled with the `selection`
+  tint, no outline, no line under the bar, the others bare muted text with the usual hover, the close
+  x `faint` until pointed at (2026-12-14, option A of the Konsole tabs canvas: the outlined chip in
+  the view colour hung between two lines and read as a hovered button; `state.press` was tried and
+  read the same as a hovered neighbour). Konsole's own style sheet first, then Union (Dolphin, Kate,
+  file dialogs); GTK notebooks and the IDEs still draw the outlined chip until the user asks. In Union
+  the open tab keeps its room from the toolbar's line with a 2 px transparent top and bottom border:
+  `margin` does nothing on Qt Widgets tabs, and `inset-top` 4 moved the icon 2 px under its text
+  (measured on screenshots). Plasma's `widgets/tabbar`
   is also the marker behind an open bar widget, which the shell stretches over the bar's height: the
   fill keeps 4 px clear above and below inside the SVG itself.
 - Hover changes fade in Plasma's short duration (`Kirigami.Units.shortDuration`) where we draw them.

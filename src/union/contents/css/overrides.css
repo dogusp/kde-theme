@@ -212,27 +212,32 @@ focusframe {
 }
 
 /* ---- tabs ------------------------------------------------------------- */
-/* One language with the buttons (2026-12-13, option A of the tabs canvas): no accent anywhere.
-   Document tabs (Dolphin, Kate, Konsole's own bar is in konsole/*-tabs.css) are chips that float in
-   the tab bar: the open one in the view colour with a 1 px frame, the others bare muted text that
-   lift like any control under the pointer. Inset keeps a gap between chips and to the bar's edges. */
+/* Document tabs (Dolphin, Kate; Konsole's own bar is in konsole/*-tabs.css) float in the tab bar:
+   the open one filled with the selection tint, no frame, the others bare muted text that lift like
+   any control under the pointer; no line along the bar, the close x faint until pointed at
+   (2026-12-14, option A of the Konsole tabs canvas, after Konsole; before it the open tab was an
+   outlined chip in the view colour, 2026-12-13). Inset keeps a gap between tabs and to the bar's edges. */
 
 tabbar {
-    &[direction="top"] { border-bottom: 1px solid var(--mk-border); }
-    &[direction="bottom"] { border-top: 1px solid var(--mk-border); }
-    &[direction="left"] { border-right: 1px solid var(--mk-border); }
-    &[direction="right"] { border-left: 1px solid var(--mk-border); }
+    &[direction="top"],
+    &[direction="bottom"],
+    &[direction="left"],
+    &[direction="right"] {
+        border: none;
+    }
 }
 
 tabbutton {
-    /* Union reads a two-value padding as horizontal, vertical (the reverse of CSS): spell it out */
-    padding-top: 14px;
-    padding-bottom: 14px;
+    /* Union reads a two-value padding as horizontal, vertical (the reverse of CSS): spell it out.
+       7 top and bottom: the filled open tab at 14 was a block as tall as the bar (2026-12-14) */
+    padding-top: 7px;
+    padding-bottom: 7px;
     /* 8 at the sides: the first tab's icon then starts on the line of the toolbar, the path bar and
        the file list below it (Dolphin, the user's report, 2026-12-14; it was 14) */
     padding-left: 8px;
     padding-right: 8px;
-    /* kept small: Qt Widgets tabs (Dolphin) draw the icon lower by the top inset, the text not */
+    /* kept small: Qt Widgets tabs (Dolphin) draw the icon lower by the top inset, the text not
+       (4 moved the icon 2 px under its text; margin did nothing, 2026-12-14) */
     inset-top: 2px;
     inset-bottom: 2px;
     inset-left: 2px;
@@ -242,11 +247,15 @@ tabbutton {
     border: none;
     border-radius: var(--mk-radius-control);
 
+    /* trial (2026-12-14): a clear 2 px edge above and below, to keep the open tab's fill off the
+       toolbar's line without moving the icon */
     &[direction="top"],
     &[direction="bottom"],
     &[direction="left"],
     &[direction="right"] {
         border: none;
+        border-top: 2px solid transparent;
+        border-bottom: 2px solid transparent;
         border-radius: var(--mk-radius-control);
 
         &.first,
@@ -267,21 +276,13 @@ tabbutton {
 
     &:checked,
     &:highlighted {
-        background-color: var(--view-background-color);
+        background-color: var(--mk-selection);
         color: var(--mk-fg);
-
-        &[direction="top"],
-        &[direction="bottom"],
-        &[direction="left"],
-        &[direction="right"] {
-            border: 1px solid var(--mk-border);
-            border-radius: var(--mk-radius-control);
-        }
     }
 
     & > closebutton {
-        color: var(--mk-muted);
-        icon-color: var(--mk-muted);
+        color: var(--mk-faint);
+        icon-color: var(--mk-faint);
 
         &:hovered,
         &:pressed {

@@ -73,8 +73,8 @@ When a window is maximised the bar docks flush to the edge.
 - **left**: launcher, a separator, desktop dots (current desktop is the long blue pill; scroll to switch), the app you are in
 - **middle**: the clock drawer. Date and time, always centred in their pill; one small mark per open app
   rests on the pill's lower edge.
-  - rest the pointer on it (or press `Meta+Space`): a shelf of your open apps and launchers drops down;
-    arrows and Enter work too
+  - rest the pointer on it (or press `Meta+Space`): a shelf of your open windows and launchers drops
+    down, one tile per window with its title underneath; arrows and Enter work too
   - click it: the shelf plus a month calendar; click again to close
 - **right**: usage, a separator, the system tray. Usage shows CPU and memory in percent and the
   network rate down and up, as a menu bar stats app does; a value turns amber above 80 % and red above

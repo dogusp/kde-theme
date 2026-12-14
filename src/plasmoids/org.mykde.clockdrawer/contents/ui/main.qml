@@ -5,7 +5,9 @@
  * (the long accent one is the app you are in). Rest the pointer on it for
  * hoverDelay ms or press its global shortcut, and a shelf of the apps on
  * this desktop drops down; click it and the shelf comes with a month
- * calendar. Click an app (or use arrows + Enter) to switch to it.
+ * calendar. The shelf has one tile per window, so two Dolphins are two
+ * tiles, each captioned with its title; click one (or use arrows + Enter)
+ * to switch to it.
  */
 import QtQuick
 import QtQuick.Layouts
@@ -33,8 +35,13 @@ PlasmoidItem {
     // The app you were in. Opening the drawer moves focus to the shell for a moment and no
     // window is active then, so the marks and the shelf follow the last active app instead.
     property string lastActiveApp: ""
+    property string lastActiveWindow: ""
     function isCurrentApp(m) {
         return m.IsLauncher !== true && (m.IsActive === true || (m.AppId || "") === lastActiveApp && lastActiveApp !== "");
+    }
+    function windowKey(m) { return JSON.stringify(m.WinIdList || []); }
+    function isCurrentWindow(m) {
+        return m.IsLauncher !== true && (m.IsActive === true || windowKey(m) === lastActiveWindow && lastActiveWindow !== "[]");
     }
 
     Timer {
@@ -65,22 +72,41 @@ PlasmoidItem {
         onLauncherListChanged: Plasmoid.configuration.launchers = launcherList
     }
 
+    // The shelf's own model: the same tasks, one per window. Grouped, an app with several windows was
+    // one tile and a click could not say which window (2026-12-14, two Dolphins). The marks under
+    // the clock stay one per app (tasksModel). It reads the pinned list; tasksModel writes it.
+    TaskManager.TasksModel {
+        id: windowsModel
+        sortMode: TaskManager.TasksModel.SortManual
+        groupMode: TaskManager.TasksModel.GroupDisabled
+        separateLaunchers: false
+        launchInPlace: true
+        hideActivatedLaunchers: true
+        filterByVirtualDesktop: true
+        virtualDesktop: virtualDesktopInfo.currentDesktop
+        filterByActivity: true
+        activity: activityInfo.currentActivity
+        filterNotMinimized: false
+        launcherList: Plasmoid.configuration.launchers
+    }
+
     Instantiator {
-        model: tasksModel
+        model: windowsModel
         delegate: QtObject {
             required property var model
             readonly property bool active: model.IsActive === true
-            onActiveChanged: if (active) root.lastActiveApp = model.AppId || ""
-            Component.onCompleted: if (active) root.lastActiveApp = model.AppId || ""
+            function remember() { root.lastActiveApp = model.AppId || ""; root.lastActiveWindow = root.windowKey(model); }
+            onActiveChanged: if (active) remember()
+            Component.onCompleted: if (active) remember()
         }
     }
 
     function activate(row, isLauncher) {
-        const idx = tasksModel.makeModelIndex(row);
+        const idx = windowsModel.makeModelIndex(row);
         if (isLauncher) {
-            tasksModel.requestNewInstance(idx);
+            windowsModel.requestNewInstance(idx);
         } else {
-            tasksModel.requestActivate(idx);
+            windowsModel.requestActivate(idx);
         }
         root.expanded = false;
     }
@@ -230,7 +256,7 @@ PlasmoidItem {
         signal activateCurrent()
 
         Keys.onLeftPressed: current = Math.max(0, current - 1)
-        Keys.onRightPressed: current = Math.min(tasksModel.count - 1, current + 1)
+        Keys.onRightPressed: current = Math.min(windowsModel.count - 1, current + 1)
         Keys.onReturnPressed: shelf.activateCurrent()
         Keys.onEnterPressed: shelf.activateCurrent()
         Keys.onEscapePressed: root.expanded = false
@@ -246,14 +272,14 @@ PlasmoidItem {
                 spacing: 4
 
                 Repeater {
-                    model: tasksModel
+                    model: windowsModel
                     delegate: MouseArea {
                         id: slot
                         required property var model
                         required property int index
                         readonly property bool isLauncher: model.IsLauncher === true
                         readonly property bool isCurrent: shelf.current === index
-                        readonly property bool isApp: root.isCurrentApp(model)
+                        readonly property bool isApp: root.isCurrentWindow(model)
                         readonly property string caption: {
                             const app = model.AppName || "";
                             let title = model.display || "";
@@ -280,7 +306,7 @@ PlasmoidItem {
                         }
                         onClicked: mouse => {
                             if (mouse.button === Qt.MiddleButton) {
-                                tasksModel.requestNewInstance(tasksModel.makeModelIndex(index));
+                                windowsModel.requestNewInstance(windowsModel.makeModelIndex(index));
                                 root.expanded = false;
                             } else {
                                 root.activate(index, slot.isLauncher);

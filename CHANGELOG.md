@@ -6,6 +6,21 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-14
+
+### Changed
+- Dolphin's, Kate's and the file dialog's tabs look like Konsole's: the open tab filled with the
+  selection tint, no frame and no line under the tab bar, the close x faint until pointed at. The
+  tabs are lower (7 px above and below the title instead of 14) and keep a little more room from
+  the toolbar's line. GTK and the IDEs keep their tabs for now.
+- The clock drawer's shelf has one tile per window: two Dolphins are two tiles, each captioned with
+  its title, and the highlighted tile is the window you were in. The marks under the clock stay one
+  per app.
+
+### Fixed
+- Clicking an app in the clock drawer's shelf did nothing when the app had more than one window
+  open: the tile was a group, and Plasma ignores a request to activate a group.
+
 ## [2.0.1] - 2026-12-14
 
 ### Changed
