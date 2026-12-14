@@ -1,6 +1,6 @@
 # my-kde
 
-[![CI](https://github.com/dogusp/kde-theme/actions/workflows/ci.yml/badge.svg)](https://github.com/dogusp/kde-theme/actions/workflows/ci.yml)
+[![CI](https://github.com/dogusp/my-kde/actions/workflows/ci.yml/badge.svg)](https://github.com/dogusp/my-kde/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 
 A developer-friendly KDE Plasma 6 theme, written end to end in this repo for long days at the screen:
@@ -28,8 +28,8 @@ installed, each with a Dock edition beside it (forty in all) that also puts the 
 ## Install and update
 
 ```bash
-git clone https://github.com/dogusp/kde-theme.git
-cd kde-theme
+git clone https://github.com/dogusp/my-kde.git
+cd my-kde
 ./install.sh              # first install and every update are the same command
 ./install.sh --layout     # once: replace your panels with the my-kde top bar (old layout is backed up)
 ./install.sh --dock       # optional: a dock at the bottom (apps, Downloads, trash); --no-dock removes it

@@ -6,7 +6,7 @@
     "Authors": [{ "Name": "Dogus Peynirci" }],
     "License": "GPL-3.0-or-later",
     "Version": "{{version}}",
-    "Website": "https://github.com/dogusp/kde-theme"
+    "Website": "https://github.com/dogusp/my-kde"
   },
   "KPackageStructure": "Plasma/LookAndFeel",
   "X-Plasma-API-Minimum-Version": "6.0"

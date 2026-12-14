@@ -1,4 +1,4 @@
-# kde-theme
+# my-kde
 
 The user's own KDE Plasma 6 theme: **written end to end in this repo, installed by one script and updated by
 the same script.** The goal is not a setup stitched together from downloaded parts, but one coherent whole
@@ -40,7 +40,7 @@ project skill: `.claude/skills/kde-plasma-theme/SKILL.md`. Read it before touchi
   Linux. Checks possible on Windows: `bash -n`, `shellcheck` (if present) and `python3 tools/check.py`
   (compiles, builds twice, parses every output). CI runs the same. Something is "working" only after it
   was installed and looked at in Plasma; if it was not, say so.
-- **The repository is public** (github.com/dogusp/kde-theme). Nothing private goes into it: no host
+- **The repository is public** (github.com/dogusp/my-kde). Nothing private goes into it: no host
   names, IPs, paths from the developer's machines, test-VM details, credentials or work information.
   Check the diff for these before every commit.
 
