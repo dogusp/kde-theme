@@ -142,3 +142,97 @@ headerbar windowcontrols button.minimize:active, .titlebar windowcontrols button
 headerbar windowcontrols button.minimize:backdrop, .titlebar windowcontrols button.minimize:backdrop { background-image: url("../gtk-3.0/assets/minimize-backdrop-normal.svg"); }
 headerbar windowcontrols button.minimize:backdrop:hover, .titlebar windowcontrols button.minimize:backdrop:hover { background-image: url("../gtk-3.0/assets/minimize-backdrop-hover.svg"); }
 headerbar windowcontrols button.minimize:backdrop:active, .titlebar windowcontrols button.minimize:backdrop:active { background-image: url("../gtk-3.0/assets/minimize-backdrop-active.svg"); }
+
+/* gtk4 only: everything below goes into gtk-4.0/gtk.css alone (src/gtk/gtk.py); GTK3 does not read
+   custom properties and would warn about each line. */
+
+/* libadwaita apps (zenity, GNOME tools): KDE's colors.css names only Breeze GTK's colours, so
+   libadwaita drew its own grey Adwaita (seen 2026-12-14). Its colours and window corner are
+   custom properties on :root, which a user stylesheet may set: here they come from the palette.
+   Text on a filled accent or status colour is the editor ground, as in VS Code. */
+:root {
+    --window-bg-color: {{bg1}};
+    --window-fg-color: {{fg}};
+    --view-bg-color: {{bg2}};
+    --view-fg-color: {{fg}};
+    --headerbar-bg-color: {{bg1}};
+    --headerbar-fg-color: {{fg}};
+    --headerbar-backdrop-color: {{bg1}};
+    --headerbar-border-color: {{border}};
+    --sidebar-bg-color: {{bg1}};
+    --sidebar-fg-color: {{fg}};
+    --sidebar-backdrop-color: {{bg1}};
+    --sidebar-border-color: {{border}};
+    --secondary-sidebar-bg-color: {{bg1}};
+    --secondary-sidebar-fg-color: {{fg}};
+    --secondary-sidebar-backdrop-color: {{bg1}};
+    --secondary-sidebar-border-color: {{border}};
+    --card-bg-color: {{bg2}};
+    --card-fg-color: {{fg}};
+    --dialog-bg-color: {{bg1}};
+    --dialog-fg-color: {{fg}};
+    --popover-bg-color: {{bg1}};
+    --popover-fg-color: {{fg}};
+    --thumbnail-bg-color: {{bg2}};
+    --thumbnail-fg-color: {{fg}};
+    --overview-bg-color: {{bg0}};
+    --overview-fg-color: {{fg}};
+    --border-color: {{border}};
+    --accent-color: {{accent}};
+    --accent-bg-color: {{control_fill}};
+    --accent-fg-color: {{editor}};
+    --active-toggle-bg-color: alpha({{fg}}, {{state_press}});
+    --active-toggle-fg-color: {{fg}};
+    --destructive-color: {{negative}};
+    --destructive-bg-color: {{negative}};
+    --destructive-fg-color: {{editor}};
+    --error-color: {{negative}};
+    --error-bg-color: {{negative}};
+    --error-fg-color: {{editor}};
+    --warning-color: {{neutral}};
+    --warning-bg-color: {{neutral}};
+    --warning-fg-color: {{editor}};
+    --success-color: {{positive}};
+    --success-bg-color: {{positive}};
+    --success-fg-color: {{editor}};
+    --window-radius: {{radius_window}}px;
+}
+/* libadwaita writes most corners as numbers rather than through --window-radius (18 px dialogs,
+   15 px popovers and sheets, 12 px cards, frames and dialog buttons): our scale instead, window for
+   windows and containers, popup for popovers, control for buttons */
+window.messagedialog.csd:not(.solid-csd),
+window.dialog-window.alert.csd:not(.solid-csd),
+window.dialog.message.csd:not(.solid-csd),
+dialog-host > dialog.alert sheet,
+floating-sheet > sheet,
+frame,
+list.boxed-list,
+list.content,
+list.boxed-list-separate > row,
+.card {
+    border-radius: {{radius_window}}px;
+}
+dialog-host > dialog.alert sheet .body-scrolled-window > viewport,
+window.dialog-window.alert .body-scrolled-window > viewport,
+list.boxed-list > row:first-child,
+list.content > row:first-child {
+    border-top-left-radius: {{radius_window}}px;
+    border-top-right-radius: {{radius_window}}px;
+}
+list.boxed-list > row:last-child,
+list.content > row:last-child {
+    border-bottom-left-radius: {{radius_window}}px;
+    border-bottom-right-radius: {{radius_window}}px;
+}
+popover > contents,
+menubar > item popover.menu popover.menu > contents,
+colorchooser .popover.osd {
+    border-radius: {{radius_popup}}px;
+}
+window.messagedialog .response-area > button,
+dialog.alert .response-area > button,
+window.dialog.message.csd .dialog-action-area > button,
+menubutton.card > button,
+filechooser gridview > child {
+    border-radius: {{radius_control}}px;
+}

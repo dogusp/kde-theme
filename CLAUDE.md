@@ -15,7 +15,9 @@ project skill: `.claude/skills/kde-plasma-theme/SKILL.md`. Read it before touchi
   plasmoids or KWin scripts, no `pip install`, no `npm`. Allowed: what Plasma 6 ships (`kwriteconfig6`,
   `kreadconfig6`, `plasma-apply-*`, `kpackagetool6`, `qdbus6`), bash, coreutils and `python3` with the
   **standard library only**. If a component needs compiling (a C++ Qt style, a KDecoration plugin), that is
-  an explicit decision to ask the user about, and the build tools get listed in the README.
+  an explicit decision to ask the user about, and the build tools get listed in the README. Ubuntu's own
+  data the user chose (Yaru icons, Ubuntu fonts) is kept **in the repository** as Ubuntu ships it
+  (`src/yaru/`, `src/fonts/`), never downloaded at install time (the user's rule, 2026-12-14).
 - **Single source of truth: the palette.** Colors (and design tokens such as radius, spacing, opacity,
   fonts) are defined only under `palette/`. The `.colors` scheme, Konsole, Kate, the Plasma style `colors`
   file, SVGs, Aurorae, the login screen and the lock screen are **generated** from it; no color is hand-written into a
@@ -50,6 +52,7 @@ src/<component>/      templates and hand-written sources (SVG, QML, INI template
 tools/build.py        palette + templates -> build/ (stdlib python3, deterministic output)
 docs/DESIGN.md        the design system: tokens, states, shapes, checklist
 tools/check.py        static checks (also CI): palette, no hand-written colour, deterministic build, outputs parse
+tools/measure.py      where each strip of a screenshot starts and ends, against space.gutter (alignment)
 tools/preview/        a QML window showing every control; run in Plasma, see README "Development"
 build/                generated, install-ready packages (not in git)
 install.sh            build/ -> system: install, update, uninstall, single component
@@ -64,8 +67,8 @@ Components and where they install (details in the skill):
 | Window decoration (Aurorae, SVG) | `~/.local/share/aurorae/themes/` |
 | Application style (CSS for Union, layered on its Breeze style; KDE Flatpaks get a copy) | `~/.local/share/union/styles/`, `~/.var/app/<id>/data/union/styles/` |
 | Global theme (L&F: splash, defaults, panel layout) | `~/.local/share/plasma/look-and-feel/` |
-| Icons (`Inherits=breeze`, only the overridden ones) | `~/.local/share/icons/` |
-| GTK layer (over Breeze GTK, both variants; the active one between markers; Flatpaks get a read-only grant) | `~/.local/share/my-kde/gtk/`, `~/.config/gtk-{3,4}.0/gtk.css`, `~/.local/share/flatpak/overrides/global` |
+| Icons (Ubuntu's Yaru 26.04 from `src/yaru/`, the `my-kde-symbolic` layer, one index theme per variant) | `~/.local/share/icons/` |
+| GTK layer (over Breeze GTK, both variants; libadwaita colours and corners in the GTK4 file only; the active one between markers; Flatpaks get a read-only grant) | `~/.local/share/my-kde/gtk/`, `~/.config/gtk-{3,4}.0/gtk.css`, `~/.local/share/flatpak/overrides/global` |
 | Konsole colors + profile | `~/.local/share/konsole/` |
 | Kate/KWrite color theme | `~/.local/share/org.kde.syntax-highlighting/themes/` |
 | VS Code color theme (an extension; only if VS Code, Insiders or VSCodium is installed) | the editor's extensions folder via `--install-extension`, `workbench.colorTheme` and `window.titleBarStyle` in its `settings.json` |
@@ -74,7 +77,7 @@ Components and where they install (details in the skill):
 | Dolphin commander (settings and shortcuts; no files of its own) | `~/.config/dolphinrc`, `~/.local/share/dolphin/view_properties/global/`, `~/.local/share/kxmlgui5/dolphin/`, `~/.local/share/user-places.xbel`, `~/.local/state/dolphinstaterc` |
 | Own plasmoids and KWin scripts/effects | via `kpackagetool6` |
 | Dock (optional, `--dock`): one panel of Plasma's, scripts in `src/dock/` | `plasma-org.kde.plasma.desktop-appletsrc`, via `evaluateScript` |
-| JetBrains color theme (a plugin jar; only for IDEs that have run once, Flatpak too) | `~/.local/share/JetBrains/<IDE>/my-kde-theme.jar`, `laf.xml` and `colors.scheme.xml` in the IDE's `options/` |
+| JetBrains color theme (a plugin jar; only for IDEs that have run once, Flatpak too) | `~/.local/share/JetBrains/<IDE>/my-kde-theme.jar`, `laf.xml`, `colors.scheme.xml` and our line in `pluginUpdateSources.xml` in the IDE's `options/` |
 | Follower (a `systemd --user` path unit: a theme switch in System Settings reaches every component) | `~/.local/share/my-kde/follow/`, `~/.config/systemd/user/my-kde-follow.{path,service}` |
 | Login screen (root, `--system`): Plasma Login Manager, our installed files copied system-wide + greeter settings | `/usr/local/share/`, `/var/lib/plasmalogin/.config/`, `/etc/plasmalogin.conf` |
 
@@ -126,7 +129,7 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
 ## Design decisions
 
 - **Name: `my-kde`** (2026-12-10; 2026-12-12 the shown names became "My KDE Dark" and "My KDE Light",
-  "My KDE" for shared packages, ids unchanged). Used as the package name for every component (`my-kde.colors`,
+  "My KDE" for shared packages, ids unchanged; 2026-12-14 they carry the accent: "My KDE Dark Blue"). Used as the package name for every component (`my-kde.colors`,
   `desktoptheme/my-kde`, `aurorae/themes/my-kde`, ...); the look-and-feel id is
   `org.mykde.desktop`.
 - **Target: Fedora 45 KDE Plasma Edition** (2026-12-10). Wayland only; X11 is not a target. Fedora specifics
@@ -145,8 +148,31 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   `neutral #f2b84b`, `negative #ff6b6b`. Terminal normal: `#1a1e24 #ff6b6b #3fcf8e #f2b84b #4c9aff
   #c58cff #45d0e0 #c9cfd8`, bright: `#57616f #ff8f8f #6ee0a9 #ffd27a #7db6ff #d8adff #7ee3ee #f2f4f8`.
   Hues may still be nudged.
-- **Monospace font: Geist Mono** (2026-12-10), bundled in the repo (OFL).
-- **Interface font: Inter** (2026-12-10), bundled in the repo (OFL).
+- **Fonts: Ubuntu Sans and Ubuntu Sans Mono** (2026-12-14, the user asked for Ubuntu's official font
+  everywhere; before that Inter and Geist Mono, 2026-12-10). Ubuntu 26.04's own files
+  (`fonts-ubuntu` 0.869), bundled in `src/fonts/` with the Ubuntu Font Licence.
+- **Icons: Ubuntu's Yaru, nothing of our own** (2026-12-14, the user: "a mature operating system",
+  "we will never use our own icons", plain Yaru from Ubuntu 26.04, no community sets, no Kubuntu or
+  other flavours). `src/yaru/` holds Ubuntu 26.04's package `yaru-theme-icon_26.04.5.1ubuntu_all.deb`
+  unchanged (sha256 checked); `install.sh icons` unpacks its themes and `yaru.py` makes the
+  `my-kde-symbolic` layer: Yaru's monochrome icons in the text colour (GTK does that on Ubuntu, KDE
+  only for `ColorScheme-Text`), also under the plain names KDE apps ask for (`edit-copy`, `tab-new`)
+  and a short map of KDE-only names onto the Yaru drawing that means the same (`view-right-close`).
+  KDE apps Ubuntu draws too take Ubuntu's app icon in the variant's accent (`APP_NAMES`: Dolphin
+  is Files, System Settings is Settings; 2026-12-14, the user asked for the dock's apps in the
+  shape of Yaru's terminal and Downloads).
+  Each variant's icon theme is only an `index.theme`: the layer, its Yaru themes, then Breeze and
+  hicolor for names Yaru has nothing for. Window buttons, Konsole's tab close and the JetBrains title
+  bar draw Yaru's glyphs (`src/yaru/glyphs.json`). This supersedes the duotone app icons, the dock's
+  coloured tiles and "file type and folder icons stay Breeze's" below.
+- **Accent: Ubuntu's colours, chosen like a theme** (2026-12-14, the user asked for the theme to be
+  picked by colour; every one installed, the choice made in System Settings or with
+  `--accent=<name>`). The ten accents Yaru 26.04 ships (orange, Ubuntu's default, blue, magenta,
+  olive, prussiangreen, purple, red, sage, wartybrown, yellow) in dark and light: twenty global
+  themes. `palette.accents` holds Yaru's colours; the accent tokens (accent, links, selection,
+  control fill) are worked out per variant the way Yaru does it (moved toward white or black until
+  they read on the window at 4.8:1). Default: dark blue (2026-12-14, the user asked; all twenty are installed either way). Switching restarts the shell once: it
+  keeps the old Yaru's icons until then.
 - **Built for long days** (2026-12-10). The user is a developer at the screen 10+ hours a day. Comfort
   outranks flash: no large bright areas in a dark UI, no pure white text, saturated color only where it
   carries meaning (focus, status, links), quiet animations, nothing that blinks or pulses for attention.
@@ -175,7 +201,8 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   The lock and login screens follow the time format, so only `LC_TIME` is set to `en_GB.UTF-8` in
   `plasma-localerc` (language, numbers and money untouched); takes effect at the next login.
 - **Motion: Plasma's defaults** (2026-12-11), only slightly quicker (`AnimationDurationFactor 0.8`).
-- **Selection: the dark blue tint** (2026-12-11), as it is now; not the full accent, not grey.
+- **Selection: a dark tint of the accent** (2026-12-11 the dark blue tint; since 2026-12-14 the
+  chosen accent's), not the full accent, not grey.
 - **Sounds: Plasma's own** (2026-12-11). The theme ships no sound theme.
 - **Logout screen and volume/brightness OSD: Plasma's own** (2026-12-11). In Plasma 6 they live in the
   shell package and in compiled code, not in the look-and-feel package; replacing them means shadowing
@@ -197,13 +224,14 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   theme's hover fill and the glyph in the text colour, wider than tall (36 x 26 px). Close is no
   different: a pink fill and then a red tint were tried and read as heavy ("no red at all, like min
   and max"). It is the
-  theme's standard for every small window-like button: Aurorae, the icon theme's `window-*` icons
-  (apps that draw their own title bar), tab close buttons (Union and Konsole), dock and sub-window
-  title bar buttons (Union), JetBrains' title bar and the launcher's icon buttons.
+  theme's standard for every small window-like button: Aurorae, tab close buttons (Union and
+  Konsole), dock and sub-window title bar buttons (Union), JetBrains' title bar and the launcher's
+  icon buttons. Since 2026-12-14 the glyphs are Yaru's own.
 - **Window title centred** (2026-12-11): the title sits in the middle of the title bar (Aurorae
   `TitleAlignment=Center`).
-- **Dolphin is a developer's commander** (2026-12-11, the user picked every option): two panes, details
-  in Geist Mono (kept after seeing it against Inter) with size, modified and permissions, dot files shown, git state (`dolphin-plugins`,
+- **Dolphin is a developer's commander** (2026-12-11, the user picked every option): two panes (since
+  2026-12-14 one until asked for: the toolbar's split button or F3, the user's pick), details
+  in the monospace font (Geist Mono, kept after seeing it against Inter; Ubuntu Sans Mono since 2026-12-14) with size, modified and permissions, dot files shown, git state (`dolphin-plugins`,
   already on Fedora's KDE edition, so nothing to install), the path as typed text, no side panel
   (2026-12-12: the places panel starts closed, once, and F9 brings it back with Remote and Recent hidden;
   its rows are drawn by KIO's own delegate, which Union cannot inset or pad, and the user found it
@@ -213,9 +241,18 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   move to the other pane, F7 new folder, F8 trash, Tab the other pane). Dolphin's own uses of those keys
   move: reload to Ctrl+R, the folder panel to Shift+F7. View choices (mode, sort, zoom, hidden files) open from the ☰ menu: Dolphin's
   view button is a split button with an arrow and the user wants one click, no arrow; off the toolbar,
-  the ☰ menu takes them in. Up follows back and forward (← → ↑), filling the bare space left of the
-  path, which Dolphin keeps aligned with the file view; a home button was there too and went when the
-  places panel closed, since the path's own places button (shown only without the panel) starts with home.
+  the ☰ menu takes them in. **The path sits on top of each pane and the toolbar is a commander's
+  button bar** (2026-12-14, option B of the Dolphin toolbar canvas; the user: "efsane advanced olur").
+  In the toolbar the left path started after the buttons and did not line up with its pane; without
+  `url_navigators` in the toolbar Dolphin gives each pane its own path, as wide as the pane. The
+  freed row holds, icons only: ← → ↑ | new tab, new folder | copy and move to the other pane, rename,
+  trash | cut, copy, paste | hidden files, previews, filter | Konsole in its own window (the
+  user: not the panel), split, search, ☰. Every icon is Yaru's (checked against Dolphin's and KIO's
+  icon names, 2026-12-14).
+  Buttons in the title bar were asked about: KWin draws it, an app cannot put its buttons there.
+  A "Reload" in the right-click menus was asked about (2026-12-14) and left out: the desktop's
+  menu is a fixed list in Plasma's own package, and in Dolphin only a service menu could add it,
+  which also shows on folders and reloads every window. Ctrl+R in Dolphin, F5 on the desktop.
 - **Wallpaper: "Bloom", one for everything** (2026-12-12, option E of the second canvas; replaces the
   Charger photo, and a light "misty Charger" tried the same day). The user wanted something simple and
   4K-perfect, the same for both variants and the lock screen. Deeply blurred blue, cobalt, violet and
@@ -228,17 +265,31 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   body text (and above 16:1, glare), 4.5:1 for secondary text, links and accent, 3:1 for status
   colours, and checks the terminal colours on the terminal ground. Everything the theme does is
   done and looked at in both variants.
+- **One content line everywhere** (2026-12-14, the user: "every surface, the eye must see the
+  same standard"): every strip of every surface starts and ends `space.gutter` (10 px, palette) in
+  from the edges, checked with `tools/measure.py`; the rule is in `docs/DESIGN.md` (Alignment). The
+  audit goes surface by surface: Dolphin first, then System Settings and the file dialog, the
+  Plasma shell, dialogs and menus, Konsole and Kate, the window frame, GTK and the editors last.
+- **Dolphin lines up** (2026-12-14, the user found the edges scattered): toolbar, tabs, path bar,
+  file list and status bar start on one line and end on one. The places button and the status bar
+  text are compiled where they are, so the rest moved to them: the details view's side padding
+  (`LeftPadding` 0, `RightPadding` 4), tab sides 8 px (all tabs), toolbars without side padding.
+  Yaru's back chevron sits inside its 24 px box, so its drawing starts a little in; its button
+  does not.
 - **Dolphin's status bar runs full width** (2026-12-12): `ShowStatusBar=FullWidth`, a band under each
   pane in the window colour, instead of the small box Dolphin floats over the view's corner (the user
   found it out of place). Its free-space bar is `KCapacityBar`, which Union does not draw: KF6 paints
   it itself, so it stays as it is.
+- **No "+" on the item under the pointer** (2026-12-14, the user found it pointless): Dolphin's
+  selection toggle is off (`ShowSelectionToggle=false`) and so are the desktop folder view's
+  selection markers; `--uninstall` turns the desktop's back on.
 - **Dolphin shows no folder sizes** (2026-12-12): `DirectorySizeMode=None`; the item count was cut off
-  in the monospace Size column. Restored tabs keep their own split state (Dolphin's session), only new
-  windows and tabs open split. Union's dial handle ignores the CSS size (its `Dial.qml` sets no
+  in the monospace Size column. Restored tabs keep their own split state (Dolphin's session), new windows and
+  tabs open with one pane. Union's dial handle ignores the CSS size (its `Dial.qml` sets no
   implicit size from the style): upstream, not fixable from data.
 - **Usage in the bar** (2026-12-12): like the macOS menu bar stats apps, our own plasmoid
   (`org.mykde.sysmon`) before the tray, reading Plasma's own sensors (`org.kde.ksysguard.sensors`):
-  CPU, memory and network (down/up) as caption-over-value text in Geist Mono. Mini graphs in the bar
+  CPU, memory and network (down/up) as caption-over-value text in the monospace font. Mini graphs in the bar
   were built first and dropped by the user ("too scattered"); graphs live only in the click popup.
   No disk or temperature. Values turn amber above 80 %, red above 95 %.
 - **Separators on the bar** (2026-12-12, the user asked): `org.mykde.separator`, the same 18 px
@@ -252,12 +303,7 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   the neutral lift, the selection tint only for the keyboard (user's pick). We ship our own
   `widgets/button.svg`: without it Plasma fell back to Breeze's outlined hover. Tray icons keep
   Plasma's icon-only hover (compiled QML).
-- **App icons: the duotone line style** (2026-12-12, option A of the icon canvas; a neutral tile and
-  tiles tinted by kind were shown too): KDE apps get our own `apps/` icons in the same style as the
-  System Settings sidebar, so KRunner, Alt+Tab and the launcher read as one set (Discover
-  shows AppStream's own icons, not the theme's; found 2026-12-13). Brands are left alone
-  (the user's call): Firefox, LibreOffice, VS Code and Fedora's own tools keep their logos.
-  Info Center's sidebar followed the same day (the user asked); Wayland and X.Org keep theirs.
+- **App icons: the duotone line style** (2026-12-12 to 2026-12-14; replaced by Yaru, see Icons).
 - **VS Code follows the palette** (2026-12-12): a generated extension with both variants, Kate's token
   colours, installed only where VS Code is. 2026-12-12, the user asked: `window.titleBarStyle` is
   set to `native`, so KDE draws its title bar with our decoration (VS Code's own has buttons no
@@ -266,13 +312,16 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   PyCharm and RustRover): a generated theme plugin, both variants, on top of JetBrains' Islands theme
   (only its semantic colours are overridden), editor and console in Kate's token colours. The install
   only selects the theme (`laf.xml`, with autodetect so the IDE follows Plasma's dark/light) and the
-  editor scheme; **nothing else in the IDE is touched** (the user's rule: "only the theme").
+  editor scheme; **nothing else in the IDE is touched** (the user's rule: "only the theme"). The one
+  addition (2026-12-14) is about our plugin itself: its line in `pluginUpdateSources.xml`, without
+  which 2026.3 warned "Cannot update plugin" at every start.
   2026-12-12, the user asked: the IDE's own title bar looks like ours, from the theme alone. Its
-  window buttons are swapped by icon path for our Aurorae buttons (same glyphs, hover circle, soft
-  pink close) and the per-project colour gradient is flattened to the window colour.
+  window buttons are swapped by icon path for our Aurorae buttons (Yaru's glyphs, the one hover) and the per-project colour gradient is flattened to the window colour.
 - **README screenshots double as the Global Theme previews** (2026-12-12): one scene per variant
   (PyCharm and Dolphin side by side), shot in the VM, scaled on Windows into `docs/screenshots/`;
   the look-and-feel packages copy them, so System Settings no longer shows Breeze's preview.
+  Since 2026-12-14 the Dock editions have their own pair (`*-dock.jpg`): the same scene with the
+  windows ending above the dock, which would otherwise hide under them.
 - **Squarer corners, one scale** (2026-12-12, the user found the theme too round and asked for it
   everywhere): `popup` 10, `panel` 10, `window` 8, `tooltip` 6, `control` 6, `small` 4, `tiny` 3 (was
   14/12/10/10/8). Every corner in the theme comes from these tokens; pills and circles stay round.
@@ -283,28 +332,32 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   accent line under the open tab in Plasma's popups out of place, and the theme had three tab looks).
   No accent on any tab: page tabs fill like a pressed button, document tabs are floating chips in the
   view colour with a hairline frame (Union, Konsole, GTK, VS Code, JetBrains alike).
-- **File type and folder icons stay Breeze's** (2026-12-13): our own file type set (option A of the
-  file type canvas) shipped in 0.8.0 and the user found Breeze's much better (reverted in 0.8.1); the
-  same day they did not like our folders either (0.8.2). Do not redraw them. Only the monochrome
-  `-symbolic` folders (sidebars) stay ours; `src/icons/scalable/places/BREEZE` lists the full-size
-  names left to Breeze.
-- **Dock: optional, option A of the dock canvas** (2026-12-14). `./install.sh --dock` adds one
+- **File type and folder icons stay Breeze's** (2026-12-13 to 2026-12-14): our own file type set and
+  folders were rejected; never redraw them. Since 2026-12-14 they are Yaru's, like every icon.
+- **Dock: optional, option A of the dock canvas** (2026-12-14). Every global theme has a Dock
+  edition (`org.mykde.desktop….dock`, "My KDE Dark Blue Dock"; forty in all, the user's pick,
+  2026-12-14): choosing one in System Settings adds the dock (the follower runs `src/dock/add.js`),
+  a plain one removes it, and the edition's layout script adds it when the page applies layouts.
+  `./install.sh --dock` / `--no-dock` choose the edition and add or remove one
   panel of its own at the bottom, marked in its config so `--no-dock` and `--uninstall` remove only
-  it; the top bar stays as it is. Plasma's task manager (pinned and open apps), our separator, and
+  it; the top bar stays as it is. Plasma's task manager (pinned and open apps; Dolphin, Konsole, VS Code, System
+  Settings at first, no browser or editor since 2026-12-14; apps opened later line up right of
+  the pinned ones, and a separator between the two was asked for and declined on 2026-12-14: Plasma's
+  task manager cannot take one, our own would mean rewriting it), our separator, and
   our own Downloads stack (`org.mykde.stack`: newest first, grid with previews or a list, switched in
   its popup's header) and trash (`org.mykde.trash`). Floating, centred, fit to content, 56 px, hides
   while a window covers it (dodge windows); size and hiding are Plasma's own panel settings, as on
   macOS. Plasma's Folder View and trash could not match the apps, hence our own. An open app has a
   short line under its icon, the active one in the accent: the user picked Plasma's task manager
   over a dot of our own, which would mean rewriting it. No magnification: Plasma has none.
-  **App icons are coloured tiles at 48 px and up** (2026-12-14, option B of the dock canvas's third
-  board): the first build had bare line icons ("very far apart"), then grey tiles behind them, which
-  the user found amateurish. Now every app icon is a tile of its own in a palette hue
-  (`app_tiles`) with its line glyph in white (`large/apps`, generated); below 48 px, in the bar,
-  KRunner and the launcher, the line icons stay. Nothing is drawn behind a dock icon, at rest or
-  under the pointer (a box round it pushed them apart, the user's words); the icon itself lights
-  up. Plasma rounds a task's icon to a standard size (32, 48), so the dock is sized for 48 with
-  room to spare and the tile is drawn at 44 of the 48, an even 6 px above and below it.
+  The icons are Yaru's (2026-12-14; coloured tiles of our own were there for a day, option B of the
+  dock canvas's third board). Nothing is drawn behind a dock icon, at rest or under the pointer (a
+  box round it pushed them apart, the user's words); the icon itself lights up. Plasma rounds a
+  task's icon to a standard size (32, 48), so the dock is sized for 48 with room to spare. The icons
+  stand 8 px apart (the user asked for them closer): the task manager runs at `iconSpacing` -1, and
+  Downloads and the trash take the same 52 px slot. No launch spinner over an icon (2026-12-14:
+  Breeze's circle looked odd on Yaru's rectangles; `klaunchrc TaskbarButton=false`, the pointer
+  still waits; the spinner elsewhere stays Plasma's, the user's pick).
 - **Status colours differ in lightness** (2026-12-12, option B of the status canvas): the three sat at
   nearly one lightness and merged for red-green colour blindness (light variant: 0.1 L* apart). Same
   hues, spread: dark `positive #36c888`, `neutral #feca6e`, `negative #f15e5f`; light `#20905c`,

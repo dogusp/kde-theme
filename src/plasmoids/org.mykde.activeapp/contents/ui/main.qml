@@ -1,5 +1,5 @@
 /*
- * Active App: a line glyph and the name of the app you are in, nothing else.
+ * Active App: the icon and the name of the app you are in, nothing else.
  *
  * The active window is found through one delegate per task reading its own
  * roles. Never hand TasksModel.activeTask (or any stored index) to data():
@@ -14,7 +14,6 @@ import org.kde.plasma.components as PC3
 import org.kde.kirigami as Kirigami
 import "Palette.js" as Pal
 import org.kde.taskmanager as TaskManager
-import "AppGlyph.js" as AppGlyph
 
 PlasmoidItem {
     id: root
@@ -24,6 +23,7 @@ PlasmoidItem {
 
     property string appName: ""
     property string appId: ""
+    property var appIcon: null        // the app's own icon, from the icon theme
     property var owner: null          // the delegate currently reporting itself active
     readonly property bool hasActive: owner !== null
 
@@ -45,6 +45,7 @@ PlasmoidItem {
             readonly property bool isActive: model.IsActive === true && model.IsWindow === true
             readonly property string name: model.AppName || model.display || ""
             readonly property string appId: model.AppId || ""
+            readonly property var icon: model.decoration
 
             // Losing focus does not clear the label: opening a panel popup moves focus to the
             // shell for a moment, and the bar must not jump. The label goes when this window
@@ -54,6 +55,7 @@ PlasmoidItem {
                     root.owner = this;
                     root.appName = name;
                     root.appId = appId;
+                    root.appIcon = icon;
                 }
             }
             onIsActiveChanged: report()
@@ -64,7 +66,7 @@ PlasmoidItem {
         }
     }
 
-    // A thin rule after the desktop dots, then a line glyph and the app's name.
+    // A thin rule after the desktop dots, then the app's icon and name.
     fullRepresentation: RowLayout {
         spacing: 0
         Layout.minimumWidth: root.hasActive ? implicitWidth : 0
@@ -83,11 +85,9 @@ PlasmoidItem {
         }
         Kirigami.Icon {
             Layout.alignment: Qt.AlignVCenter
-            Layout.preferredWidth: 15
-            Layout.preferredHeight: 15
-            source: Qt.resolvedUrl(AppGlyph.glyph(root.appId, root.appName))
-            isMask: true
-            color: Kirigami.Theme.textColor
+            Layout.preferredWidth: 18
+            Layout.preferredHeight: 18
+            source: root.appIcon
         }
         PC3.Label {
             Layout.leftMargin: 8

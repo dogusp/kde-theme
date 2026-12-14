@@ -60,7 +60,7 @@ PlasmoidItem {
     ]
 
     compactRepresentation: DockTile {
-        source: root.count > 0 ? "my-kde-dock-trash-full" : "my-kde-dock-trash"   // the dock's own tiles (large/apps)
+        source: root.count > 0 ? "user-trash-full" : "user-trash"   // Yaru's trash
         lit: root.expanded
         onClicked: root.openTrash()
     }
@@ -69,18 +69,24 @@ PlasmoidItem {
         Layout.preferredWidth: Kirigami.Units.gridUnit * 16
         spacing: Kirigami.Units.largeSpacing
 
+        // the launcher's content line, smallSpacing in from the popup's edge (docs/DESIGN.md, Alignment)
         PlasmaExtras.Heading {
             Layout.fillWidth: true
+            Layout.leftMargin: Kirigami.Units.smallSpacing
+            Layout.rightMargin: Kirigami.Units.smallSpacing
             level: 4
             text: i18n("Empty the trash?")
         }
         PC3.Label {
             Layout.fillWidth: true
+            Layout.leftMargin: Kirigami.Units.smallSpacing
+            Layout.rightMargin: Kirigami.Units.smallSpacing
             wrapMode: Text.Wrap
             text: i18np("%1 item will be deleted for good.", "%1 items will be deleted for good.", root.count)
         }
         RowLayout {
             Layout.alignment: Qt.AlignRight
+            Layout.rightMargin: Kirigami.Units.smallSpacing
             PC3.Button {
                 text: i18n("Cancel")
                 onClicked: root.expanded = false

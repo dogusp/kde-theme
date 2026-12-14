@@ -26,31 +26,99 @@ BUILD = os.path.join(ROOT, "build")
 # --------------------------------------------------------------------------
 # helpers
 
-VARIANTS = ("dark", "light")
 LNF_ID = "org.mykde.desktop"
+LIGHTNESS = ("dark", "light")
+
+
+def _palette_json():
+    with open(os.path.join(ROOT, "palette", "my-kde.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _variant_keys():
+    """Every theme the build makes: each Ubuntu accent in dark and light. The default accent keeps
+    the bare keys ("dark", "light"), the others add their name ("dark-blue", "light-blue")."""
+    a = _palette_json()["accents"]
+    keys = []
+    for accent in [a["default"]] + [x for x in a["colors"] if x != a["default"]]:
+        for lightness in LIGHTNESS:
+            keys.append(lightness if accent == a["default"] else "%s-%s" % (lightness, accent))
+    return tuple(keys)
+
+
+VARIANTS = _variant_keys()
+
+
+def _luminance(hex_color):
+    def lin(v):
+        v /= 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (lin(int(hex_color[i:i + 2], 16)) for i in (1, 3, 5))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def _contrast(a, b):
+    la, lb = sorted((_luminance(a), _luminance(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def accent_tokens(base, c, lightness, d):
+    """The accent tokens of one variant from an Ubuntu accent colour, as Yaru does it
+    (optimize-contrast): toward white on a dark ground, toward black on a light one, in steps,
+    until the colour reads on the window and the view at d["target"]."""
+    toward = "#ffffff" if lightness == "dark" else "#000000"
+    accent = base
+    for i in range(101):
+        accent = mix(base, toward, i / 100)
+        if min(_contrast(accent, c["bg1"]), _contrast(accent, c["bg2"])) >= d["target"]:
+            break
+    return {
+        "accent": accent,
+        "accent_soft": mix(accent, toward, d["soft"]),
+        "selection": mix(c["bg2"], accent, d["selection"]),
+        "control_fill": mix(accent, c["bg2"] if lightness == "dark" else "#ffffff", d["control"]),
+    }
 
 
 def load_palette(variant="dark"):
-    """The palette for one variant. Dark is the palette's own colours; another variant replaces
-    colours, ANSI and roles and gets its own package name (my-kde-light) and look-and-feel id.
-    Roles name a colour by its job (editor: the terminal and text editor surface)."""
-    with open(os.path.join(ROOT, "palette", "my-kde.json"), encoding="utf-8") as f:
-        p = json.load(f)
-    p["variant"] = variant
+    """The palette for one variant: "dark" or "light", with an accent's name after a dash unless it
+    is the default ("dark-blue"). Dark is the palette's own colours; light replaces colours, ANSI and
+    roles. Each variant gets its own package name (my-kde, my-kde-light, my-kde-blue,
+    my-kde-light-blue) and look-and-feel id. Roles name a colour by its job (editor: the terminal
+    and text editor surface)."""
+    p = _palette_json()
+    lightness, _, accent = variant.partition("-")
+    a = p["accents"]
+    accent = accent or a["default"]
+    p["variant"] = lightness
+    p["key"] = variant
+    p["accent_name"] = accent
+    p["accent_label"] = a["names"][accent]
+    # Yaru's icon themes for this variant, most specific first (Yaru-blue-dark, Yaru-blue, Yaru-dark, Yaru)
+    # Yaru's own theme (no suffix) is Ubuntu's orange, whichever accent is our default
+    yaru = "Yaru" if accent == "orange" else "Yaru-" + accent
+    p["yaru"] = ([yaru + "-dark", yaru] if lightness == "dark" else [yaru])
+    if accent != "orange":
+        p["yaru"] += ["Yaru-dark", "Yaru"] if lightness == "dark" else ["Yaru"]
     p["lnf_id"] = LNF_ID
-    p["family_id"] = p["name"]   # the id of what both variants share (the wallpaper package)
-    # the family name ("My KDE") labels what both variants share (Alt+Tab, the wallpaper, the VS Code
-    # extension); every per-variant package shows its variant too ("My KDE Dark", "My KDE Light")
+    p["family_id"] = p["name"]   # the id of what every variant shares (the wallpaper package)
+    # the family name ("My KDE") labels what every variant shares (Alt+Tab, the wallpaper, the VS Code
+    # extension); every per-variant package shows its variant too ("My KDE Dark Orange")
     p["family_name"] = p["display_name"]
-    p["display_name"] = "%s %s" % (p["family_name"], variant.capitalize())
-    if variant != "dark":
-        v = p["variants"][variant]
+    p["display_name"] = "%s %s %s" % (p["family_name"], lightness.capitalize(), p["accent_label"])
+    if lightness != "dark":
+        v = p["variants"][lightness]
         p["colors"], p["ansi"], p["roles"] = dict(v["colors"]), v["ansi"], v["roles"]
         p["description"] = v["description"]
         # see-through surfaces show the wallpaper; on a light ground a dark wallpaper reads as smudges
         p["opacity"] = dict(p["opacity"], **v.get("opacity", {}))
-        p["name"] = "%s-%s" % (p["name"], variant)
-        p["lnf_id"] = "%s.%s" % (LNF_ID, variant)
+        p["name"] = "%s-%s" % (p["name"], lightness)
+        p["lnf_id"] = "%s.%s" % (LNF_ID, lightness)
+    if accent != a["default"]:
+        p["name"] = "%s-%s" % (p["name"], accent)
+        p["lnf_id"] = "%s.%s" % (p["lnf_id"], accent)
+    p["description"] = "%s Accent: %s." % (p["description"], p["accent_label"])
+    p["colors"].update(accent_tokens(a["colors"][accent], p["colors"], lightness, a["derive"][lightness]))
     for role, token in p["roles"].items():
         p["colors"][role] = p["colors"][token]
     return p
@@ -133,7 +201,7 @@ def color_scheme(p):
     # Complementary is the dark surface in every variant, as in Breeze Light: Plasma paints the logout
     # screen's backdrop black by hand and the lock screen's text on the wallpaper with this set, and
     # treats a light one as a scheme error (logout/Logout.qml). Light text on dark, from the dark palette.
-    d = load_palette("dark")["colors"]
+    d = load_palette(p["key"].replace("light", "dark", 1))["colors"]
     complementary = [(k, csv(d[t])) for k, t in (
         ("BackgroundNormal", "bg0"), ("BackgroundAlternate", "bg1"), ("ForegroundNormal", "fg"),
         ("ForegroundInactive", "muted"), ("ForegroundActive", "accent"), ("ForegroundLink", "accent_soft"),
@@ -219,7 +287,10 @@ def build_konsole(p):
         ]),
         ("Cursor Options", [("CursorShape", "0"), ("UseCustomCursorColor", "false")]),
         ("General", [
-            ("Name", name), ("Parent", "FALLBACK/"), ("TerminalMargin", "14"),
+            ("Name", name), ("Parent", "FALLBACK/"),
+            # the text starts on the window's content line, with the toolbar's icons and the tabs'
+            # titles (docs/DESIGN.md, Alignment): 9 + the view's own frame is 12 px
+            ("TerminalMargin", "9"),
             ("TerminalCenter", "false"),
         ]),
         ("Interaction Options", [("TextEditorCmd", "6")]),
@@ -244,12 +315,13 @@ QTabBar::tab {
     color: %(muted)s;
     border: 1px solid transparent;
     border-radius: %(radius)spx;
-    padding: 5px 12px;
+    padding: 5px 8px;
     margin: 5px 2px;
     min-width: 6em;
 }
+/* the first title starts on the content line with the toolbar and the terminal text (3 + 1 + 8 px) */
 QTabBar::tab:first {
-    margin-left: 6px;
+    margin-left: 3px;
 }
 QTabBar::close-button {
     image: url(%(close)s);
@@ -272,14 +344,13 @@ QTabBar::tab:selected {
 }
 """ % dict(c, hover=hover, radius=p["radius"]["control"], close="@KONSOLE_DIR@/%s-tab-close.svg" % name,
            close_hover="@KONSOLE_DIR@/%s-tab-close-hover.svg" % name))
-    # the window buttons' look: a muted x; on hover the one hover fill in a rounded square, the x in the text colour
+    # the window buttons' look: Yaru's muted x; on hover the one hover fill in a rounded square, the x in the text colour
     for suffix, ink, disc in (("", c["muted"], ""),
                               ("-hover", c["fg"], '<rect x="1" y="1" width="14" height="14" rx="%d" %s/>'
                                % (p["radius"]["small"], hover_fill(c, p["state"]["hover"])))):
         write(os.path.join(BUILD, "konsole", "%s-tab-close%s.svg" % (name, suffix)),
-              '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">%s'
-              '<path d="M5.5 5.5l5 5M10.5 5.5l-5 5" fill="none" stroke="%s" stroke-width="1.4" stroke-linecap="round"/></svg>\n'
-              % (disc, ink))
+              '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">%s%s</svg>\n'
+              % (disc, yaru_glyph("close", ink)))
 
 
 # --------------------------------------------------------------------------
@@ -796,102 +867,6 @@ def slider_svg():
             % (STYLESHEET % _SHEET, "\n".join(parts)))
 
 
-# Plasma style icons. Panel and tray applets look an icon up in the Plasma style's icons/<file>.svg
-# first and only then in the icon theme; without these files they fell back to Breeze's. Each element
-# is one of our icon-theme sources, so an icon is drawn once. Ids not listed here keep falling back
-# per element to the icon theme. Every Breeze Plasma style icon we draw ourselves is listed (compared
-# with Breeze's icons/*.svgz on 2026-12-13): a missing file let Breeze's gear, power buttons, pin and
-# clipboard into plasmashell beside our own icons.
-PLASMA_ICONS = {
-    "audio": {"audio-volume-muted": "audio-volume-muted", "audio-volume-low": "audio-volume-low",
-              "audio-volume-medium": "audio-volume-medium", "audio-volume-high": "audio-volume-high",
-              "audio-volume-high-warning": "audio-volume-high", "audio-volume-high-danger": "audio-volume-high"},
-    "network": {"network-wired-activated": "network-wired-activated", "network-wired": "network-wired-activated",
-                "network-wireless-connected-100": "network-wireless-signal-excellent",
-                "network-wireless-connected-80": "network-wireless-signal-excellent",
-                "network-wireless-connected-60": "network-wireless-signal-good",
-                "network-wireless-connected-40": "network-wireless-signal-good",
-                "network-wireless-connected-20": "network-wireless-signal-ok",
-                "network-wireless-connected-00": "network-wireless-signal-ok",
-                "network-wireless-100": "network-wireless-signal-excellent",
-                "network-wireless-80": "network-wireless-signal-excellent",
-                "network-wireless-60": "network-wireless-signal-good",
-                "network-wireless-40": "network-wireless-signal-good",
-                "network-wireless-20": "network-wireless-signal-ok",
-                "network-wireless-0": "network-wireless-signal-ok",
-                "network-flightmode-on": "network-flightmode-on", "network-flightmode-off": "network-flightmode-off",
-                "network-wireless-on": "network-wireless-on", "network-wireless-off": "network-wireless-off",
-                "network-mobile-on": "network-mobile-on", "network-mobile-off": "network-mobile-off",
-                "network-bluetooth": "network-bluetooth", "network-bluetooth-activated": "network-bluetooth-activated"},
-    "osd": {n: n for n in ("osd-duplicate", "osd-sbs-left", "osd-sbs-sright", "osd-shutd-laptop", "osd-shutd-screen")},
-    "computer": {"computer-laptop": "computer-laptop"},
-    "media": {"media-playback-playing": "media-playback-start", "media-playback-paused": "media-playback-pause",
-              "media-playback-stopped": "media-playback-stop"},
-    "kdeconnect": {"kdeconnect": "kdeconnect"},
-    "klipper": {"klipper": "edit-paste"},
-    "notification": {"notification-inactive": "notification-inactive", "notification-active": "notification-inactive",
-                     "notification-empty": "notification-inactive", "notification-disabled": "notifications-disabled"},
-    "preferences": {"preferences-desktop-display-randr": "preferences-desktop-display",
-                    "preferences-desktop-notification": "preferences-desktop-notification-bell",
-                    "preferences-system-bluetooth": "preferences-system-bluetooth",
-                    "preferences-system-bluetooth-activated": "preferences-system-bluetooth"},
-    "configure": {"configure": "configure"},
-    "edit": {"edit-delete": "edit-delete"},
-    "list": {"list-add": "list-add", "list-remove": "list-remove"},
-    "go": {k: k for k in ("go-down", "go-home", "go-next", "go-previous", "go-up")},
-    "view": {"view-refresh": "view-refresh"},
-    "window": {"window-pin": "window-pin", "window-unpin": "window-unpin"},
-    "document": {"document-open-recent": "document-open-recent"},
-    "input": {"input-keyboard": "input-keyboard"},
-    "user": {"user-desktop": "user-desktop"},
-    "video": {"video-display-brightness": "brightness-high"},
-    "system": {"system-lock-screen": "system-lock-screen", "system-log-out": "system-log-out",
-               "system-reboot": "view-refresh", "system-search": "edit-find", "system-shutdown": "system-shutdown",
-               "system-suspend": "system-suspend", "system-suspend-hibernate": "system-suspend",
-               "system-switch-user": "system-switch-user", "system-user-list": "system-switch-user",
-               "system-user-prompt": "system-user-prompt"},
-    # its tray icon (an app icon, so duotone without this) shows in the bar while a window is shared
-    "org.kde.xwaylandvideobridge": {"org.kde.xwaylandvideobridge": "org.kde.xwaylandvideobridge"},
-    "akregator": {"akregator": "akregator"}, "kleopatra": {"kleopatra": "kleopatra"},
-    "kmail": {"kmail": "kmail"}, "ktorrent": {"ktorrent": "ktorrent"},
-    "device": {"device-notifier": "drive-removable-media-usb-pendrive"},
-    "plasmavault": {"plasmavault": "plasmavault"},
-    "software": {"software-updates-inactive": "update-none", "software-updates-updates": "update-low",
-                 "software-updates-additional": "update-low", "software-updates-release": "update-low",
-                 "software-updates-important": "update-high", "software-updates-security": "update-high"},
-}
-
-
-def plasma_icons_svg(ids, p):
-    """One Plasma style icon file: each id a 24x24 group holding the icon-theme source's drawing."""
-    c = p["colors"]
-    tokens = {"{{%s}}" % k: v for k, v in c.items()}
-    parts = []
-    for i, (eid, source) in enumerate(sorted(ids.items())):
-        path = None
-        for ctx in ("status", "apps", "places", "devices", "preferences", "actions"):
-            cand = os.path.join(SRC, "icons", "scalable", ctx, source + ".svg")
-            if os.path.exists(cand):
-                path = cand
-        if not path:
-            raise SystemExit("plasma icons: no source icon %s for %s" % (source, eid))
-        with open(path, encoding="utf-8") as f:
-            text = f.read()
-        for k, v in tokens.items():
-            text = text.replace(k, v)
-        body = re.sub(r"(?s)^.*?<svg[^>]*>|</svg>\s*$", "", text)
-        body = re.sub(r"(?s)<style.*?</style>", "", body).strip()
-        # The bar is monochrome: tray icons keep their lines and status badges, not the
-        # duotone accent fill the same icons carry in apps.
-        body = re.sub(r'<[^>]*fill-opacity="0\.30"[^>]*/>\s*', "", body)
-        x = (i % 10) * 30
-        y = (i // 10) * 30
-        parts.append('<g id="%s" transform="translate(%d %d)"><rect width="24" height="24" fill="none"/>%s</g>' % (eid, x, y, body))
-    rows = (len(ids) + 9) // 10
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="%d">\n%s\n%s\n</svg>\n'
-            % (rows * 30, STYLESHEET % _SHEET, "\n".join(parts)))
-
-
 def button_frames_svg(r, hover, press):
     """widgets/button: Plasma's own push and tool buttons (popups, tray, the launcher's "All apps").
 
@@ -1115,8 +1090,6 @@ def build_plasma_style(p):
           button_frames_svg(rad["control"], p["state"]["hover"], p["state"]["press"]))
     write(os.path.join(out, "widgets", "viewitem.svg"), viewitem_svg(rad["control"]))
     write(os.path.join(out, "widgets", "tasks.svg"), tasks_svg(rad["control"], p["state"]["hover"]))
-    for fname, ids in PLASMA_ICONS.items():
-        write(os.path.join(out, "icons", fname + ".svg"), plasma_icons_svg(ids, p))
 
     for rel, r, alpha, border, margins, borders, shadow in frames:
         # translucent: used when KWin blur is on; root and opaque/: solid. solid/ is asked for by name:
@@ -1172,173 +1145,28 @@ def build_wallpaper(p):
 
 
 # --------------------------------------------------------------------------
-# icons: duotone SVGs from src/icons, tokens substituted, plus index.theme
-
-def _tile_glyph(text, color, tint):
-    """A line icon's body redrawn in one fixed colour: no ColorScheme classes (the loader would paint
-    them in the text colour), its soft fill in the glyph colour."""
-    body = re.sub(r"(?s)^.*?<svg[^>]*>|</svg>\s*$", "", text)
-    body = re.sub(r'<style[^>]*>.*?</style>', "", body, flags=re.S)
-    body = re.sub(r'\s*class="ColorScheme-[A-Za-z]+"', "", body)
-    body = body.replace("currentColor", color)
-    body = re.sub(r'fill="#[0-9a-fA-F]{6}" fill-opacity="0\.30"', 'fill="%s" fill-opacity="%s"' % (color, tint), body)
-    body = body.replace('stroke-width="1.75"', 'stroke-width="1.7"')
-    return body.strip()
-
-
-def build_app_tiles(p, src, out, subst):
-    """large/apps: every app icon again as a coloured tile with its glyph in white (the dock canvas'
-    option B, 2026-12-14), for 48 px and up; the line icons stay below that. The dock's Downloads
-    and trash get tiles under names of their own (my-kde-dock-*): the full-size folder and trash
-    names stay Breeze's."""
-    t = p["app_tiles"]
-    hue_of = {name: hue for hue, names in t["apps"].items() for name in names}
-    sources = {}
-    apps = os.path.join(out, "scalable", "apps")
-    for fname in sorted(os.listdir(apps)):
-        if fname.endswith(".svg") and "-symbolic" not in fname:
-            sources[fname[:-4]] = os.path.join(apps, fname)
-    sources["preferences-system"] = os.path.join(out, "scalable", "preferences", "preferences-system.svg")
-    def from_src(rel):
-        with open(os.path.join(src, rel), encoding="utf-8") as f:
-            text = f.read()
-        for k, v in subst.items():
-            text = text.replace(k, v)
-        return text
-    texts = {n: open(path, encoding="utf-8").read() for n, path in sources.items()}
-    texts["my-kde-dock-downloads"] = from_src("scalable/places/folder-download.svg")
-    texts["my-kde-dock-trash"] = from_src("scalable/places/user-trash.svg")
-    texts["my-kde-dock-trash-full"] = texts["my-kde-dock-trash"]
-    for name, text in sorted(texts.items()):
-        hue = hue_of.get(name, t["default"])
-        top, bottom = t["hues"][hue]
-        dark = hue in t["dark_glyph"]
-        color = t["glyph_dark"] if dark else t["glyph"]
-        tint = "0.55" if name.endswith("-full") else ("0.22" if dark else "0.28")
-        gid = "g" + re.sub(r"[^a-z0-9]", "", name)
-        svg = (
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">\n'
-            '<defs><linearGradient id="%(g)s" x1="0" y1="0" x2="0" y2="1">'
-            '<stop offset="0" stop-color="%(top)s"/><stop offset="1" stop-color="%(bottom)s"/></linearGradient>'
-            '<linearGradient id="%(g)sl" x1="0" y1="0" x2="0" y2="1">'
-            '<stop offset="0" stop-color="#ffffff" stop-opacity="%(hl)s"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>\n'
-            # a soft shadow under the tile (two offset layers: Qt's SVG renderer has no blur)
-            '<rect x="3" y="5.5" width="58" height="58" rx="14" fill="#000000" fill-opacity="0.10"/>\n'
-            '<rect x="3" y="4.5" width="58" height="58" rx="13.5" fill="#000000" fill-opacity="0.14"/>\n'
-            '<rect x="3" y="3" width="58" height="58" rx="13.5" fill="url(#%(g)s)"/>\n'
-            # light on the top edge, a hairline round the whole tile so a pale tile holds on a pale ground
-            '<rect x="3.5" y="3.5" width="57" height="57" rx="13" fill="none" stroke="url(#%(g)sl)" stroke-width="1"/>\n'
-            '<rect x="3" y="3" width="58" height="58" rx="13.5" fill="none" stroke="#000000" stroke-opacity="%(edge)s" stroke-width="1"/>\n'
-            '<g transform="translate(12.2 12.2) scale(1.65)">%(glyph)s</g>\n</svg>\n'
-            % {"g": gid, "top": top, "bottom": bottom, "hl": "0.9" if dark else "0.35",
-               "edge": "0.12" if dark else "0.08", "glyph": _tile_glyph(text, color, tint)})
-        write(os.path.join(out, "large", "apps", name + ".svg"), svg)
-
+# icons: Ubuntu's Yaru, nothing drawn by us. Each variant's theme is an index.theme only: the
+# symbolic layer (Yaru's monochrome icons in the text colour, made at install by src/yaru/yaru.py
+# from Ubuntu's own package kept in src/yaru), then the variant's Yaru themes, then Breeze for the
+# KDE-only names Yaru has nothing for.
 
 def build_icons(p):
-    name = p["name"]
-    src = os.path.join(SRC, "icons")
-    out = os.path.join(BUILD, "icons", name)
+    out = os.path.join(BUILD, "icons", p["name"])
     if os.path.isdir(out):
         shutil.rmtree(out)
-    c = p["colors"]
-    subst = {"{{fg}}": c["fg"], "{{accent}}": c["accent"], "{{selection}}": c["selection"],
-             "{{bg}}": c["bg1"], "{{negative}}": c["negative"], "{{neutral}}": c["neutral"],
-             "{{positive}}": c["positive"]}
-    dirs = []
-    aliases = []
-    for root, _, files in os.walk(src):
-        rel = os.path.relpath(root, src).replace(os.sep, "/")
-        svgs = sorted(f for f in files if f.endswith(".svg"))
-        if not svgs or rel == ".":
-            continue
-        dirs.append(rel)
-        for fname in svgs:
-            with open(os.path.join(root, fname), encoding="utf-8") as f:
-                text = f.read()
-            for k, v in subst.items():
-                text = text.replace(k, v)
-            write(os.path.join(out, rel, fname), text)
-        # aliases: "alias.svg -> target.svg" lines in ALIASES; the target may be in another context
-        # ("../places/folder.svg"), so they are copied once every source is written
-        alias_file = os.path.join(root, "ALIASES")
-        if os.path.exists(alias_file):
-            with open(alias_file, encoding="utf-8") as f:
-                for line in f:
-                    line = line.strip()
-                    if line and not line.startswith("#"):
-                        aliases.append((rel, *[s.strip() for s in line.split("->")]))
-    for rel, alias, target in aliases:
-        with open(os.path.normpath(os.path.join(out, rel, target)), encoding="utf-8") as f:
-            text = f.read()
-        if "-symbolic" in alias:
-            # symbolic means monochrome: lines and status badges, no duotone fill
-            text = re.sub(r'<[^>]*fill-opacity="0\.30"[^>]*/>\s*', "", text)
-        write(os.path.join(out, rel, alias), text)
-    # BREEZE: sources kept only for their -symbolic copies; the full-size icon is left to Breeze
-    for root, _, files in os.walk(src):
-        if "BREEZE" in files:
-            rel = os.path.relpath(root, src).replace(os.sep, "/")
-            with open(os.path.join(root, "BREEZE"), encoding="utf-8") as f:
-                for line in f:
-                    line = line.strip()
-                    if line and not line.startswith("#"):
-                        os.remove(os.path.join(out, rel, line))
-    # Light variant: place icons (the trash) also sit on the desktop, which keeps the dark wallpaper in
-    # both variants; a see-through fill there drew dark lines on a dark ground. Their soft fill is made
-    # opaque in the very colour it shows over a view (the accent at 0.30 over bg2), so Dolphin looks
-    # the same. Symbolic copies have no fill left to change.
-    if p["variant"] == "light":
-        solid = mix(c["bg2"], c["accent"], 0.30)
-        for ctx in ("places",):
-            d = os.path.join(out, "scalable", ctx)
-            for fname in sorted(os.listdir(d)) if os.path.isdir(d) else ():
-                if "-symbolic" in fname:
-                    continue
-                path = os.path.join(d, fname)
-                with open(path, encoding="utf-8") as f:
-                    text = f.read()
-                write(path, text.replace('fill="%s" fill-opacity="0.30"' % c["accent"], 'fill="%s"' % solid))
-    # window buttons drawn by apps themselves (Firefox, GTK header bars) ask the icon theme for these;
-    # they take the same glyphs as our Aurorae buttons (as filled outlines, see DECO_GLYPHS_FILLED), so every title bar has one set of buttons
-    # Aurorae draws them in `muted`; the icon loader repaints ColorScheme-Text in the text colour, so
-    # the glyph keeps that class and gets the opacity at which the text colour on the window colour
-    # reads as `muted` (Plasma's notification close button was full white next to muted title bars)
-    rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
-    fg_, mu_, bg_ = rgb(c["fg"]), rgb(c["muted"]), rgb(c["bg1"])
-    dim = round(sum((m - b) / (f - b) for f, m, b in zip(fg_, mu_, bg_)) / 3, 2)
-    for kind, icon in (("minimize", "window-minimize"), ("maximize", "window-maximize"),
-                       ("restore", "window-restore"), ("close", "window-close")):
-        svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">\n'
-               '<style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:%s;}</style>\n'
-               '<path class="ColorScheme-Text" transform="translate(2 2)" fill="currentColor" fill-opacity="%.2f" fill-rule="evenodd" d="%s"/>\n</svg>\n'
-               % (c["fg"], dim, DECO_GLYPHS_FILLED[kind]))
-        for suffix in ("", "-symbolic"):
-            write(os.path.join(out, "scalable/actions", icon + suffix + ".svg"), svg)
-    if "scalable/actions" not in dirs:
-        dirs.append("scalable/actions")
-    build_app_tiles(p, src, out, subst)
-    dirs.append("large/apps")
-    dirs.sort()   # large/ before scalable/: at 48 px and up the first directory that has the name wins
-    sections = [("Icon Theme", [
+    breeze = ["breeze-dark", "breeze"] if p["variant"] == "dark" else ["breeze"]
+    write(os.path.join(out, "index.theme"), ini([("Icon Theme", [
         ("Name", p["display_name"]), ("Comment", p["description"]),
-        ("Inherits", "breeze-dark,breeze,hicolor" if p["variant"] == "dark" else "breeze,hicolor"), ("Directories", ",".join(dirs)),
-        ("FollowsColorScheme", "true"), ("DesktopDefault", "48"), ("PanelDefault", "22"),
-    ])]
-    contexts = {"apps": "Applications", "places": "Places", "status": "Status", "actions": "Actions",
-                "devices": "Devices", "mimetypes": "MimeTypes", "categories": "Categories", "emblems": "Emblems"}
-    # anything else (preferences/) is Applications: KIconLoader skips a directory whose context it does not know
-    for d in dirs:
-        size_part, ctx = d.split("/", 1)
-        ctx_name = contexts.get(ctx.split("/")[0], "Applications")
-        if size_part == "large":
-            sections.append((d, [("Size", "64"), ("MinSize", "44"), ("MaxSize", "512"), ("Type", "Scalable"), ("Context", ctx_name)]))
-        elif size_part == "scalable":
-            sections.append((d, [("Size", "48"), ("MinSize", "8"), ("MaxSize", "512"), ("Type", "Scalable"), ("Context", ctx_name)]))
-        else:
-            sz = size_part
-            sections.append((d, [("Size", sz), ("Type", "Fixed"), ("Context", ctx_name)]))
-    write(os.path.join(out, "index.theme"), ini(sections))
+        ("Inherits", ",".join(["my-kde-symbolic"] + p["yaru"] + breeze + ["hicolor"])),
+        ("Directories", "scalable/apps"), ("FollowsColorScheme", "true"), ("DesktopDefault", "48"), ("PanelDefault", "22"),
+    ]), ("scalable/apps", [("Size", "48"), ("MinSize", "8"), ("MaxSize", "512"), ("Type", "Scalable"),
+                           ("Context", "Applications")])]))
+    # KIconTheme takes a theme with no directory on disk for an invalid one and never reads its
+    # Inherits (every icon went blank): one empty folder keeps it valid
+    os.makedirs(os.path.join(out, "scalable", "apps"), exist_ok=True)
+    for f in os.listdir(os.path.join(SRC, "yaru")):
+        if f.endswith(".py"):   # the package itself stays in src/yaru: install.sh unpacks it from there
+            shutil.copyfile(os.path.join(SRC, "yaru", f), os.path.join(BUILD, "icons", f))
 
 
 # --------------------------------------------------------------------------
@@ -1349,11 +1177,12 @@ def _tokens(p):
     c = p["colors"]
     tokens = {"{{%s}}" % k: v for k, v in c.items()}
     tokens.update({"{{name}}": p["name"], "{{display_name}}": p["display_name"], "{{family_name}}": p["family_name"], "{{family_id}}": p["family_id"], "{{version}}": p["version"],
-                   "{{lnf_id}}": p["lnf_id"], "{{description}}": p["description"],
+                   "{{lnf_id}}": p["lnf_id"], "{{description}}": p["description"], "{{accent_name}}": p["accent_name"],
                    "{{ui_font}}": p["fonts"]["ui"], "{{mono_font}}": p["fonts"]["mono"],
                    "{{panel_height}}": str(p["panel"]["height"]), "{{dock_height}}": str(p["panel"]["dock_height"]),
                    "{{author}}": p["author"]})
     tokens.update({"{{radius_%s}}" % k: str(v) for k, v in p["radius"].items() if k != "comment"})
+    tokens.update({"{{space_%s}}" % k: str(v) for k, v in p["space"].items() if k != "comment"})
     tokens.update({"{{state_%s}}" % k: str(v) for k, v in p["state"].items() if not k.endswith("comment")})
     return tokens
 
@@ -1389,7 +1218,7 @@ def palette_js():
     """Palette.js for the packages both variants share (the bar's widgets, the window switcher): one
     package id each, so they carry every variant's colours and pick by the lightness of the active
     theme's background (Kirigami.Theme.backgroundColor), switching live with the global theme."""
-    pals = {v: load_palette(v)["colors"] for v in VARIANTS}
+    pals = {v: load_palette(v)["colors"] for v in LIGHTNESS}
     lines = [".pragma library", "// generated by tools/build.py from palette/my-kde.json; do not edit", ""]
     for v, c in pals.items():
         lines.append("var %s = %s;" % (v, json.dumps(c, sort_keys=True)))
@@ -1430,17 +1259,24 @@ def build_dolphin(p):
     out = os.path.join(BUILD, "dolphin")
     mono = p["fonts"]["mono"]
     rows = [
-        # two panes, a path you can type into, the whole path in the title
-        ("dolphinrc", "General", "SplitView", "true", "false"),
+        # one pane until asked for (the toolbar's split button, F3; the user's pick, 2026-12-14), a
+        # path you can type into, the whole path in the title
+        ("dolphinrc", "General", "SplitView", "false", "false"),
         ("dolphinrc", "General", "EditableUrl", "true", "false"),
         ("dolphinrc", "General", "ShowFullPath", "true", "false"),
         ("dolphinrc", "General", "GlobalViewProps", "true", "true"),
+        # no "+" selection toggle on the item under the pointer (the user found it odd, 2026-12-14)
+        ("dolphinrc", "General", "ShowSelectionToggle", "false", "true"),
         # dense list rows in the monospace face
         ("dolphinrc", "DetailsMode", "UseSystemFont", "false", "true"),
         ("dolphinrc", "DetailsMode", "ViewFont", "%s,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" % mono, ""),
         ("dolphinrc", "DetailsMode", "IconSize", "16", ""),
         # with previews on, details draws at the preview size (48 by default), not the icon size
         ("dolphinrc", "DetailsMode", "PreviewSize", "16", ""),
+        # the list starts and ends on the line of the path bar and the status bar: Dolphin's own 20 px
+        # sides put the first column 33 px in from the places button (the user's report, 2026-12-14)
+        ("dolphinrc", "DetailsMode", "LeftPadding", "0", "20"),
+        ("dolphinrc", "DetailsMode", "RightPadding", "4", "20"),
         # git state on every file (dolphin-plugins)
         ("dolphinrc", "VersionControl", "enabledPlugins", "Git", ""),
         # folders leave the size column empty, as in a commander: an item count arrives after the
@@ -1474,15 +1310,35 @@ def build_union(p):
 
 
 def build_lookandfeel(p):
-    out = os.path.join(BUILD, "look-and-feel", p["lnf_id"])
-    _subst_tree(os.path.join(SRC, "look-and-feel"), out, p)
-    # System Settings shows these on the Global Theme page; without them it shows Breeze's. They are
-    # the README's screenshots (docs/screenshots), taken in the VM: one picture, two uses.
-    shots = os.path.join(ROOT, "docs", "screenshots")
-    previews = os.path.join(out, "contents", "previews")
-    os.makedirs(previews, exist_ok=True)
-    shutil.copyfile(os.path.join(shots, "%s-preview.png" % p["variant"]), os.path.join(previews, "preview.png"))
-    shutil.copyfile(os.path.join(shots, "%s.jpg" % p["variant"]), os.path.join(previews, "fullscreenpreview.jpg"))
+    """Two global themes per variant: the plain one and its Dock edition (2026-12-14, the user's pick:
+    forty in all). They differ only in id, name and layout script: choosing a Dock edition is what
+    adds the dock (the follower runs src/dock/add.js), choosing a plain one takes it away."""
+    for dock in (False, True):
+        q = dict(p)
+        if dock:
+            q["lnf_id"] = p["lnf_id"] + ".dock"
+            q["display_name"] = p["display_name"] + " Dock"
+            q["description"] = p["description"] + " With the dock at the bottom."
+        out = os.path.join(BUILD, "look-and-feel", q["lnf_id"])
+        _subst_tree(os.path.join(SRC, "look-and-feel"), out, q)
+        if dock:
+            # the layout System Settings applies when asked to ("Desktop and window layout"): the
+            # top bar, then the dock
+            layout = os.path.join(out, "contents", "layouts", "org.kde.plasma.desktop-layout.js")
+            add = os.path.join(SRC, "dock", "add.js")
+            with open(add, encoding="utf-8") as f:
+                extra = _subst(f.read(), q)
+            with open(layout, "a", encoding="utf-8", newline="\n") as f:
+                f.write("\n// the Dock edition: the dock too (src/dock/add.js)\n(function () {\n" + extra + "\n})();\n")
+        # System Settings shows these on the Global Theme page; without them it shows Breeze's. They
+        # are the README's screenshots (docs/screenshots), taken in the VM: one picture, two uses.
+        shots = os.path.join(ROOT, "docs", "screenshots")
+        previews = os.path.join(out, "contents", "previews")
+        os.makedirs(previews, exist_ok=True)
+        # the Dock edition's pictures show the dock (windows end above it): dark-dock.jpg
+        shot = p["variant"] + ("-dock" if dock else "")
+        shutil.copyfile(os.path.join(shots, "%s-preview.png" % shot), os.path.join(previews, "preview.png"))
+        shutil.copyfile(os.path.join(shots, "%s.jpg" % shot), os.path.join(previews, "fullscreenpreview.jpg"))
 
 
 def build_fonts(p):
@@ -1491,7 +1347,7 @@ def build_fonts(p):
     if os.path.isdir(src):
         copy_tree(src, dst)
     # Rendering for a dark screen at a fractional scale: greyscale anti-aliasing (no colour fringes
-    # on light-on-dark text) and slight hinting (keeps the shapes of Inter and Geist Mono, only
+    # on light-on-dark text) and slight hinting (keeps the shapes of Ubuntu Sans and Ubuntu Sans Mono, only
     # snaps heights). Written for fontconfig, so every toolkit renders the same.
     write(os.path.join(BUILD, "fonts", "60-%s.conf" % p["name"]), """<?xml version="1.0"?>
 <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
@@ -1514,14 +1370,14 @@ def build_fonts(p):
 #
 # One rounded window: title bar and body share the window colour, a 1 px outline (stronger on the
 # focused window) and a soft shadow that falls a little downwards. Aurorae draws the shadow from
-# the padding around the frame, so every piece carries its share of it. Buttons are line glyphs:
-# a dash, a rounded square and a cross, quiet until hovered.
+# the padding around the frame, so every piece carries its share of it. Buttons are Yaru's own glyphs
+# (src/yaru/glyphs.json), quiet until hovered.
 
 DECO = {
     "title": 34,        # title bar height
     "blur": 44,         # how far the shadow reaches past the shadow rectangle
     "drop": 16,         # the shadow rectangle sits this much lower than the window (a multiple of 4, see below)
-    "button_w": 36, "button_h": 26, "glyph": 12,
+    "button_w": 36, "button_h": 26,
     # side and bottom frame, in the window colour. The client area is square; inset by this much its
     # corner sits inside the rounded outline (needs > R(1 - 1/sqrt 2) + 1 px for the outline), so all
     # four corners read round without a compiled decoration.
@@ -1682,37 +1538,26 @@ def decoration_svg(p):
     return svg, (PL, PT, PR, PB)
 
 
-DECO_GLYPHS = {
-    "minimize": '<path d="M2.5 6h7"/>',
-    "maximize": '<rect x="2.5" y="2.5" width="7" height="7" rx="1.5"/>',
-    "restore": '<rect x="2.5" y="4" width="5.5" height="5.5" rx="1.25"/><path d="M4.5 2.5h3.5a1.5 1.5 0 0 1 1.5 1.5v3.5"/>',
-    "close": '<path d="M3 3l6 6M9 3l-6 6"/>',
-    "alldesktops": '<circle cx="6" cy="6" r="1.5"/><circle cx="6" cy="6" r="4"/>',
-    "keepabove": '<path d="M3 7.5L6 4.5l3 3"/>',
-    "keepbelow": '<path d="M3 4.5L6 7.5l3-3"/>',
-    "shade": '<path d="M2.5 4h7"/>',
-    "help": '<path d="M4.5 4.5a1.5 1.5 0 1 1 2 1.4c-.4.2-.5.5-.5.9v.4M6 9h.01"/>',
-}
+def _yaru_glyphs():
+    with open(os.path.join(SRC, "yaru", "glyphs.json"), encoding="utf-8") as f:
+        return json.load(f)["glyphs"]
 
-# The same glyphs as filled outlines (stroke 1.5, round caps, expanded by hand). GTK repaints symbolic
-# icons by forcing `fill` on every shape and ignores strokes, so icons that GTK apps and Firefox load
-# must be filled shapes; a stroked square turns solid and a stroked line disappears.
-DECO_GLYPHS_FILLED = {
-    "minimize": "M2.5 5.25h7a.75 .75 0 0 1 0 1.5h-7a.75 .75 0 0 1 0-1.5z",
-    "maximize": "M4 1.75h4a2.25 2.25 0 0 1 2.25 2.25v4A2.25 2.25 0 0 1 8 10.25H4A2.25 2.25 0 0 1 1.75 8V4A2.25 2.25 0 0 1 4 1.75z"
-                "M4 3.25a.75 .75 0 0 0-.75 .75v4c0 .41.34 .75 .75 .75h4c.41 0 .75-.34 .75-.75V4A.75 .75 0 0 0 8 3.25z",
-    "restore": "M3.75 3.25h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z"
-               "M3.75 4.75a.5 .5 0 0 0-.5 .5v3c0 .28.22 .5 .5 .5h3a.5 .5 0 0 0 .5-.5v-3a.5 .5 0 0 0-.5-.5z"
-               "M4.5 1.75h3.5a2.25 2.25 0 0 1 2.25 2.25v3.5a.75 .75 0 0 1-1.5 0V4a.75 .75 0 0 0-.75-.75H4.5a.75 .75 0 0 1 0-1.5z",
-    "close": "M2.47 2.47a.75 .75 0 0 1 1.06 0L6 4.94l2.47-2.47a.75 .75 0 1 1 1.06 1.06L7.06 6l2.47 2.47a.75 .75 0 1 1-1.06 1.06"
-             "L6 7.06 3.53 9.53a.75 .75 0 0 1-1.06-1.06L4.94 6 2.47 3.53a.75 .75 0 0 1 0-1.06z",
-}
+
+# Yaru's window and title bar glyphs (src/yaru/glyphs.json), on a 16 x 16 grid
+YARU_GLYPHS = _yaru_glyphs()
+
+
+def yaru_glyph(kind, ink):
+    """One of Yaru's glyphs as SVG shapes, filled with ink."""
+    return "".join('<path d="%s" fill="%s"%s%s/>' % (
+        q["d"], ink, ' fill-opacity="%g"' % q["opacity"] if "opacity" in q else "",
+        ' fill-rule="%s"' % q["rule"] if "rule" in q else "") for q in YARU_GLYPHS[kind]["paths"])
 
 
 def button_svg(kind, p):
     c = p["colors"]
-    w, h, g = DECO["button_w"], DECO["button_h"], DECO["glyph"]
-    gx, gy = (w - g) / 2, (h - g) / 2
+    w, h = DECO["button_w"], DECO["button_h"]
+    gx, gy = (w - 16) / 2, (h - 16) / 2
     # One hover, like every button in the theme (option B of the window button canvas, 2026-12-13): a
     # muted glyph; under the pointer a rounded rectangle in the hover fill and the glyph in the text
     # colour. Close is no different: a red or pink close read as heavy (the user, 2026-12-13).
@@ -1735,8 +1580,8 @@ def button_svg(kind, p):
     for i, (state, ink, back) in enumerate(states):
         ox = i * (w + 10)
         parts.append('<g id="%s-center" transform="translate(%d 0)"><rect width="%d" height="%d" fill="none"/>%s'
-                     '<g transform="translate(%g %g)" fill="none" stroke="%s" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">%s</g></g>'
-                     % (state, ox, w, h, back, gx, gy, ink, DECO_GLYPHS[kind]))
+                     '<g transform="translate(%g %g)">%s</g></g>'
+                     % (state, ox, w, h, back, gx, gy, yaru_glyph(kind, ink)))
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">\n%s\n</svg>\n'
             % (len(states) * (w + 10), h, "\n".join(parts)))
 
@@ -1749,7 +1594,7 @@ def build_aurorae(p):
         shutil.rmtree(out)
     svg, (pl, pt, pr, pb) = decoration_svg(p)
     write(os.path.join(out, "decoration.svg"), svg)
-    for kind in DECO_GLYPHS:
+    for kind in YARU_GLYPHS:
         write(os.path.join(out, kind + ".svg"), button_svg(kind, p))
     t, bw, bh, fr = DECO["title"], DECO["button_w"], DECO["button_h"], DECO["frame"]
     if fr <= p["radius"]["window"] * (1 - 0.5 ** 0.5) + 1:
@@ -1760,9 +1605,13 @@ def build_aurorae(p):
                      ("TitleAlignment", "Center"), ("TitleVerticalAlignment", "Center"),
                      ("Animation", "120"), ("DecorationPosition", "0"), ("Shadow", "true")]),
         ("Layout", [("BorderLeft", str(fr)), ("BorderRight", str(fr)), ("BorderBottom", str(fr)), ("BorderTop", "0"),
-                    ("TitleEdgeTop", "0"), ("TitleEdgeBottom", "0"), ("TitleEdgeLeft", "14"), ("TitleEdgeRight", "8"),
+                    ("TitleEdgeTop", "0"), ("TitleEdgeBottom", "0"), ("TitleEdgeLeft", "14"),
+                    # the close glyph ends on the window's content line with the toolbar's last icon, 2 px
+                    # in (docs/DESIGN.md, Alignment); its hover box ends on the frame's inner edge, so it
+                    # never touches the window's outline (2 put it flush with the rounded corner)
+                    ("TitleEdgeRight", "4"),
                     ("TitleEdgeTopMaximized", "0"), ("TitleEdgeBottomMaximized", "0"),
-                    ("TitleEdgeLeftMaximized", "14"), ("TitleEdgeRightMaximized", "8"),
+                    ("TitleEdgeLeftMaximized", "14"), ("TitleEdgeRightMaximized", "4"),
                     ("TitleBorderLeft", "10"), ("TitleBorderRight", "10"), ("TitleHeight", str(t)),
                     ("ButtonWidth", str(bw)), ("ButtonHeight", str(bh)), ("ButtonSpacing", "2"),
                     ("ButtonMarginTop", str((t - bh) // 2)), ("ButtonMarginTopMaximized", str((t - bh) // 2)),
@@ -1979,7 +1828,7 @@ def build_vscode(p):
         pv = load_palette(v)
         fname = "themes/%s.json" % pv["name"]
         write(os.path.join(ext, fname), json.dumps(vscode_theme(pv), indent=2) + "\n")
-        themes.append({"label": pv["display_name"], "uiTheme": "vs-dark" if v == "dark" else "vs",
+        themes.append({"label": pv["display_name"], "uiTheme": "vs-dark" if pv["variant"] == "dark" else "vs",
                        "path": "./" + fname})
     desc = "The my-kde palette for VS Code: Ion (dark) and Ion Mist (light), the same colours as the desktop."
     package = {
@@ -2185,7 +2034,6 @@ JB_BUTTON_STATES = ("", "Hover", "Pressed", "Inactive")
 
 def jetbrains_button_svg(kind, state, p):
     c = p["colors"]
-    g = DECO["glyph"]
     st = p["state"]
     back, ink = None, c["muted"]
     if state in ("Hover", "Pressed"):
@@ -2194,8 +2042,7 @@ def jetbrains_button_svg(kind, state, p):
         ink = c["faint"]
     circle = '<rect width="20" height="20" rx="%d" %s/>' % (p["radius"]["control"], back) if back else ""
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">%s'
-            '<g transform="translate(%g %g)" fill="none" stroke="%s" stroke-width="1.5" stroke-linecap="round" '
-            'stroke-linejoin="round">%s</g></svg>\n' % (circle, (20 - g) / 2, (20 - g) / 2, ink, DECO_GLYPHS[kind]))
+            '<g transform="translate(2 2)">%s</g></svg>\n' % (circle, yaru_glyph(kind, ink)))
 
 
 def jetbrains_button_icons(p):

@@ -1,7 +1,7 @@
 /*
  * my-kde window switcher (Alt+Tab): live previews of the windows in a row, wrapping
  * to more rows when there are many. The chosen one is ringed in the accent over the
- * selection tint; under each preview a line glyph for the kind of app and its title.
+ * selection tint; under each preview the app's icon and its title.
  */
 import QtQuick
 import QtQuick.Layouts
@@ -10,7 +10,6 @@ import org.kde.plasma.components as PC3
 import org.kde.kwin as KWin
 import org.kde.kirigami as Kirigami
 import "Palette.js" as Pal
-import "AppGlyph.js" as AppGlyph
 
 KWin.TabBoxSwitcher {
     id: tabBox
@@ -79,7 +78,7 @@ KWin.TabBoxSwitcher {
                             anchors.margins: main.pad / 2
                             radius: {{radius_window}}
                             visible: cell.current
-                            color: Pal.c("selection", Kirigami.Theme.backgroundColor)
+                            color: Kirigami.Theme.highlightColor
                             opacity: 0.55
                         }
                         Rectangle {
@@ -121,9 +120,7 @@ KWin.TabBoxSwitcher {
                                 Kirigami.Icon {
                                     Layout.preferredWidth: 14
                                     Layout.preferredHeight: 14
-                                    source: Qt.resolvedUrl(AppGlyph.glyphForTitle(cell.model.caption))
-                                    isMask: true
-                                    color: cell.current ? Kirigami.Theme.textColor : Pal.c("muted", Kirigami.Theme.backgroundColor)
+                                    source: cell.model.icon
                                 }
                                 PC3.Label {
                                     Layout.fillWidth: true

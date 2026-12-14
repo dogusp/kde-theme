@@ -7,8 +7,10 @@
 #   ./install.sh --no-apply         install files, do not change the active theme
 #   ./install.sh --light            switch to the light variant (--dark back); remembered, so a plain
 #                                   ./install.sh keeps the variant last chosen
+#   ./install.sh --accent=blue      switch to one of Ubuntu's accent colours (orange, blue, magenta,
+#                                   olive, prussiangreen, purple, red, sage, wartybrown, yellow); remembered
 #   ./install.sh --layout           also replace the panel layout (backs up the old one)
-#   ./install.sh --dock             add the dock: a floating bar of apps, Downloads and the trash at
+#   ./install.sh --dock             the Dock edition (as in System Settings): a floating bar of apps, Downloads and the trash at
 #                                   the bottom, next to your panels (--no-dock takes it away)
 #   ./install.sh --system           also theme the login screen (asks for sudo once)
 #   ./install.sh --uninstall        remove what was installed, restore previous settings
@@ -40,11 +42,13 @@ DRY_RUN=0
 APPLY=1
 LAYOUT=0
 DOCK=""         # add | remove | empty: leave the dock as it is
+EDITION=""      # dock | empty: which global theme of the variant (the Dock edition or the plain one)
 SYSTEM=0
 UNINSTALL=0
 DOCTOR=0
 RESTART_SHELL=0   # set when widget code or the application style changed: the shell loads them only at start
 VARIANT=""      # dark | light; empty: the one last applied (STATE/variant), else dark
+ACCENT=""       # one of Ubuntu's accents; empty: the one last applied (STATE/accent), else the default
 WANTED=()
 
 # ------------------------------------------------------------------ output
@@ -76,7 +80,7 @@ run() {
 
 # ------------------------------------------------------------------ args
 
-usage() { sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; }
 
 for arg in "$@"; do
     case "$arg" in
@@ -90,6 +94,7 @@ for arg in "$@"; do
         --doctor)    DOCTOR=1 ;;
         --light)     VARIANT=light ;;
         --dark)      VARIANT=dark ;;
+        --accent=*)  ACCENT="${arg#--accent=}" ;;
         --list)      printf '%s\n' "${ALL_COMPONENTS[@]}"; exit 0 ;;
         -h|--help)   usage; exit 0 ;;
         -*)          die "unknown option: $arg (see --help)" ;;
@@ -131,17 +136,34 @@ preflight() {
     touch "$MANIFEST" "$BACKUP"
     [[ -n "$VARIANT" ]] || VARIANT="$(cat "$STATE/variant" 2>/dev/null || echo dark)"
     [[ "$VARIANT" == dark || "$VARIANT" == light ]] || die "unknown variant in $STATE/variant: $VARIANT"
-    if [[ "$VARIANT" == dark ]]; then PKG="$NAME"; LNF_PKG="$LNF_ID"
-    else PKG="$NAME-$VARIANT"; LNF_PKG="$LNF_ID.$VARIANT"; fi
-    step "variant: $VARIANT"
+    [[ -n "$ACCENT" ]] || ACCENT="$(cat "$STATE/accent" 2>/dev/null || echo "$DEFAULT_ACCENT")"
+    [[ " ${ACCENTS[*]} " == *" $ACCENT "* ]] || die "unknown accent: $ACCENT (one of: ${ACCENTS[*]})"
+    PKG="$(pkg_name "$VARIANT" "$ACCENT")"
+    # the dock goes with the edition: --dock / --no-dock choose it, else the one last chosen
+    case "$DOCK" in
+        add) EDITION=dock ;; remove) EDITION="" ;;
+        *) EDITION="$(cat "$STATE/edition" 2>/dev/null || true)" ;;
+    esac
+    LNF_PKG="$(lnf_name "$VARIANT" "$ACCENT" "$EDITION")"
+    step "variant: $VARIANT, accent: $ACCENT${EDITION:+, with the dock}"
 }
 
-# Both variants' packages are installed (System Settings > Global Theme switches between them);
-# the chosen one ($PKG, $LNF_PKG) is applied. Konsole, Kate and the application style follow the
-# variant chosen here.
+# Every variant's packages are installed, each of Ubuntu's accents in dark and light (System
+# Settings > Global Theme switches between them); the chosen one ($PKG, $LNF_PKG) is applied.
+# Konsole, Kate and the application style follow the variant chosen here. The default accent keeps
+# the bare names (my-kde, my-kde-light), the others add theirs (my-kde-blue, my-kde-light-blue).
+mapfile -t ACCENTS < <(python3 -c 'import json, sys
+a = json.load(open(sys.argv[1], encoding="utf-8"))["accents"]
+print(a["default"]); [print(x) for x in a["colors"] if x != a["default"]]' "$REPO/palette/my-kde.json")
+DEFAULT_ACCENT="${ACCENTS[0]}"
+pkg_name() { local n="$NAME"; [[ "$1" == light ]] && n+="-light"; [[ "$2" == "$DEFAULT_ACCENT" ]] || n+="-$2"; echo "$n"; }
+# a third argument "dock" names the Dock edition (org.mykde.desktop.light.orange.dock)
+lnf_name() { local n="$LNF_ID"; [[ "$1" == light ]] && n+=".light"; [[ "$2" == "$DEFAULT_ACCENT" ]] || n+=".$2"; [[ "${3-}" == dock ]] && n+=".dock"; echo "$n"; }
 PKG="$NAME"
 LNF_PKG="$LNF_ID"
-PKGS=("$NAME" "$NAME-light")
+PKGS=()
+for _a in "${ACCENTS[@]}"; do PKGS+=("$(pkg_name dark "$_a")" "$(pkg_name light "$_a")"); done
+all_lnf() { local a d; for a in "${ACCENTS[@]}"; do for d in "" dock; do lnf_name dark "$a" "$d"; lnf_name light "$a" "$d"; done; done; }
 
 # ------------------------------------------------------------------ files
 
@@ -252,9 +274,25 @@ c_colors() {
     fi
 }
 
+# Panel and tray icons are looked up in the Plasma style's icons/<file>.svg first, and a style
+# without the file falls back to Plasma's default style (Breeze's drawings) before the icon theme.
+# Our style holds an empty file for each of the default style's, so every one comes from the icon
+# theme: Yaru. The list is the installed Plasma's, read at install time.
 c_plasma() {
-    local v
-    for v in "${PKGS[@]}"; do install_tree "$BUILD/plasma-style/$v" "$DATA/plasma/desktoptheme/$v"; done
+    local v tmp f stubs=()
+    for f in /usr/share/plasma/desktoptheme/default/icons/*.svg*; do
+        [[ -e "$f" ]] && stubs+=("$(basename "${f%.svgz}" .svg)")
+    done
+    tmp="$(mktemp -d)"
+    for v in "${PKGS[@]}"; do
+        cp -r "$BUILD/plasma-style/$v" "$tmp/$v"
+        mkdir -p "$tmp/$v/icons"
+        for f in "${stubs[@]}"; do
+            printf '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"/>\n' > "$tmp/$v/icons/$f.svg"
+        done
+        install_tree "$tmp/$v" "$DATA/plasma/desktoptheme/$v"
+    done
+    rm -rf "$tmp"
     (( APPLY )) || return 0
     setcfg plasmarc Theme name "$PKG" >/dev/null
     if (( CHANGED )); then
@@ -264,6 +302,20 @@ c_plasma() {
         ok "applied"
     fi
     panel_float
+    desktop_markers
+}
+
+# No "+" selection marker on the desktop's icons under the pointer (Dolphin's twin is in dolphinrc).
+# The folder view keeps it per desktop; the previous values are saved once for --uninstall.
+desktop_markers() {
+    (( APPLY )) || return 0
+    local js out
+    js='var o=[];desktops().forEach(function(d){if(d.type!="org.kde.plasma.folder")return;d.currentConfigGroup=["General"];var v=d.readConfig("selectionMarkers",true);if(v===true||v=="true"){o.push(d.id);d.writeConfig("selectionMarkers",false);}});print(o.join(" "));'
+    if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<turn off desktop selection markers>"; return 0; fi
+    out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" 2>/dev/null || true)"
+    [[ -n "$out" ]] || return 0
+    [[ -e "$STATE/desktop-markers.orig" ]] || printf '%s\n' "$out" > "$STATE/desktop-markers.orig"
+    ok "no selection marker on desktop icons"
 }
 
 # The my-kde bar floats: a gap on the left, right and top, rounded, with a soft shadow. Applies to
@@ -399,9 +451,30 @@ c_appstyle() {
     if (( CHANGED )); then ok "applied (running applications switch over; restart one if it does not)"; fi
 }
 
+# Icons are Ubuntu's Yaru (26.04), from the package kept in src/yaru: its themes go to the user's
+# icons folder as they are, then the symbolic layer made from them (yaru.py), then each variant's
+# theme, an index.theme over the two.
 c_icons() {
-    local v
-    for v in "${PKGS[@]}"; do install_tree "$BUILD/icons/$v" "$DATA/icons/$v"; done
+    local v t yaru deb
+    deb="$(ls "$REPO"/src/yaru/yaru-theme-icon_*.deb)"
+    if (( DRY_RUN )); then
+        printf '%s      would unpack: %s%s\n' "$C_DIM" "${deb##*/}" "$C_OFF" >&2
+        for v in "${PKGS[@]}"; do install_tree "$BUILD/icons/$v" "$DATA/icons/$v"; done
+    else
+        yaru="$(python3 "$BUILD/icons/yaru.py" unpack "$deb" "$CACHE/$NAME")" || die "could not unpack ${deb##*/}"
+        for t in "$yaru"/Yaru*; do install_tree "$t" "$DATA/icons/${t##*/}"; done
+        local layer; layer="$(mktemp -d)"
+        python3 "$BUILD/icons/yaru.py" layer "$yaru" "$layer/my-kde-symbolic" >/dev/null || die "yaru.py layer failed"
+        install_tree "$layer/my-kde-symbolic" "$DATA/icons/my-kde-symbolic"
+        # each variant's theme: Ubuntu's drawing for KDE's own apps (Files for Dolphin, Settings),
+        # from that variant's Yaru, so it is in its accent
+        for v in "${PKGS[@]}"; do
+            cp -r "$BUILD/icons/$v" "$layer/$v"
+            python3 "$BUILD/icons/yaru.py" apps "$yaru" "$layer/$v" >/dev/null || die "yaru.py apps failed for $v"
+            install_tree "$layer/$v" "$DATA/icons/$v"
+        done
+        rm -rf "$layer"
+    fi
     (( APPLY )) || return 0
     # the desktop's folder view keeps icons it has drawn until the shell restarts (seen with the file
     # type icons): a changed icon set restarts it once, at the end
@@ -412,6 +485,9 @@ c_icons() {
         local before; before="$(kreadconfig6 --file kdeglobals --group Icons --key Theme || true)"
         setcfg kdeglobals Icons Theme "$PKG" >/dev/null
         if (( CHANGED )) || [[ "$before" != "$PKG" ]]; then run "$changer" "$PKG" >/dev/null 2>&1 || true; ok "applied"; fi
+        # another variant is another Yaru (Yaru-blue's folders, not Yaru's): the shell keeps every
+        # icon it has drawn (the dock, the desktop) until it restarts, so it restarts once
+        if [[ -n "$before" && "$before" != "$PKG" ]]; then RESTART_SHELL=1; fi
     else
         setcfg kdeglobals Icons Theme "$PKG"
     fi
@@ -433,13 +509,13 @@ c_konsole() {
     # tabs: the open one takes the terminal's colour (new windows pick this up)
     setcfg konsolerc TabBar TabBarUseUserStyleSheet "true" "false"
     setcfg konsolerc TabBar TabBarUserStyleSheetFile "file://$DATA/konsole/$PKG-tabs.css"
-    # open terminals too, where a session uses our other variant's profile
-    local other=$NAME svc ses
-    [[ "$PKG" == "$NAME" ]] && other="$NAME-light"
+    # open terminals too, where a session uses another of our variants' profiles
+    local svc ses prof
     # no Konsole running (a fresh login) is normal: grep finding nothing must not fail the step
     for svc in $("$QDBUS" 2>/dev/null | grep -o 'org\.kde\.konsole-[0-9]*' || true); do
         for ses in $("$QDBUS" "$svc" 2>/dev/null | grep '^/Sessions/' || true); do
-            [[ "$("$QDBUS" "$svc" "$ses" org.kde.konsole.Session.profile 2>/dev/null)" == "$other" ]] || continue
+            prof="$("$QDBUS" "$svc" "$ses" org.kde.konsole.Session.profile 2>/dev/null || true)"
+            [[ " ${PKGS[*]} " == *" $prof "* && "$prof" != "$PKG" ]] || continue
             run "$QDBUS" "$svc" "$ses" org.kde.konsole.Session.setProfile "$PKG" >/dev/null 2>&1 || true
         done
     done
@@ -538,7 +614,7 @@ c_jetbrains() {
         [[ "$how" == write ]] && step "write      ${path/#$HOME/\~}"
         record "$path"
     done < <(python3 "$BUILD/jetbrains/jetbrains.py" apply "$STATE" "$BUILD/jetbrains/$NAME-theme.jar" \
-                 "$NAME" "$NAME-light" "$VARIANT" "$(shown_name "$PKG")")
+                 "$(pkg_name dark "$ACCENT")" "$(pkg_name light "$ACCENT")" "$VARIANT" "$(shown_name "$PKG")")
     # the native launcher (bin/pycharm, bin/rustrover...) runs the JVM in its own process
     if pgrep -f '/bin/(pycharm|rustrover|idea|clion|goland|webstorm|phpstorm|rubymine|rider|datagrip|dataspell)( |$)|com\.intellij\.idea\.Main' >/dev/null 2>&1; then
         warn "a JetBrains IDE is running: restart it to load the theme (it follows dark/light by itself after that)"
@@ -637,7 +713,7 @@ c_dolphin() {
 
 c_lookandfeel() {
     local id pkg dst
-    for id in "$LNF_ID" "$LNF_ID.light"; do
+    for id in $(all_lnf); do
         pkg="$BUILD/look-and-feel/$id" dst="$DATA/plasma/look-and-feel/$id"
         if [[ -e "$dst" ]] && diff -rq "$pkg" "$dst" >/dev/null 2>&1; then
             step "unchanged  $id"
@@ -661,14 +737,17 @@ c_follow() {
     cp -r "$BUILD/follow" "$stage/follow"
     rm -f "$stage/follow/my-kde-follow.path" "$stage/follow/my-kde-follow.service"
     cp "$BUILD/names.tsv" "$stage/follow/names.tsv"
+    # a Dock edition chosen in System Settings adds the dock, a plain one removes it
+    cp "$BUILD/dock/add.js" "$stage/follow/dock-add.js"
+    cp "$BUILD/dock/remove.js" "$stage/follow/dock-remove.js"
     install_tree "$stage/follow" "$DATA/$NAME/follow"
     rm -rf "$stage"
     install_tree "$BUILD/follow/my-kde-follow.path" "$UNITS/my-kde-follow.path"
     install_tree "$BUILD/follow/my-kde-follow.service" "$UNITS/my-kde-follow.service"
     (( APPLY )) || return 0
-    # Plasma's own light/dark switch goes between our two packages
-    setcfg kdeglobals KDE DefaultDarkLookAndFeel "$LNF_ID"
-    setcfg kdeglobals KDE DefaultLightLookAndFeel "$LNF_ID.light"
+    # Plasma's own light/dark switch goes between the dark and light packages of the chosen accent
+    setcfg kdeglobals KDE DefaultDarkLookAndFeel "$(lnf_name dark "$ACCENT" "$EDITION")"
+    setcfg kdeglobals KDE DefaultLightLookAndFeel "$(lnf_name light "$ACCENT" "$EDITION")"
     run systemctl --user daemon-reload
     run systemctl --user enable my-kde-follow.path >/dev/null 2>&1
 }
@@ -677,6 +756,9 @@ c_settings() {
     # small behaviour settings that belong to the look
     (( APPLY )) || return 0
     setcfg kdeglobals KDE AnimationDurationFactor "0.8"
+    # no spinning circle over a dock icon while its app starts (the user found it odd on Yaru's
+    # rectangular icons, 2026-12-14): the task manager shows no launch entry, the pointer still waits
+    setcfg klaunchrc FeedbackStyle TaskbarButton "false" "true"
     setcfg kwinrc Plugins blurEnabled "true"
     setcfg kwinrc Plugins contrastEnabled "true"
     setcfg kwinrc Effect-blur BlurStrength "10"
@@ -844,13 +926,13 @@ uninstall() {
     scheme="$(kreadconfig6 --file kdeglobals --group General --key ColorScheme || true)"
     [[ -n "$scheme" ]] || { scheme="$(default_color_scheme)"; unset=1; }
     style="$(kreadconfig6 --file plasmarc --group Theme --key name || true)"
-    if [[ -n "$scheme" && "$scheme" != "$NAME" && "$scheme" != "$NAME-light" ]]; then
+    if [[ -n "$scheme" && " ${PKGS[*]} " != *" $scheme "* ]]; then
         step "colour scheme back to $scheme"
         apply_scheme "$scheme" || true
         # it was the default before, keep it the default (the colours copied in are the same)
         (( unset )) && run kwriteconfig6 --notify --file kdeglobals --group General --key ColorScheme --delete
     fi
-    [[ -n "$style" && "$style" != "$NAME" && "$style" != "$NAME-light" ]] && run plasma-apply-desktoptheme "$style" >/dev/null 2>&1 || true
+    [[ -n "$style" && " ${PKGS[*]} " != *" $style "* ]] && run plasma-apply-desktoptheme "$style" >/dev/null 2>&1 || true
     if [[ -d "$STATE/kdedefaults.orig" ]]; then
         step "look-and-feel defaults back"
         run rm -rf "$CONF/kdedefaults"
@@ -925,6 +1007,14 @@ uninstall() {
             js+="var p=panelById(${pair%%=*});if(p)p.floating=$([[ ${pair#*=} == 1 ]] && echo true || echo false);"
         done
         (( DRY_RUN )) || sleep 2
+        run "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" >/dev/null 2>&1 || true
+    fi
+    # the desktop's selection markers, where we turned them off
+    if [[ -s "$STATE/desktop-markers.orig" ]]; then
+        local d js=""
+        for d in $(cat "$STATE/desktop-markers.orig"); do
+            js+="desktops().forEach(function(x){if(x.id==$d){x.currentConfigGroup=[\"General\"];x.writeConfig(\"selectionMarkers\",true);}});"
+        done
         run "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" >/dev/null 2>&1 || true
     fi
     # desktops the layout added: remove the last ones (their windows move to the others)
@@ -1081,6 +1171,10 @@ system_install() {
     mkdir -p "$stage/share"
     # what goes to /usr/local/share, relative paths
     local rels=("plasma/desktoptheme/$PKG" "fonts/$NAME" "color-schemes/$PKG.colors" "icons/$PKG")
+    # the icon theme is an index over Yaru and the symbolic layer: they go too
+    for f in $(sed -n 's/^Inherits=//p' "$DATA/icons/$PKG/index.theme" | tr ',' ' '); do
+        [[ -d "$DATA/icons/$f" ]] && rels+=("icons/$f")
+    done
     [[ -d "$DATA/union/styles/$PKG" ]] && rels+=("union/styles/$PKG")
     for f in "${rels[@]}"; do
         mkdir -p "$(dirname "$stage/share/$f")"
@@ -1175,18 +1269,11 @@ retire_cursors() {
 
 # ------------------------------------------------------------------ doctor
 
-# Breeze's icon names, one per line: a later --doctor compares them with the ones a Plasma or
-# Fedora update brings
-breeze_icon_names() {
-    find /usr/share/icons/breeze /usr/share/icons/breeze-dark -name '*.svg' -printf '%f\n' 2>/dev/null \
-        | sed 's/\.svg$//' | LC_ALL=C sort -u
-}
-
-# What the last install left behind for --doctor: the Plasma version and Breeze's icon names
+# What the last install left behind for --doctor: the Plasma version
 remember_versions() {
     (( DRY_RUN )) && return 0
     echo "$PLASMA_VER" > "$STATE/plasma-version"
-    breeze_icon_names > "$STATE/breeze-icons"
+    rm -f "$STATE/breeze-icons"   # kept by installs before 1.3.0, when the theme drew its own icons
 }
 
 # --doctor: after an update, what of the theme still holds. Reads only; every finding says
@@ -1248,7 +1335,7 @@ doctor() {
             off=1
         fi
     done
-    (( off )) || ok "colours, icons, Plasma style, decoration, application style and Alt+Tab are ours ($VARIANT)"
+    (( off )) || ok "colours, icons, Plasma style, decoration, application style and Alt+Tab are ours ($VARIANT, $ACCENT)"
 
     CURRENT="files"
     # installed copies against a fresh build: an install that did not finish, or a git pull without one
@@ -1261,13 +1348,15 @@ doctor() {
     done
     pairs+=("fonts/$NAME|$DATA/fonts/$NAME" "wallpaper/$NAME|$DATA/wallpapers/$NAME"
             "switcher/$NAME|$DATA/kwin/tabbox/$NAME")
-    for id in "$LNF_ID" "$LNF_ID.light"; do pairs+=("look-and-feel/$id|$DATA/plasma/look-and-feel/$id"); done
+    for id in $(all_lnf); do pairs+=("look-and-feel/$id|$DATA/plasma/look-and-feel/$id"); done
     for f in "$BUILD"/plasmoids/*/; do id="$(basename "$f")"; pairs+=("plasmoids/$id|$DATA/plasma/plasmoids/$id"); done
     local src dst
     for line in "${pairs[@]}"; do
         IFS='|' read -r src dst <<< "$line"
         if [[ ! -e "$dst" ]]; then missing+=("${dst/#$HOME/\~}")
-        elif ! diff -rq "$BUILD/$src" "$dst" >/dev/null 2>&1; then stale+=("${dst/#$HOME/\~}"); fi
+        # only what the build holds counts: install adds files of its own to some (the Plasma
+        # style's empty icon files, Yaru's app icons in the icon themes)
+        elif diff -rq "$BUILD/$src" "$dst" 2>&1 | grep -qv "^Only in $dst"; then stale+=("${dst/#$HOME/\~}"); fi
     done
     while IFS= read -r f; do
         [[ -z "$f" || -e "$f" ]] && continue
@@ -1284,6 +1373,8 @@ doctor() {
     if [[ -d "$breeze" ]]; then
         while IFS= read -r f; do
             [[ -e "$ours/$f.svg" || -e "$ours/$f.svgz" ]] && continue
+            # icons/*: c_plasma puts an empty file in the installed style for each of Breeze's
+            [[ -e "$DATA/plasma/desktoptheme/$NAME/$f.svg" ]] && continue
             grep -qxF "$f" "$REPO/src/doctor/breeze-style-unshipped.txt" && continue
             new+=("$f")
         done < <(cd "$breeze" && find . -name '*.svg*' | sed 's|^\./||; s/\.svgz\{0,1\}$//' | LC_ALL=C sort -u)
@@ -1295,24 +1386,15 @@ doctor() {
     fi
 
     CURRENT="icons"
-    if [[ -s "$STATE/breeze-icons" ]]; then
-        local added; added="$(LC_ALL=C comm -13 "$STATE/breeze-icons" <(breeze_icon_names))"
-        local lacking=() n
-        while IFS= read -r n; do
-            [[ -z "$n" ]] && continue
-            [[ -n "$(find "$BUILD/icons/$NAME" -name "$n.svg" -print -quit)" ]] || lacking+=("$n")
-        done <<< "$added"
-        if (( ${#lacking[@]} )); then
-            warn "Breeze has ${#lacking[@]} icon(s) new since the last install that we do not draw; they show in Breeze where used:"
-            printf '      %s\n' "${lacking[@]:0:40}" >&2
-            (( ${#lacking[@]} > 40 )) && printf '      ... and %d more\n' $(( ${#lacking[@]} - 40 )) >&2
-            DOC_ISSUES=$((DOC_ISSUES + 1))
-        else
-            ok "no new Breeze icons since the last install"
-        fi
-    else
-        step "no icon list from an install yet: ./install.sh records Breeze's, later runs compare"
-    fi
+    # Yaru and the layer are what every icon comes from; a variant's theme names them in Inherits
+    off=0
+    local t
+    for t in $(sed -n 's/^Inherits=//p' "$DATA/icons/$PKG/index.theme" 2>/dev/null | tr ',' ' '); do
+        [[ "$t" == breeze* || "$t" == hicolor ]] && continue
+        [[ -e "$DATA/icons/$t/index.theme" ]] || { doc_bad "icon theme $t is missing: ./install.sh icons"; off=1; }
+    done
+    [[ -e "$DATA/icons/$PKG/index.theme" ]] || { doc_bad "icon theme $PKG is missing: ./install.sh icons"; off=1; }
+    (( off )) || ok "Yaru and its symbolic layer are in place"
 
     CURRENT="fonts"
     local fam fams; fams="$(fc-list : family 2>/dev/null)"
@@ -1321,7 +1403,7 @@ doctor() {
                "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["fonts"]["mono"])' "$REPO/palette/my-kde.json")"; do
         grep -qxF "$fam" <<< "$fams" || { doc_bad "font $fam is not found by fontconfig: ./install.sh fonts"; off=1; }
     done
-    (( off )) || ok "Inter and Geist Mono are found"
+    (( off )) || ok "Ubuntu Sans and Ubuntu Sans Mono are found"
 
     CURRENT="follow"
     if [[ -e "$CONF/systemd/user/my-kde-follow.path" ]]; then
@@ -1380,7 +1462,7 @@ for c in "${WANTED[@]}"; do
     CHANGED=0
     "c_$c"
 done
-(( APPLY && ! DRY_RUN )) && echo "$VARIANT" > "$STATE/variant"
+(( APPLY && ! DRY_RUN )) && { echo "$VARIANT" > "$STATE/variant"; echo "$ACCENT" > "$STATE/accent"; echo "$EDITION" > "$STATE/edition"; }
 remember_versions
 if [[ -e "$CONF/systemd/user/my-kde-follow.path" ]] && (( ! DRY_RUN )); then
     systemctl --user start my-kde-follow.path >/dev/null 2>&1 || warn "the follower did not start (systemctl --user start my-kde-follow.path)"

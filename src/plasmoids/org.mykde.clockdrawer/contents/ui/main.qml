@@ -15,7 +15,6 @@ import org.kde.plasma.components as PC3
 import org.kde.kirigami as Kirigami
 import "Palette.js" as Pal
 import org.kde.taskmanager as TaskManager
-import "AppGlyph.js" as AppGlyph
 import org.kde.plasma.workspace.calendar as PlasmaCalendar
 
 PlasmoidItem {
@@ -292,7 +291,7 @@ PlasmoidItem {
                         Rectangle {
                             anchors.fill: parent
                             radius: {{radius_control}}
-                            color: slot.isApp ? Pal.c("selection", Kirigami.Theme.backgroundColor)
+                            color: slot.isApp ? Kirigami.Theme.highlightColor
                                  : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, Pal.state.hover)
                             opacity: slot.isApp ? 0.55 : (slot.isCurrent ? 1 : 0)
                         }
@@ -310,9 +309,7 @@ PlasmoidItem {
                             anchors.centerIn: parent
                             width: 20
                             height: 20
-                            source: Qt.resolvedUrl(AppGlyph.glyph(slot.model.AppId, slot.model.AppName))
-                            isMask: true
-                            color: slot.isLauncher ? Pal.c("muted", Kirigami.Theme.backgroundColor) : Kirigami.Theme.textColor
+                            source: slot.model.decoration   // the app's own icon, from the icon theme
                         }
 
                         // running: a short faint bar; active: a longer accent one; pinned only: none

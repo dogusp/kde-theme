@@ -6,17 +6,24 @@
 A developer-friendly KDE Plasma 6 theme, written end to end in this repo for long days at the screen:
 colours, Plasma style, window decoration, application style, icons, terminal, editors and IDEs (Kate,
 VS Code, JetBrains IDEs), wallpaper, fonts and the top bar widgets all come from one palette
-(`palette/my-kde.json`). No store downloads, no Kvantum, no third-party widgets.
+(`palette/my-kde.json`). Icons and fonts are Ubuntu's own: the Yaru icon theme and Ubuntu Sans from
+Ubuntu 26.04, kept in the repository as Ubuntu ships them. No store downloads, no Kvantum, no
+third-party widgets.
 
 Made for development work: syntax colours shared by Kate, VS Code and JetBrains IDEs, Dolphin set up
-as a two-pane commander with Midnight Commander keys, Konsole in the same colours, Geist Mono for code.
+as a two-pane commander with Midnight Commander keys, Konsole in the same colours, Ubuntu Sans Mono for code.
 Tested with PyCharm 2026.3, RustRover 2026.3 and VS Code 1.150 on Fedora 45.
 
-Target: Fedora 45 KDE Plasma Edition (Plasma 6.8, Wayland). Dark, with a light variant (`--light`).
+Target: Fedora 45 KDE Plasma Edition (Plasma 6.8, Wayland). Every one of Ubuntu's ten accent colours
+(orange, Ubuntu's default, blue, magenta, olive, prussiangreen, purple, red, sage, wartybrown,
+yellow) comes as a theme of its own, dark and light: twenty in System Settings › Global Theme, all
+installed, each with a Dock edition beside it (forty in all) that also puts the dock at the bottom. The first install applies dark blue (the closest to the theme's first accent); pick another there, or with `--accent=` and
+`--light`.
 
-| Dark, "Ion" | Light, "Ion Mist" |
+| Dark | Light |
 | --- | --- |
 | ![my-kde, dark](docs/screenshots/dark.jpg) | ![my-kde, light](docs/screenshots/light.jpg) |
+| ![my-kde, dark, with the dock](docs/screenshots/dark-dock.jpg) | ![my-kde, light, with the dock](docs/screenshots/light-dock.jpg) |
 
 ## Install and update
 
@@ -34,9 +41,10 @@ cd kde-theme
 | `./install.sh colors konsole` | only the named components (`--list` shows them) |
 | `./install.sh --dry-run` | print what would be written and run, change nothing |
 | `./install.sh --no-apply` | install files only, keep the active theme |
-| `./install.sh --light` / `--dark` | switch variant; remembered, so a plain `./install.sh` keeps it. Both are installed, so System Settings › Global Theme (or Plasma's light/dark switch) switches everything too: the follower applies what that page cannot (application style, Konsole, Kate, VS Code); JetBrains IDEs follow by themselves |
+| `./install.sh --accent=blue` | switch accent (one of the ten above); remembered like the variant |
+| `./install.sh --light` / `--dark` | switch variant; remembered, so a plain `./install.sh` keeps it. Every variant is installed, so System Settings › Global Theme (or Plasma's light/dark switch) switches everything too: the follower applies what that page cannot (application style, Konsole, Kate, VS Code); JetBrains IDEs follow by themselves |
 | `./install.sh --layout` | also apply the top bar layout |
-| `./install.sh --dock` / `--no-dock` | add or remove the dock: a floating, centred panel at the bottom with pinned and open apps, a separator, Downloads and the trash, next to your panels (none of them is touched). It hides while a window covers it and comes back at the bottom edge. Right-click it, *Show Panel Configuration*, for its size, hiding and position. Downloads opens newest first as a grid with previews or as a list (the two buttons in its header); the trash opens in Dolphin and empties from its right-click menu |
+| `./install.sh --dock` / `--no-dock` | switch to the Dock edition of the theme or back (each colour has one in System Settings › Global Theme, "My KDE Dark Blue Dock"; picking it there does the same). The dock is a floating, centred panel at the bottom with pinned and open apps (Dolphin, Konsole, VS Code if installed, System Settings at first), a separator, Downloads and the trash, next to your panels (none of them is touched). It hides while a window covers it and comes back at the bottom edge. Right-click it, *Show Panel Configuration*, for its size, hiding and position. Downloads opens newest first as a grid with previews or as a list (the two buttons in its header); the trash opens in Dolphin and empties from its right-click menu |
 | `./install.sh --system` | also theme the login screen (asks for `sudo`; see below) |
 | `./install.sh --doctor` | after a Fedora or Plasma update: what of the theme still holds, and what to run; changes nothing |
 | `./install.sh --uninstall` | remove everything installed, restore previous settings and panels |
@@ -77,12 +85,12 @@ When a window is maximised the bar docks flush to the edge.
 
 | Component | Source | Installs to |
 | --- | --- | --- |
-| fonts (Inter, Geist Mono, OFL) | `src/fonts/` | `~/.local/share/fonts/my-kde/` |
+| fonts (Ubuntu Sans, Ubuntu Sans Mono; Ubuntu Font Licence) | `src/fonts/` | `~/.local/share/fonts/my-kde/` |
 | colors | generated | `~/.local/share/color-schemes/my-kde.colors` |
 | plasma (panel, popups, tooltips) | generated | `~/.local/share/plasma/desktoptheme/my-kde/` |
-| decoration (Aurorae: rounded outline, shadow, line buttons) | generated | `~/.local/share/aurorae/themes/my-kde/` |
+| decoration (Aurorae: rounded outline, shadow, Yaru's window glyphs) | generated | `~/.local/share/aurorae/themes/my-kde/` |
 | appstyle (application style, CSS for Union) | `src/union/` | `~/.local/share/union/styles/my-kde/`, and `~/.var/app/<id>/data/union/styles/` for KDE Flatpaks |
-| icons (duotone line icons for KDE apps, settings, places and actions; inherits Breeze) | `src/icons/` | `~/.local/share/icons/my-kde/` |
+| icons (Ubuntu's Yaru 26.04, its accent themes, the `my-kde-symbolic` layer; one index theme per variant) | `src/yaru/` | `~/.local/share/icons/` |
 | gtk (GTK apps: the theme's corners, hover, focus, tabs and title buttons over Breeze GTK) | `src/gtk/` | `~/.local/share/my-kde/gtk/`, a marked block in `~/.config/gtk-{3,4}.0/gtk.css`, a read-only grant of both folders in `~/.local/share/flatpak/overrides/global` |
 | konsole | generated | `~/.local/share/konsole/` |
 | kate | generated | `~/.local/share/org.kde.syntax-highlighting/themes/` |
@@ -95,8 +103,9 @@ When a window is maximised the bar docks flush to the edge.
 | follow (a theme switch in System Settings reaches every component) | `src/follow/` | `~/.local/share/my-kde/follow/`, `~/.config/systemd/user/my-kde-follow.{path,service}` |
 | lookandfeel (defaults, top bar layout, splash) | `src/look-and-feel/` | `~/.local/share/plasma/look-and-feel/org.mykde.desktop/` |
 
-The Plasma style also carries the tray icons (`icons/*.svg`): panel applets look there before the icon
-theme, so they are generated from the same duotone sources.
+Panel applets look an icon up in the Plasma style's `icons/*.svg` before the icon theme, and would
+fall back to Breeze's there: the Plasma style carries an empty file for each, so the tray takes
+Yaru's icons too.
 
 The application style is CSS for Union, the style engine Plasma 6.8 ships (package `plasma-union`).
 It imports the Breeze (Union) style that comes with Plasma and restyles what carries the look:
@@ -140,12 +149,16 @@ Night Light is on, on Plasma's own schedule: warmer colours after sunset are eas
 a long day. Turn it off under *System Settings › Display & Monitor › Night Light* if you prefer;
 `--uninstall` puts back the setting you had.
 
-Dolphin is set up as a commander for a developer: it opens with two panes, lists every folder as
-details (name, size, modified, permissions) in Geist Mono with compact rows, folders first and dot files
+Dolphin is set up as a commander for a developer: it opens with one pane and splits into two from the toolbar (or `F3`), lists every folder as
+details (name, size, modified, permissions) in Ubuntu Sans Mono with compact rows, folders first and dot files
 shown, and marks git state on each file; a status bar runs along the bottom of each pane. The path is always typed text, and the view choices (icons, compact, details, zoom, sort, hidden
 files) open from the ☰ menu with one click: Dolphin's own view button, a split button with an arrow,
-is taken off the toolbar so the ☰ menu picks them up. Up (↑) sits after back and forward, in the space left of the path; the button at the start of the path opens the places (home first). There is no side panel: the
-two panes take the whole window, and the places list (Remote and Recent hidden) opens on `F9` when you
+is taken off the toolbar so the ☰ menu picks them up. Each pane has its own path on top of it, lined up
+with the pane; the button at its start opens the places (home first). The toolbar is a commander's
+button bar, icons only (names on hover): back, forward, up; new tab, new folder; copy and move to the
+other pane, rename, trash; cut, copy, paste; hidden files, previews, filter; a terminal (Konsole, in its
+own window), split, search and the menu. There is no side panel: the
+panes take the whole window, and the places list (Remote and Recent hidden) opens on `F9` when you
 want it. Dolphin saves its window layout when it quits, so close it before the first install for the
 panel to start closed; the installer says so when Dolphin is running. `F4` opens a terminal at the bottom that
 follows the folder; it starts closed, as in an IDE, and Dolphin remembers the last state. Keys, Midnight
@@ -231,8 +244,8 @@ changed.
 ## If something goes wrong
 
 - After an update something looks like Breeze again: `./install.sh --doctor` checks Union's CSS
-  format, Aurorae, the chosen settings, the installed files, Breeze style parts and icons new since
-  the last install, the fonts and the follower, and says what to run for each finding.
+  format, Aurorae, the chosen settings, the installed files, Breeze style parts, the Yaru icon
+  themes, the fonts and the follower, and says what to run for each finding.
 - Panels broken: `./install.sh --uninstall` puts the old panels back (only if `--layout` replaced
   them). By hand:
   `cp ~/.local/state/my-kde/plasma-org.kde.plasma.desktop-appletsrc.orig ~/.config/plasma-org.kde.plasma.desktop-appletsrc`
@@ -243,5 +256,6 @@ changed.
 
 ## License
 
-Code: GPL-3.0-or-later (see [LICENSE](LICENSE)). Fonts: Inter and Geist Mono, SIL Open Font License 1.1
-(see `src/fonts/*-OFL.txt`). The wallpaper is the project's own work, under the code's licence.
+Code: GPL-3.0-or-later (see [LICENSE](LICENSE)). Fonts: Ubuntu Sans and Ubuntu Sans Mono, Copyright
+Canonical Ltd., Ubuntu Font Licence 1.0 (see `src/fonts/UbuntuFont-LICENCE.txt`). Icons: Yaru, Copyright
+Sam Hewitt, Canonical Ltd. and the Yaru authors, CC BY-SA 4.0 (see `src/yaru/SOURCE.md`). The wallpaper is the project's own work, under the code's licence.

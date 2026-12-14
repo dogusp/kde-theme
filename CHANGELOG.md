@@ -6,6 +6,80 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-14
+
+### Added
+- Ubuntu's ten accent colours as themes of their own, dark and light: twenty in System Settings ›
+  Global Theme, all installed (orange, Ubuntu's default, blue, magenta, olive, prussiangreen,
+  purple, red, sage, wartybrown, yellow). `./install.sh --accent=<name>` picks one from the command
+  line; the first install applies dark blue, the choice is remembered, and a switch in System Settings reaches every component.
+- A Dock edition of every global theme ("My KDE Dark Blue Dock" beside "My KDE Dark Blue"): forty
+  in all. Choosing one in System Settings adds the dock, choosing a plain one takes it away; no
+  other panel is touched. `--dock` / `--no-dock` pick the edition from the command line.
+- `tools/measure.py`: where each strip of a window starts and ends, measured on a screenshot,
+  against the theme's content line (`space.gutter` in the palette).
+
+### Changed
+- Every icon is Ubuntu's: the Yaru icon theme from Ubuntu 26.04 (`yaru-theme-icon` 26.04.5.1ubuntu,
+  kept in the repository as Ubuntu ships it), in the chosen accent. Yaru's monochrome icons take the
+  text colour, as on Ubuntu, also where KDE applications ask for them by their own names; the tray
+  and panel take them too. The theme's own icons, app tiles and glyphs are gone.
+- The window buttons, Konsole's tab close and the JetBrains title bar draw Yaru's glyphs.
+- Fonts: Ubuntu Sans and Ubuntu Sans Mono (Ubuntu 26.04) replace Inter and Geist Mono.
+- The accent, links, selection and check boxes follow the chosen accent, worked out from Yaru's own
+  colours so they read on the window in both variants.
+- Dolphin: each pane has its own path on top of it, lined up with the pane, and the toolbar is a
+  commander's button bar (icons only): back, forward, up; new tab, new folder; copy and move to the
+  other pane, rename, trash; cut, copy, paste; hidden files, previews, filter; a terminal (Konsole, in
+  its own window), split, search, menu. `--uninstall` puts Dolphin's own toolbar back.
+- Dolphin's filter, trash, sort and terminal icons and a few more KDE-only names come from Yaru
+  too.
+- The launcher, the usage popup, Downloads and the trash on the dock line up: titles, search field, section
+  labels, list icons, the text at the end of each row and the buttons start and end on one line,
+  hover boxes and scroll bars outside it.
+- Konsole lines up: the toolbar's first icon, the first tab's title and the terminal text start on
+  one line (the profile's terminal margin 14 to 9 px, tab sides 12 to 8 px).
+- The window's close button ends with the toolbar under it: the title bar's right edge 8 to 4 px.
+- New screenshots for the README and System Settings, and the Dock editions get their own, with
+  the dock in the picture.
+- Dolphin lines up: the toolbar, the tabs, the path bar, the file list and the status bar start
+  on one line on the left and end on one on the right (the list's own side padding is gone, tabs
+  and toolbars are a little tighter at the sides).
+- The dock starts with Dolphin, Konsole, VS Code (where installed) and System Settings: no browser
+  and no text editor.
+- Dolphin and System Settings show Ubuntu's own icons, Files and Settings, in the chosen accent,
+  everywhere (dock, launcher, task bar, Alt+Tab); they were KDE's dolphin and Breeze's.
+- No spinning circle over a dock icon while its app starts (`klaunchrc` `TaskbarButton=false`;
+  the pointer still shows the wait). `--uninstall` puts the setting back.
+- Dolphin opens with one pane; the toolbar's split button (or `F3`) adds the second.
+- No "+" selection toggle on the file or folder under the pointer, in Dolphin and on the desktop.
+- The dock's items stand 8 px apart; Downloads and the trash take the same slot as the apps.
+- Switching variant or accent restarts the shell once, so the dock and the desktop take the new
+  Yaru at once.
+
+### Fixed
+- libadwaita apps (GTK4 GNOME tools such as zenity) draw in the palette instead of grey Adwaita,
+  with the theme's corners: KDE's GTK colours never reached them. The GTK3 file gets none of it.
+- JetBrains IDEs no longer warn "Cannot update plugin" at every start: since 2026.3 they ask where
+  a plugin from disk came from, and the install now answers for ours (JetBrains Marketplace, which
+  has no plugin of that id, so nothing updates it). `--uninstall` restores the file.
+- `--uninstall` puts the JetBrains IDEs' theme settings back: it never did, the backups sit in
+  folders whose names start with a dot and the restore step listed them with a pattern that
+  skips those.
+- A selected file no longer has an accent frame around its tint: the frame marked only the one row
+  that also had the keyboard, so two selected rows looked different. It stays on a current row that
+  is not selected.
+- The lock action (the desktop's right click, KRunner) draws Yaru's monochrome padlock like the
+  other session actions, not Ubuntu's orange Settings category icon.
+- The launcher's Recent list scrolls; files past the bottom were cut off and out of reach.
+- Downloads on the dock: each file sits in the middle of its cell, so the hover box no longer has
+  all its room under the name.
+- `--doctor` no longer reports a fresh install as out of date or the Plasma style's icons as
+  missing: it now counts only the files the build holds, and the empty icon files install puts in
+  the style.
+- Editable path fields (Dolphin's, the file dialog's) have no edge line of their own: in Dolphin
+  it lay on the tab bar's line and the file view's edge.
+
 ## [1.2.0] - 2026-12-14
 
 ### Changed

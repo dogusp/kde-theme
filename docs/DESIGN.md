@@ -29,11 +29,13 @@ every choice below.
 | Grounds | `bg0` bar, `bg1` window, `bg2` view, `bg3` raised/hover fields, `editor` | each surface sits one step from its neighbour |
 | Lines | `border` hairlines and separators, `border_strong` hovered field edges, slider/check outlines | |
 | Text | `fg` body, `fg_soft` secondary values, `muted` captions and labels, `faint` disabled and hints | body text 7:1 to 16:1, secondary 4.5:1 (checked by `check.py`) |
+| Accent | one of Ubuntu's ten accents (`palette.accents`, Yaru 26.04's colours), a theme each in dark and light | `accent`, `accent_soft`, `selection` and `control_fill` are worked out per variant (`accent_tokens` in `build.py`): toward white or black until 4.8:1 on the window and view, as Yaru does |
 | Meaning | `accent` focus, current, links; `selection` selected items (a tint, not the accent); `positive` `neutral` `negative` status | status at least 3:1, and at least 6 L* apart from each other, also under simulated red-green colour blindness (`check.py`) |
 | State | `state.hover` 0.07, `state.press` 0.11 | text colour at this opacity over what is under it |
 | Radius | `popup` 10, `panel` 10, `window` 8, `tooltip` 6, `control` 6, `small` 4, `tiny` 3 | every corner in the theme is one of these (2026-12-12: the scale was 14/12/10/10/8 and some 30 corners were hand-written; the user found it too round) |
+| Space | `gutter` 10, `tolerance` 4 (logical px) | the content line every strip of a surface starts and ends on (section 6, Alignment) |
 | Opacity | `panel` 0.78 (light 0.92), `popup` 0.86, `terminal` 0.96 (light 1.0) | translucent surfaces over KWin blur; the light bar is nearly opaque, the dark wallpaper turned it mid-grey |
-| Fonts | Inter (UI) 10/9 pt, Geist Mono 11 pt (code, numbers, file lists) | numbers that change sit in the monospace face, so they do not jitter |
+| Fonts | Ubuntu Sans (UI) 10/9 pt, Ubuntu Sans Mono 11 pt (code, numbers, file lists) | numbers that change sit in the monospace face, so they do not jitter |
 
 ## 3. Interaction states
 
@@ -42,8 +44,8 @@ every choice below.
 | Rest | Flat controls (tool buttons, rows, bar items) draw nothing. Raised controls (push buttons, combos, fields) are `bg3` with a `border` hairline. | |
 | **Hover** | A fill of the text colour at `state.hover`, with the control's corner radius. **Never an outline**, never the accent. A raised control keeps its fill and its edge turns `border_strong`. | Union `--mk-hover`; Plasma `widgets/button.svg` `toolbutton-hover`; QML `Pal.state.hover`; Konsole tab CSS |
 | **Pressed / open** | The same fill at `state.press`. An open popup's button stays at this strength while the popup is open. | `--mk-press`, `toolbutton-pressed`, `Pal.state.press` |
-| **Selected** | The `selection` tint (a dark blue in dark, a pale blue in light), text stays `fg`. In our widgets the tint is drawn at 0.55 opacity. Inactive windows use `selection_inactive`. Never outlined. | Plasma lists (KRunner, clipboard, notifications): `widgets/viewitem.svg`, the tint with the control radius |
-| **Keyboard focus** | The accent: a 2 px ring (`--focus-outline`, the accent at `state.focus`, 80%) on controls, at least 3:1 against the ground in both variants (`check.py`); tool buttons draw it as a border, since Qt Widgets' tool buttons draw no outline and their focus fill alone matched the checked buttons beside them; in lists the selection tint follows the keyboard. The pointer wins over the keyboard: an item under the pointer shows hover, not the selection tint. | |
+| **Selected** | The `selection` tint (a dark tint of the accent in dark, a pale one in light), text stays `fg`. In our widgets the tint is drawn at 0.55 opacity. Inactive windows use `selection_inactive`. Never outlined. | Plasma lists (KRunner, clipboard, notifications): `widgets/viewitem.svg`, the tint with the control radius |
+| **Keyboard focus** | The accent: a 2 px ring (`--focus-outline`, the accent at `state.focus`, 80%) on controls, at least 3:1 against the ground in both variants (`check.py`); tool buttons draw it as a border, since Qt Widgets' tool buttons draw no outline and their focus fill alone matched the checked buttons beside them; in lists the selection tint follows the keyboard. In item views (Dolphin, file dialogs) the current item gets a faint accent frame only while it is not selected (Ctrl+arrows); a selected one has none, so every row of a selection looks the same (2026-12-14). The pointer wins over the keyboard: an item under the pointer shows hover, not the selection tint. | |
 | Disabled | Text `faint`, fields `bg2`, no hover. | |
 
 Rules that follow from the table:
@@ -92,37 +94,57 @@ Rules that follow from the table:
   maximised. Groups: launcher | desktop dots, active app ... clock drawer (centred) ... usage | tray.
 - **Separators** (`org.mykde.separator`) are an 18 px line in `border`, the same as the line before
   the active app's name. Use them to close a group, not between every item.
-- Bar text is small; numbers in Geist Mono with a fixed width (`TextMetrics` on the widest value) so
+- Bar text is small; numbers in the monospace font with a fixed width (`TextMetrics` on the widest value) so
   the bar does not shift as values change.
-- **The dock** (optional, `--dock`): a floating, centred panel at the bottom, 56 px, hiding while a
-  window covers it. Apps | separator | Downloads, trash. Each item is a 48 px icon in a square slot
-  (`iconSpacing` 0), the icon being a coloured tile (`large/apps`): 44 of its 48 px, corner 13/64,
-  a vertical gradient in its `app_tiles` hue, light on the top edge, a hairline, a soft shadow, the
-  line glyph in white (the text colour on `paper` and `amber`). Nothing behind it at rest or under
+- **The dock** (optional: the Dock edition of a global theme, or `--dock`): a floating, centred panel at the bottom, 56 px, hiding while a
+  window covers it. Apps | separator | Downloads, trash. Each item is a 48 px icon in a 52 px slot
+  (`iconSpacing` -1, below the setting's range; our widgets take the panel's own spacing off theirs),
+  so the icons stand 8 px apart, each the app's Yaru icon. Nothing behind it at rest or under
   the pointer: the icon lights up. Plasma rounds a task's icon to a standard size, so the slot's
   margins are even numbers (whole pixels at 1.25 and 1.5) and leave room above 48. An open app has
   a short line under its icon (muted text colour; the active one in the accent, a minimised one
   fainter, one asking for attention in `neutral`). Our Downloads and trash draw the same frame and
   round their icon the same way (`DockTile.qml`), so they match the apps at every scale.
-- **Large app icons** (48 px and up, anywhere): the same coloured tiles; hues by kind of app
-  (files blue, terminals and system tools graphite, documents paper, graphics violet, media red,
-  network teal, office and games green, archives amber, everything else slate).
 - No graphs, meters or animation in the bar itself (mini graphs were tried for usage and dropped as
   clutter, 2026-12-12); detail goes in the click popup.
+
+### Alignment (2026-12-14)
+
+Every surface has one content line on each side. Every strip of it (toolbar, tab bar, path bar,
+list, status bar; a popup's header, body and footer; a dialog's form and its button row) starts its
+first drawing, an icon or a letter, `space.gutter` in from the left edge and ends its last the same
+distance from the right, within `space.tolerance`. A hover or selection box may reach past the line;
+the drawing inside it may not. A strip packed to one side (a toolbar, a tab bar) answers for that
+side only; centred titles and column headers are not strips.
+
+The line is measured, not chosen: it is where KDE's compiled pieces sit, which data cannot move
+(Dolphin's places button and status text, 10 px). Everything the theme can move goes to them:
+Union paddings, Dolphin's settings, our own QML, which reads the token (`{{space_gutter}}`).
+
+In our own popups (the launcher, the usage popup, Downloads, the trash) the line is `smallSpacing` in from the
+popup's content edge. Lists reach out by their rows' inner padding, so a row's icon and its last
+text sit on the line while its hover box runs past it, and by their scroll bar's width on the right,
+so the scroll bar sits outside the line. An icon-only or text button at the end of a strip takes a
+negative margin of its own padding: its glyph or text ends on the line, its box past it. In a grid
+of tiles the tiles' boxes run from line to line; the icons in them are centred.
+
+Check it with `tools/measure.py` on a screenshot (the window's inner edges and one band per strip;
+it marks a band off the line). Write down what cannot be moved, with its measurement, under
+section 8.
 
 ## 7. Per-surface notes
 
 | Surface | Made by | Notes |
 | --- | --- | --- |
 | Qt apps (Dolphin, Konsole, Kate, Settings) | Union CSS over Union's Breeze style | `src/union/contents/css/overrides.css`; a rule that does not match draws Breeze, so check it live. **Union keeps the first definition of a variable**: our values live in `tokens.css`, imported *before* Breeze; a variable set in `overrides.css` reaches only our own rules |
-| Plasma popups, tray popups, bar | Plasma style SVGs we generate (`build_plasma_style`) + `FallbackTheme=default` | any `widgets/*.svg` we do not ship falls back to **Breeze**; that is how the outlined "All apps" hover appeared. When a Plasma element looks foreign, first check whether we ship that SVG. The same holds for icons: plasmashell looks an icon up in the Plasma style's `icons/<file>.svg` before the icon theme, so every Breeze `icons/*.svgz` element we draw ourselves is listed in `PLASMA_ICONS` (2026-12-13: Breeze's gear, pin and clipboard showed there). `widgets/switch.svg` draws Union's switch, one piece (three pieces left a seam at 1.5); `checkmarks`, `radiobutton`, `lineedit` and `scrollbar` draw Union's check box, radio, text field and thin scroll pill (2026-12-13: Breeze's unchecked radio was nearly invisible). Frames come in `translucent/`, `opaque/` and `solid/`: `solid/` is named directly by the bar when it turns opaque and by PC3 menus, combo box lists and tooltips (with an empty `shadow` frame round them). The check box's frame is `widgets/button`'s; the checkmark element is the whole filled box, since Plasma fades it in over the frame |
-| GTK apps (Firefox's dialogs, GNOME tools) | Breeze GTK, coloured by KDE's `colors.css`, plus our layer `src/gtk/gtk.css` | a marked block in the user's `gtk.css` at user priority: control corners, hover without an outline, tabs like Union's, checked buttons in the selection tint, GTK4 title buttons from KDE's renders of our decoration. **User priority beats specificity against the theme, not within our file**: a broad rule of ours (`headerbar button`) outranks our own `.linked` corners unless kept low. Flatpaks: a read-only grant of both GTK folders (checked 2026-12-13 with a GTK3 Flatpak, both variants) |
+| Plasma popups, tray popups, bar | Plasma style SVGs we generate (`build_plasma_style`) + `FallbackTheme=default` | any `widgets/*.svg` we do not ship falls back to **Breeze**; that is how the outlined "All apps" hover appeared. When a Plasma element looks foreign, first check whether we ship that SVG. The same holds for icons: plasmashell looks an icon up in the Plasma style's `icons/<file>.svg` before the icon theme, and a missing file falls back to Breeze's drawing. `install.sh plasma` puts an empty file in our style for each of the installed default style's, so the tray and panel take Yaru from the icon theme (2026-12-14: Breeze's update, clipboard, volume and network icons showed there). `widgets/switch.svg` draws Union's switch, one piece (three pieces left a seam at 1.5); `checkmarks`, `radiobutton`, `lineedit` and `scrollbar` draw Union's check box, radio, text field and thin scroll pill (2026-12-13: Breeze's unchecked radio was nearly invisible). Frames come in `translucent/`, `opaque/` and `solid/`: `solid/` is named directly by the bar when it turns opaque and by PC3 menus, combo box lists and tooltips (with an empty `shadow` frame round them). The check box's frame is `widgets/button`'s; the checkmark element is the whole filled box, since Plasma fades it in over the frame |
+| GTK apps (Firefox's dialogs, GNOME tools) | Breeze GTK, coloured by KDE's `colors.css`, plus our layer `src/gtk/gtk.css` | a marked block in the user's `gtk.css` at user priority: control corners, hover without an outline, tabs like Union's, checked buttons in the selection tint, GTK4 title buttons from KDE's renders of our decoration. **User priority beats specificity against the theme, not within our file**: a broad rule of ours (`headerbar button`) outranks our own `.linked` corners unless kept low. Flatpaks: a read-only grant of both GTK folders (checked 2026-12-13 with a GTK3 Flatpak, both variants). **libadwaita apps** (GTK4 GNOME tools, zenity) ignore Breeze GTK and KDE's `colors.css` (it names only `*_breeze` colours): the layer's GTK4-only part sets libadwaita's custom properties on `:root` from the palette (`--window-bg-color`, `--accent-bg-color`…, text on fills in the editor ground as in VS Code) and maps its corners, which it writes as numbers (18, 15, 12 px), onto our scale. `gtk.py` keeps that part out of GTK3's file, which cannot parse it |
 | Our widgets | QML under `src/plasmoids/` | colours and states only from `Palette.js` |
-| Window frame | Aurorae SVG (`decoration_svg`) | buttons in the one hover (close alike), centred title, 4 px frame for round bottom corners |
+| Window frame | Aurorae SVG (`decoration_svg`) | Yaru's window glyphs (`src/yaru/glyphs.json`) in the one hover (close alike), centred title, 4 px frame for round bottom corners |
 | Terminal | Konsole scheme + tab CSS | hover from `state.hover` |
 | Alt+Tab | `src/switcher` QML | same hover and selection as the launcher |
 | Editors | Kate theme, VS Code extension | token colours shared |
-| Icons (`src/icons/`) | hand-written 24 px SVGs, built with the palette | one duotone line style everywhere: a 1.75 px stroke in `fg` (`ColorScheme-Text`, so it follows the scheme) and one soft `accent` fill at 0.30. Applications (`apps/`) are drawn the same way: they show in KRunner, Alt+Tab and the launcher, beside our controls (not in Discover, see section 8). Third-party apps keep their own logos (Firefox, LibreOffice, VS Code, Fedora's tools); anything we do not draw falls back to Breeze. File types and full-size folders stay Breeze's (2026-12-13: our line-style sets were tried and the user preferred Breeze's); only the `-symbolic` folders are ours (`places/BREEZE` lists the rest). In the light variant the remaining place icons' fills are opaque (the colour the 0.30 accent shows over a view), because the desktop keeps the dark wallpaper |
+| Icons | Ubuntu's Yaru 26.04 (`src/yaru/`, the package as Ubuntu ships it) | nothing drawn by us. Each variant's icon theme is an `index.theme`: `my-kde-symbolic` (made at install by `yaru.py`: Yaru's monochrome icons with `ColorScheme-Text`, so they take the text colour as GTK gives them on Ubuntu, also under the plain names KDE apps ask for and a short map of KDE-only names), the accent's Yaru themes (Yaru-blue-dark, Yaru-blue, Yaru-dark, Yaru), then Breeze and hicolor for names Yaru has nothing for. KDE looks a name up theme by theme and shortens a missing one inside each, so a short name in the layer could answer for a longer one in Yaru; `yaru.py` leaves such names out. Apps Yaru does not draw keep their own logo (hicolor) |
 
 **Complementary is dark in both variants** (2026-12-13). Plasma's lock and logout screens draw with
 the Complementary set on the wallpaper or a black backdrop; a light Complementary made the light
@@ -135,6 +157,35 @@ Accept these unless the user asks otherwise. Each was probed.
   brightens the icon (`active`). Our widgets beside it do have the fill.
 - Dolphin's free-space bar (`KCapacityBar`): Union does not draw it; KF6 paints its own gradient.
 - Dolphin's places panel rows: KIO's own delegate, cannot be padded from CSS.
+- **Alignment, Dolphin** (measured 2026-12-14, logical px, line 10): path bar 8.7 / 14.0 (left /
+  right), list 12.0 / 7.3, status bar 9.3 / 11.3, tabs 13.3, toolbar 18.7. The toolbar's first
+  button sits on the line; Yaru's back chevron is drawn in the middle of its 24 px box, so the
+  drawing starts 9 px further in. The places button and the status text are KUrlNavigator's and
+  Dolphin's own layout; the list cannot come closer than its expander arrows.
+- **Alignment, System Settings** (measured 2026-12-14, Colors page, logical px, left / right): the
+  sidebar's top-level rows 10.7 (on the line; child rows are indented as a tree), its Back button
+  22.0 and menu button 16.7; the page's title 18.0 / 15.3, search field 5.3 / 8.0, footer buttons
+  8.0 / 22.7. All of these are Kirigami's page, header and footer paddings, constants in its QML that
+  Union's CSS does not reach, so they stay as KDE has them.
+- **Alignment, window frame** (2026-12-14): the close glyph ends 2 px inside the content line
+  (Aurorae `TitleEdgeRight` 4): at 2 it sat on the line but its hover box touched the window's
+  rounded outline; at 4 the box ends on the frame's inner edge. The title is centred, so the left
+  side has nothing to line up.
+- **Alignment, Plasma's popups** (measured 2026-12-14, the tray's "Status and Notifications",
+  logical px from the popup's edge): items 16, the heading 20. The heading's offset is the tray's
+  own compiled QML (`PlasmoidHeading` takes no padding from the SVG's margin hints), so it stays.
+  Alt+Tab is a grid of tiles (ours), each with its thumbnail and caption on one inner line.
+- **Alignment, GTK and editors** (measured 2026-12-14, logical px): a libadwaita dialog (zenity) keeps
+  its own 23 px margin, with its label, list and buttons on one line; the list's column titles
+  start 4 px after the rows' text, GtkTreeView's own layout (header padding does not move it). VS
+  Code: menu 6.7, notification banner 12.0, status bar 20.7 / 20.7, layout buttons 8.7 on the
+  right, all its own layout, which a colour theme cannot set. PyCharm (Islands): toolbar 11.3 /
+  14.7, project tree 11.3 / 10.7, status bar 13.3 / 16.7, the IDE's own. On Plasma a GTK app's file dialog is
+  KDE's (the portal), lined up with the rest.
+- **Alignment, Konsole** (2026-12-14): the toolbar's first icon, the first tab's title and the
+  terminal text all start 12 px in. The terminal's is the profile's `TerminalMargin` (9) plus the
+  view's frame; the tab bar is our style sheet (first tab 3 + 1 + 8). The right side has no text of
+  its own to line up: the terminal wraps where its columns end.
 - System Settings › Colors: the scheme cards draw their button and list rows with the *active*
   scheme, not the card's, so a light card under a dark theme shows a dark button and near-invisible
   "Normal text" (Breeze Light too). Union reads colours from the system scheme and ignores the
@@ -147,7 +198,7 @@ Accept these unless the user asks otherwise. Each was probed.
   upstream, the app just needs reopening.
 - Discover shows AppStream's own icons, the PNGs cached with the catalogue, for installed apps too
   (Akregator, Ark, Kate in colour; fonts as a black "Aa" that nearly vanishes in the dark variant,
-  Breeze Dark too). The icon theme is not asked, so our `apps/` icons cannot reach it (2026-12-13).
+  Breeze Dark too). The icon theme is not asked, so Yaru cannot reach it (2026-12-13).
 - KRunner selects the row under the pointer, so hover shows the selection tint, not the neutral
   lift of the launcher: compiled into KRunner.
 - Still Breeze's (2026-12-13 sweep): a tail of app-specific actions in Okular, Gwenview and Kdenlive (pens, paper colour, timers).
@@ -192,7 +243,10 @@ do not blink. A new animation keeps to that; a hard-coded millisecond is a bug.
    multiple of 4 px).
 7. **Text.** Nothing truncated or clipped (monospace columns, translations of longer strings), no
    jitter when numbers change.
-8. **Foreign look.** Anything that still looks like Breeze is either an SVG or CSS rule we do not ship
+8. **Edges line up.** Measure the changed surface with `tools/measure.py` (section 6, Alignment):
+   every strip within the line, both sides, both variants. A strip that cannot move is listed in
+   section 8 with its number.
+9. **Foreign look.** Anything that still looks like Breeze is either an SVG or CSS rule we do not ship
    yet, or a known limit (section 8). Find out which, write it down.
 
 **When a decoration, the bar or a corner changes:** every scale the user may pick, 1.0, 1.25, 1.5, 1.75

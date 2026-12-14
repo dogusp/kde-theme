@@ -59,7 +59,7 @@ PlasmoidItem {
     }
 
     compactRepresentation: DockTile {
-        source: "my-kde-dock-downloads"   // the dock's own tile (large/apps); folders stay Breeze's
+        source: "folder-download"   // Yaru's Downloads folder, in the accent of the variant
         lit: root.expanded
         onClicked: mouse => {
             if (mouse.button === Qt.MiddleButton) root.open(root.folder);
@@ -72,9 +72,12 @@ PlasmoidItem {
         Layout.preferredHeight: Kirigami.Units.gridUnit * 24
         spacing: Kirigami.Units.smallSpacing
 
+        // one content line for the title, the files and the buttons (docs/DESIGN.md, Alignment): the
+        // launcher's, smallSpacing in from the popup's edge
         RowLayout {
             Layout.fillWidth: true
             Layout.leftMargin: Kirigami.Units.smallSpacing
+            Layout.rightMargin: Kirigami.Units.smallSpacing
             PlasmaExtras.Heading {
                 Layout.fillWidth: true
                 level: 4
@@ -104,6 +107,7 @@ PlasmoidItem {
             PC3.ToolButton {
                 icon.name: "document-open-folder"
                 display: PC3.AbstractButton.IconOnly
+                Layout.rightMargin: -rightPadding   // the glyph ends on the line, its box past it
                 text: i18n("Open in File Manager")
                 onClicked: root.open(root.folder)
                 PC3.ToolTip.text: text
@@ -116,13 +120,18 @@ PlasmoidItem {
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: !root.list
+            // the cells' boxes (2 px in) run from line to line
+            Layout.leftMargin: Kirigami.Units.smallSpacing - 2
+            Layout.rightMargin: Kirigami.Units.smallSpacing - 2 - (PC3.ScrollBar.vertical && PC3.ScrollBar.vertical.visible ? PC3.ScrollBar.vertical.width : 0)
 
             GridView {
                 id: grid
                 model: root.list ? null : files
                 clip: true
                 cellWidth: Math.floor(width / Math.max(1, Math.floor(width / (Kirigami.Units.gridUnit * 5.5))))
-                cellHeight: Kirigami.Units.gridUnit * 6
+                // the icon, two lines of name and the same room above and below
+                cellHeight: Kirigami.Units.iconSizes.large + nameMetrics.height * 2 + Kirigami.Units.largeSpacing * 3
+                TextMetrics { id: nameMetrics; font: Kirigami.Theme.smallFont; text: "Mg" }
                 delegate: MouseArea {
                     id: cell
                     required property url fileUrl
@@ -141,8 +150,12 @@ PlasmoidItem {
                         color: Kirigami.Theme.textColor
                         opacity: cell.containsMouse ? Pal.state.hover : 0
                     }
+                    // centred in the cell, so the hover box has as much room under the name as
+                    // over the icon (it was all at the bottom, the user's report, 2026-12-14)
                     ColumnLayout {
-                        anchors.fill: parent
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
                         anchors.margins: Kirigami.Units.smallSpacing
                         spacing: Kirigami.Units.smallSpacing
                         Item {
@@ -166,7 +179,6 @@ PlasmoidItem {
                         }
                         PC3.Label {
                             Layout.fillWidth: true
-                            Layout.fillHeight: true
                             text: cell.fileName
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignTop
@@ -184,6 +196,9 @@ PlasmoidItem {
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: root.list
+            // a row draws smallSpacing in from its hover box: the box reaches the popup's edge, the
+            // drawing sits on the line; the scroll bar goes past it
+            Layout.rightMargin: -(PC3.ScrollBar.vertical && PC3.ScrollBar.vertical.visible ? PC3.ScrollBar.vertical.width : 0)
 
             ListView {
                 id: rows

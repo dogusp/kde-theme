@@ -1,10 +1,36 @@
 {
   "name": "my-kde",
   "display_name": "My KDE",
-  "description": "Ion: cool graphite with an electric blue accent. Built for long days.",
-  "version": "1.2.0",
+  "description": "Cool graphite with Ubuntu's icons, font and accent colours. Built for long days.",
+  "version": "2.0.0",
   "author": "Dogus Peynirci",
   "license": "GPL-3.0-or-later",
+
+  "accents": {
+    "comment": "Ubuntu's accent colours, as Yaru 26.04 defines them (common/accent-colors.scss.in) and ships icons for (Yaru-<name>, the default plain Yaru). Each is a theme of its own, dark and light. The accent tokens are worked out per variant the way Yaru does it: accent is the colour lightened (dark) or darkened (light) until it reads on the window and view at 'target'; accent_soft (links) moves 'soft' further; selection is 'selection' of it over the view; control_fill (check boxes, switches) is the accent pulled 'control' toward the view.",
+    "default": "blue",
+    "colors": {
+      "orange": "#e95420",
+      "blue": "#0073e5",
+      "magenta": "#b34cb3",
+      "olive": "#4b8501",
+      "prussiangreen": "#308280",
+      "purple": "#7764d8",
+      "red": "#da3450",
+      "sage": "#657b69",
+      "wartybrown": "#b39169",
+      "yellow": "#c88800"
+    },
+    "names": {
+      "orange": "Orange", "blue": "Blue", "magenta": "Magenta", "olive": "Olive",
+      "prussiangreen": "Prussian Green", "purple": "Purple", "red": "Red", "sage": "Sage",
+      "wartybrown": "Warty Brown", "yellow": "Yellow"
+    },
+    "derive": {
+      "dark": {"target": 4.8, "soft": 0.25, "selection": 0.30, "control": 0.22},
+      "light": {"target": 4.8, "soft": 0.12, "selection": 0.18, "control": 0.07}
+    }
+  },
 
   "colors": {
     "bg0": "#0d0f12",
@@ -17,12 +43,8 @@
     "fg_soft": "#c9cfd8",
     "muted": "#9aa3b2",
     "faint": "#6b7381",
-    "accent": "#4c9aff",
-    "accent_soft": "#7db6ff",
     "link_visited": "#c58cff",
-    "selection": "#2b4366",
     "selection_inactive": "#262e3a",
-    "control_fill": "#4c7fc4",
     "positive": "#36c888",
     "neutral": "#feca6e",
     "negative": "#f15e5f"
@@ -39,7 +61,7 @@
 
   "variants": {
     "light": {
-      "description": "Ion Mist: a soft light grey with the same blue accent. Never pure white, built for long days.",
+      "description": "A soft light grey with Ubuntu's icons, font and accent colours. Never pure white, built for long days.",
       "colors": {
         "bg0": "#d8dce3",
         "bg1": "#e1e4ea",
@@ -51,12 +73,8 @@
         "fg_soft": "#3a414c",
         "muted": "#565d6a",
         "faint": "#7d8592",
-        "accent": "#2a62bc",
-        "accent_soft": "#2458ab",
         "link_visited": "#774bbf",
-        "selection": "#c9d8f0",
         "selection_inactive": "#d6dce4",
-        "control_fill": "#3a70c8",
         "positive": "#20905c",
         "neutral": "#8f5c0c",
         "negative": "#a11620"
@@ -76,10 +94,10 @@
   },
 
   "fonts": {
-    "ui": "Inter Variable",
+    "ui": "Ubuntu Sans",
     "ui_size": 10,
     "small_size": 9,
-    "mono": "Geist Mono",
+    "mono": "Ubuntu Sans Mono",
     "mono_size": 11
   },
 
@@ -108,37 +126,14 @@
     "tiny": 3
   },
 
+  "space": {
+    "comment": "The content line, logical px: every strip of a surface (toolbar, tabs, path bar, list, status bar; a popup's header, body and footer) starts its first drawing this far in from the left edge and ends its last this far from the right, within the tolerance. Measured, not chosen: it is where KDE's compiled pieces sit (Dolphin's places button and status text, 2026-12-14). tools/measure.py checks it.",
+    "gutter": 10,
+    "tolerance": 4
+  },
   "panel": {
     "height": 36,
     "dock_height": 56
-  },
-  "app_tiles": {
-    "comment": "Large app icons (48 px and up: the dock, About dialogs) are coloured tiles with the line glyph in white, as dock icons are on macOS; below that the line icons stay. A hue is a top and bottom gradient stop; 'dark_glyph' hues are light enough to take the text colour instead of white. The same in both variants, like the wallpaper. Hues come from the terminal and wallpaper colours.",
-    "glyph": "#ffffff",
-    "glyph_dark": "#232831",
-    "hues": {
-      "blue": ["#5aa6ff", "#2c66d8"],
-      "graphite": ["#3a414c", "#1b1f26"],
-      "paper": ["#f4f6f9", "#d0d6df"],
-      "slate": ["#8f9aad", "#566072"],
-      "teal": ["#4fd3e3", "#1d93a6"],
-      "violet": ["#a68bff", "#6a4fd6"],
-      "red": ["#ff7a86", "#d23a4e"],
-      "green": ["#4fd99a", "#1f9a63"],
-      "amber": ["#ffc861", "#d98a1e"]
-    },
-    "dark_glyph": ["paper", "amber"],
-    "default": "slate",
-    "apps": {
-      "blue": ["org.kde.dolphin", "krusader_user", "kfind", "filelight", "partitionmanager", "my-kde-launcher", "plasmadiscover"],
-      "graphite": ["utilities-terminal", "utilities-system-monitor", "kwin", "hwinfo", "org.kde.kjournaldbrowser", "org.kde.xwaylandvideobridge"],
-      "paper": ["kwrite", "kate", "okular", "ktip", "help-browser", "system-help", "sieveeditor", "my-kde-dock-trash", "my-kde-dock-trash-full"],
-      "teal": ["my-kde-dock-downloads", "ktorrent", "krdc", "krfb", "akregator", "org.kde.neochat", "kdeconnect"],
-      "violet": ["gwenview", "kolourpaint", "digikam", "showfoto", "spectacle", "kamoso", "skanpage", "org.kde.qrca"],
-      "red": ["elisa", "dragonplayer", "k3b"],
-      "green": ["accessories-calculator", "kcalc", "org.kde.kcalc", "kmahjongg", "kmines", "kpat", "kontact", "kmail", "korganizer", "kaddressbook"],
-      "amber": ["ark", "kontact-import-wizard", "ktnef", "accessories-character-map", "kmouth", "preferences-desktop-emoticons"]
-    }
   },
 
   "wallpaper": {

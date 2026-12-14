@@ -76,6 +76,14 @@ def check_palette():
         fail("%s: state needs 0 < hover < press <= 0.2, got %r / %r" % (rel(path), h, pr))
     if not (isinstance(st.get("focus"), (int, float)) and 0 < st["focus"] <= 1):
         fail("%s: state.focus needs 0 < focus <= 1, got %r" % (rel(path), st.get("focus")))
+    a = p.get("accents", {})
+    if a.get("default") not in a.get("colors", {}):
+        fail("%s: accents.default names no accent colour" % rel(path))
+    for k, val in a.get("colors", {}).items():
+        if not re.fullmatch(r"#[0-9a-fA-F]{6}", val):
+            fail("%s: accents.colors.%s is not #rrggbb: %r" % (rel(path), k, val))
+        if k not in a.get("names", {}):
+            fail("%s: accents.names has no name for %s" % (rel(path), k))
     w = p.get("wallpaper", {})
     for col in [w.get("ground", "")] + [b.get("color", "") for b in w.get("blooms", [])]:
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", col):
@@ -205,12 +213,12 @@ def check_night_light(name, c):
 
 
 def check_contrast():
-    path = os.path.join(ROOT, "palette", "my-kde.json")
-    with open(path, encoding="utf-8") as f:
-        p = json.load(f)
-    sets = [("dark", p)] + list(p.get("variants", {}).items())
-    for name, v in sets:
-        c = v["colors"]
+    # every variant as the build makes it: the accent tokens are worked out from Ubuntu's accents
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import build as b
+    for key in b.VARIANTS:
+        v = b.load_palette(key)
+        p, name, c = v, v["name"], v["colors"]
         check_status(name, c)
         check_night_light(name, c)
         # the keyboard focus ring (accent at state.focus over the ground): WCAG 2.2 wants 3:1 for a

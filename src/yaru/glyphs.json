@@ -1,0 +1,14 @@
+{
+  "comment": "Yaru's own window and title bar glyphs (Ubuntu 26.04, yaru-theme-icon 26.04.5.1ubuntu, Yaru/scalable/{ui,actions}/<icon>-symbolic.svg), copied as path data on a 16 x 16 grid. The window decoration, Konsole's tab close and the JetBrains title bar draw them in palette colours at build time, when Yaru itself is not at hand; everything else takes Yaru from the icon theme. Licence: CC BY-SA 4.0, see SOURCE.md.",
+  "glyphs": {
+    "minimize": {"icon": "window-minimize-symbolic", "paths": [{"d": "m4 10v1h8v-1z"}]},
+    "maximize": {"icon": "window-maximize-symbolic", "paths": [{"d": "M4 4v8h8V4zm1 1h6v6H5z"}]},
+    "restore": {"icon": "window-restore-symbolic", "paths": [{"d": "m4 6v6h6v-6zm1 1h4v4h-4z"}, {"d": "m6 4v1h5v5h1v-6z", "opacity": 0.5}]},
+    "close": {"icon": "window-close-symbolic", "paths": [{"d": "M4.795 3.912l-.883.883.147.146L7.117 8 4.06 11.059l-.147.146.883.883.146-.147L8 8.883l3.059 3.058.146.147.883-.883-.147-.146L8.883 8l3.058-3.059.147-.146-.883-.883-.146.147L8 7.117 4.941 4.06z", "rule": "evenodd"}]},
+    "alldesktops": {"icon": "view-pin-symbolic", "paths": [{"d": "M5 1l1 1v4L4 8h7L9 6V2l1-1zm2 8v4.75a16.197 16.197 0 0 0 .5 1.5 18.757 18.757 0 0 0 .5-1.5V9z"}]},
+    "keepabove": {"icon": "go-up-symbolic", "paths": [{"d": "M16 10c-.874-.69-1.757-1.397-2.656-2.008-1-.679-1.972-1.287-2.912-1.825C9.564 5.67 8.658 5.297 8 5c-.658.297-1.564.67-2.432 1.167a44.819 44.819 0 0 0-2.912 1.825C1.756 8.602.874 9.309 0 10h1.49c.524-.4 1.062-.837 1.625-1.222.71-.486 1.437-.942 2.18-1.37a39.201 39.201 0 0 1 2.5-1.285h.001L8 6.027l.203.096c.71.334 1.747.852 2.501 1.285.744.428 1.47.884 2.181 1.37.562.385 1.1.822 1.625 1.222H16z"}]},
+    "keepbelow": {"icon": "go-down-symbolic", "paths": [{"d": "M16 6c-.874.69-1.757 1.397-2.656 2.008-1 .679-1.972 1.287-2.912 1.825-.868.497-1.774.87-2.432 1.167-.658-.297-1.564-.67-2.432-1.167a44.819 44.819 0 0 1-2.912-1.825C1.756 7.398.874 6.691 0 6h1.49c.524.4 1.062.837 1.625 1.222.71.486 1.437.942 2.18 1.37.755.433 1.792.95 2.5 1.285h.001L8 9.973l.203-.096c.71-.334 1.747-.852 2.501-1.285a33.18 33.18 0 0 0 2.181-1.37c.562-.385 1.1-.822 1.625-1.222H16z"}]},
+    "shade": {"icon": "pan-up-symbolic", "paths": [{"d": "m3.5059 9.9992a0.5 0.5 0 0 1-0.37891-0.16797 0.5 0.5 0 0 1 0.041016-0.70508l4.5-4a0.50005 0.50005 0 0 1 0.66406 0l4.5 4a0.5 0.5 0 0 1 0.04102 0.70508 0.5 0.5 0 0 1-0.70508 0.04102l-4.168-3.7031-4.168 3.7031a0.5 0.5 0 0 1-0.32617 0.12695z"}]},
+    "help": {"icon": "help-about-symbolic", "paths": [{"d": "m8 16a8 8 0 0 1-8-8 8 8 0 0 1 8-8 8 8 0 0 1 8 8 8 8 0 0 1-8 8zm0-1a7 7 0 0 0 7-7 7 7 0 0 0-7-7 7 7 0 0 0-7 7 7 7 0 0 0 7 7z"}, {"d": "M8 3.75c-.386 0-.69.124-.914.373A1.27 1.27 0 0 0 6.75 5c0 .336.112.628.336.877.224.249.528.373.914.373s.69-.124.914-.373A1.27 1.27 0 0 0 9.25 5a1.27 1.27 0 0 0-.336-.877C8.69 3.874 8.386 3.75 8 3.75zM7 7v5h2V7z"}]}
+  }
+}

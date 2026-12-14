@@ -25,8 +25,8 @@ if (have.length) {
 
     // the apps pinned at first: the first installed name of each row (Fedora and Flathub name some
     // apps differently); a row with none installed is left out
-    var wanted = [["org.mozilla.firefox", "firefox"], ["org.kde.dolphin"], ["org.kde.konsole"],
-                  ["org.kde.kate", "org.kde.kwrite"], ["code", "com.visualstudio.code"],
+    // (no browser and no text editor since 2026-12-14, the user's pick: files, terminal, code, settings)
+    var wanted = [["org.kde.dolphin"], ["org.kde.konsole"], ["code", "com.visualstudio.code"],
                   ["systemsettings", "org.kde.systemsettings"]];
     var launchers = [];
     wanted.forEach(function (names) {
@@ -37,9 +37,9 @@ if (have.length) {
     var tasks = dock.addWidget("org.kde.plasma.icontasks");
     tasks.currentConfigGroup = ["General"];
     tasks.writeConfig("launchers", launchers);   // a list: a joined string reads as one broken launcher
-    // square tasks: an icon-only task is the dock's height plus the frame's side margins times this
-    // (default 1); with 0 the hover tiles are square and the apps sit as close as Downloads and the trash
-    tasks.writeConfig("iconSpacing", 0);
+    // below the setting's range: Plasma makes an icon task as wide as tall plus its frame's side
+    // margins times this; -1 takes them off, so the icons stand 8 px apart, still 48 px each
+    tasks.writeConfig("iconSpacing", -1);
 
     dock.addWidget("org.mykde.separator");
 

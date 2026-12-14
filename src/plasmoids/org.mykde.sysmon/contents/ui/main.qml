@@ -202,6 +202,9 @@ PlasmoidItem {
         property alias colors: big.colors
         property alias maximum: big.maximum
         Layout.fillWidth: true
+        // the launcher's content line, smallSpacing in from the popup's edge (docs/DESIGN.md, Alignment)
+        Layout.leftMargin: Kirigami.Units.smallSpacing
+        Layout.rightMargin: Kirigami.Units.smallSpacing
         spacing: Kirigami.Units.smallSpacing
 
         RowLayout {
@@ -266,6 +269,8 @@ PlasmoidItem {
 
         PC3.ToolButton {
             Layout.alignment: Qt.AlignRight
+            // its text ends on the line, its box past it
+            Layout.rightMargin: Kirigami.Units.smallSpacing - rightPadding
             text: "System Monitor"
             icon.name: "utilities-system-monitor"
             onClicked: root.openMonitor()

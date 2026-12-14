@@ -11,8 +11,11 @@ plugins live in the matching .../share/JetBrains/<Name> or .../data/JetBrains/<N
 
 apply copies the plugin jar there when it differs (prints "write" or "same" and the path, for install.sh's manifest) and touches only
 the theme choice: options/laf.xml (the theme, and "sync with OS" with our two variants, so the IDE
-follows a dark/light switch while it runs) and options/colors.scheme.xml (the editor scheme). Both
-files are saved once under STATE/jetbrains/ first; restore puts them back. Nothing else of the IDE
+follows a dark/light switch while it runs) and options/colors.scheme.xml (the editor scheme), plus
+our own plugin's line in options/pluginUpdateSources.xml: since 2026.3 an IDE asks at every start
+where a plugin it did not bundle came from ("Cannot update plugin"), and a jar from disk has no
+answer. The line names JetBrains Marketplace, which has no plugin of that id, so nothing ever
+updates it. These files are saved once under STATE/jetbrains/ first; restore puts them back. Nothing else of the IDE
 is changed. An IDE that is running rewrites these files when it quits: it takes the theme after a
 restart, or through its own Settings > Appearance.
 """
@@ -22,13 +25,20 @@ import re
 import shutil
 import sys
 import xml.etree.ElementTree as ET
+import zipfile
 
 HOME = os.path.expanduser("~")
 CONF = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
 DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local", "share")
 NAME = re.compile(r"^[A-Za-z]+\d{4}\.\d+$")   # PyCharm2026.3, RustRover2026.3, IntelliJIdea2026.3...
 JAR = "my-kde-theme.jar"
-FILES = ("laf.xml", "colors.scheme.xml")
+FILES = ("laf.xml", "colors.scheme.xml", "pluginUpdateSources.xml")
+MARKETPLACE = "https://plugins.jetbrains.com/pluginManager"
+
+
+def plugin_id(jar):
+    with zipfile.ZipFile(jar) as z:
+        return ET.fromstring(z.read("META-INF/plugin.xml")).findtext("id")
 
 
 def ides():
@@ -53,13 +63,16 @@ def backup_dir(state, conf):
 
 
 def save_once(state, conf):
+    """Each file once, before we first write it: per file, so a file added to FILES in a later
+    release (pluginUpdateSources.xml) is still saved for an install made before it."""
     bdir = backup_dir(state, conf)
-    if os.path.isdir(bdir):
-        return
-    os.makedirs(bdir)
-    with open(os.path.join(bdir, "path"), "w", encoding="utf-8") as f:
-        f.write(conf + "\n")
+    os.makedirs(bdir, exist_ok=True)
+    if not os.path.exists(os.path.join(bdir, "path")):
+        with open(os.path.join(bdir, "path"), "w", encoding="utf-8") as f:
+            f.write(conf + "\n")
     for name in FILES:
+        if os.path.exists(os.path.join(bdir, name)) or os.path.exists(os.path.join(bdir, name + ".absent")):
+            continue
         src = os.path.join(conf, "options", name)
         if os.path.exists(src):
             shutil.copy2(src, os.path.join(bdir, name))
@@ -93,6 +106,7 @@ def set_child(comp, tag, **attrs):
 
 def apply(state, jar, dark_id, light_id, variant, scheme):
     current = light_id if variant == "light" else dark_id
+    pid = plugin_id(jar)
     for conf, plugins in ides():
         save_once(state, conf)
         os.makedirs(plugins, exist_ok=True)
@@ -119,10 +133,22 @@ def apply(state, jar, dark_id, light_id, variant, scheme):
         root, comp = component(colors, "EditorColorsManagerImpl")
         set_child(comp, "global_color_scheme", name=scheme)
         save(root, colors)
+        sources = os.path.join(conf, "options", "pluginUpdateSources.xml")
+        root, comp = component(sources, "PluginUpdateSources")
+        box = comp.find("sources")
+        if box is None:
+            box = ET.SubElement(comp, "sources")
+        if box.find("entry[@pluginId='%s']" % pid) is None:
+            entry = ET.SubElement(box, "entry", {"pluginId": pid})
+            ET.SubElement(entry, "updateSource", {"host": MARKETPLACE})
+            save(root, sources)
 
 
 def restore(state):
-    for bdir in sorted(glob.glob(os.path.join(state, "jetbrains", "*"))):
+    # listdir, not glob: the folders are named after ".config/JetBrains/<IDE>" and start with a dot,
+    # which glob("*") skips (before 2026-12-14 uninstall restored nothing)
+    top = os.path.join(state, "jetbrains")
+    for bdir in sorted(os.path.join(top, n) for n in (os.listdir(top) if os.path.isdir(top) else [])):
         try:
             with open(os.path.join(bdir, "path"), encoding="utf-8") as f:
                 conf = f.read().strip()

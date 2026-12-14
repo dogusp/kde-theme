@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-<style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:{{fg}};}.ColorScheme-NegativeText{color:{{negative}};}.ColorScheme-NeutralText{color:{{neutral}};}</style>
-<circle class="ColorScheme-Text" fill="currentColor" cx="5.5" cy="12" r="1.7"/><circle class="ColorScheme-Text" fill="currentColor" cx="12" cy="12" r="1.7"/><circle class="ColorScheme-Text" fill="currentColor" cx="18.5" cy="12" r="1.7"/>
-</svg>

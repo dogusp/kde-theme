@@ -23,11 +23,20 @@ import sys
 BEGIN = "/* my-kde: begin (written by install.sh, removed by ./install.sh --uninstall) */"
 END = "/* my-kde: end */"
 IMPORT = "@import 'colors.css';"
+GTK4_ONLY = "/* gtk4 only:"
 
 
 def targets():
     conf = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
     return [os.path.join(conf, d, "gtk.css") for d in ("gtk-3.0", "gtk-4.0")]
+
+
+def for_target(block, path):
+    """The block for one gtk.css: GTK3's stops at the "gtk4 only" comment (libadwaita's custom
+    properties, which GTK3 cannot parse)."""
+    if os.path.basename(os.path.dirname(path)) == "gtk-3.0" and GTK4_ONLY in block:
+        return block.split(GTK4_ONLY, 1)[0].rstrip("\n")
+    return block
 
 
 def strip(text):
@@ -60,7 +69,7 @@ def apply(css):
     for path in targets():
         old = read(path)
         base = strip(old) if old is not None else IMPORT + "\n"
-        new = base.rstrip("\n") + "\n\n" + BEGIN + "\n" + block + "\n" + END + "\n"
+        new = base.rstrip("\n") + "\n\n" + BEGIN + "\n" + for_target(block, path) + "\n" + END + "\n"
         if new != old:
             save(path, new)
             changed = True

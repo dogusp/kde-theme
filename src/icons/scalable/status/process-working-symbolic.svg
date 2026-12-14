@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-<style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:{{fg}};}.ColorScheme-NegativeText{color:{{negative}};}.ColorScheme-NeutralText{color:{{neutral}};}</style>
-<path class="ColorScheme-Text" fill="currentColor" d="M12 3.25a8.75 8.75 0 1 1-8.75 8.75h1.75A7 7 0 1 0 12 5z"/>
-</svg>

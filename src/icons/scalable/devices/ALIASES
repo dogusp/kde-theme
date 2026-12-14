@@ -1,5 +1,0 @@
-# alias -> source (copied at build time)
-# the device notifier (Disks & Devices) asks the icon theme for this in the tray list
-device-notifier.svg -> drive-removable-media-usb-pendrive.svg
-audio-input-microphone-symbolic.svg -> audio-input-microphone.svg
-audio-speakers-symbolic.svg -> audio-speakers.svg

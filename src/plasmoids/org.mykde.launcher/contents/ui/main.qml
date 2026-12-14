@@ -19,7 +19,6 @@ import "Palette.js" as Pal
 import org.kde.coreaddons as KCoreAddons
 import org.kde.plasma.private.kicker as Kicker
 import org.kde.plasma.private.sessions as Sessions
-import "AppGlyph.js" as AppGlyph
 
 PlasmoidItem {
     id: root
@@ -28,22 +27,16 @@ PlasmoidItem {
     toolTipMainText: ""
     toolTipSubText: ""
 
-    // one line glyph per kind of thing, in the text colour (see AppGlyph.js)
     // Shorter names for the pinned tiles, where a long name is cut off; lists keep the full name.
+    // a list row's inner side padding: the row's drawing sits this far in from its hover box, and
+    // lists reach out by as much, so the drawing is on the content line (docs/DESIGN.md, Alignment);
+    // on the right by their scroll bar's width too, which then sits past the line
+    readonly property int rowPad: Kirigami.Units.smallSpacing * 2
     readonly property var tileNames: ({ "systemsettings.desktop": "Settings" })
     function tileName(id, name) {
         // the id comes as "systemsettings.desktop", "applications:systemsettings.desktop" or a path
         const base = (id || "").toString().split(/[\/:]/).pop()
         return tileNames[base] || name
-    }
-
-    function glyphFor(id, name, url) {
-        const u = (url || "").toString();
-        // apps are .desktop files, and their url is a file: one too
-        if (u.startsWith("file:") && !u.endsWith(".desktop") && !(id || "").endsWith(".desktop")) {
-            return Qt.resolvedUrl(u.endsWith("/") ? "glyphs/folder.svg" : "glyphs/document.svg");
-        }
-        return Qt.resolvedUrl(AppGlyph.glyph(id || u, name));
     }
 
     Kicker.RootModel {
@@ -134,11 +127,7 @@ PlasmoidItem {
             anchors.centerIn: parent
             width: Kirigami.Units.iconSizes.small
             height: width
-            source: "my-kde-launcher"
-            // coloured here, not by the icon theme: after a --light/--dark switch Plasma can keep
-            // drawing the other variant's cached icon, which on the light bar was a pale blue
-            isMask: true
-            color: Kirigami.Theme.focusColor
+            source: "view-app-grid-symbolic"   // the icon theme's own app grid
             active: compact.containsMouse
         }
     }
@@ -223,6 +212,7 @@ PlasmoidItem {
                     PC3.ToolButton {
                         text: i18n("All apps")
                         font: Kirigami.Theme.smallFont
+                        Layout.rightMargin: -rightPadding
                         onClicked: { panel.showAll = true; allList.currentIndex = 0; search.forceActiveFocus(); }
                     }
                 }
@@ -250,17 +240,23 @@ PlasmoidItem {
                     text: i18n("Recent")
                     visible: recentList.count > 0
                 }
-                ListView {
-                    id: recentList
+                // scrolls like the other lists: more recent files than fit were cut off at the
+                // bottom and could not be reached (the user's report, 2026-12-14)
+                PC3.ScrollView {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    clip: true
-                    interactive: false
-                    model: recentModel
-                    delegate: Row2 {
-                        width: recentList.width
-                        current: false
-                        sourceModel: recentModel
+                    Layout.leftMargin: -root.rowPad
+                    Layout.rightMargin: -root.rowPad - (PC3.ScrollBar.vertical && PC3.ScrollBar.vertical.visible ? PC3.ScrollBar.vertical.width : 0)
+                    ListView {
+                        id: recentList
+                        clip: true
+                        model: recentModel
+                        boundsBehavior: Flickable.StopAtBounds
+                        delegate: Row2 {
+                            width: recentList.width
+                            current: false
+                            sourceModel: recentModel
+                        }
                     }
                 }
             }
@@ -274,6 +270,7 @@ PlasmoidItem {
                 PC3.ToolButton {
                     text: i18n("Pinned")
                     font: Kirigami.Theme.smallFont
+                    Layout.rightMargin: -rightPadding
                     onClicked: { panel.showAll = false; search.forceActiveFocus(); }
                 }
             }
@@ -281,6 +278,8 @@ PlasmoidItem {
                 visible: !panel.searching && panel.showAll
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                Layout.leftMargin: -root.rowPad
+                Layout.rightMargin: -root.rowPad - (PC3.ScrollBar.vertical && PC3.ScrollBar.vertical.visible ? PC3.ScrollBar.vertical.width : 0)
                 ListView {
                     id: allList
                     model: root.allApps
@@ -300,6 +299,8 @@ PlasmoidItem {
                 visible: panel.searching
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                Layout.leftMargin: -root.rowPad
+                Layout.rightMargin: -root.rowPad - (PC3.ScrollBar.vertical && PC3.ScrollBar.vertical.visible ? PC3.ScrollBar.vertical.width : 0)
                 ListView {
                     id: resultList
                     model: root.results
@@ -364,7 +365,12 @@ PlasmoidItem {
                 }
                 FootButton { glyph: "lock"; tip: i18n("Lock"); onClicked: { root.expanded = false; session.lock(); } }
                 FootButton { glyph: "sleep"; tip: i18n("Sleep"); onClicked: { root.expanded = false; session.suspend(); } }
-                FootButton { glyph: "power"; tip: i18n("Shut down, restart or log out"); onClicked: { root.expanded = false; session.requestLogoutPrompt(); } }
+                FootButton {
+                    glyph: "power"; tip: i18n("Shut down, restart or log out")
+                    // the glyph ends on the line, its hover square past it
+                    Layout.rightMargin: -(implicitWidth - Kirigami.Units.iconSizes.small) / 2
+                    onClicked: { root.expanded = false; session.requestLogoutPrompt(); }
+                }
             }
         }
     }
@@ -385,7 +391,7 @@ PlasmoidItem {
         property bool hovered: false
         radius: {{radius_control}}
         color: hovered ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, Pal.state.hover)
-             : Pal.c("selection", Kirigami.Theme.backgroundColor)
+             : Kirigami.Theme.highlightColor
         opacity: hovered ? 1 : (current ? 0.55 : 0)
     }
 
@@ -409,22 +415,11 @@ PlasmoidItem {
         Column {
             anchors.centerIn: parent
             spacing: Kirigami.Units.smallSpacing
-            Rectangle {
+            Kirigami.Icon {
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: Kirigami.Units.gridUnit * 2.2
+                width: Kirigami.Units.iconSizes.large
                 height: width
-                radius: {{radius_control}}
-                color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.06)
-                border.width: 1
-                border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.08)
-                Kirigami.Icon {
-                    anchors.centerIn: parent
-                    width: 20
-                    height: 20
-                    source: root.glyphFor(tile.model.favoriteId, tile.model.display, tile.model.url)
-                    isMask: true
-                    color: Kirigami.Theme.textColor
-                }
+                source: tile.model.decoration   // the app's own icon, from the icon theme
             }
             PC3.Label {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -461,15 +456,13 @@ PlasmoidItem {
         Highlight { anchors.fill: parent; current: row.current; hovered: row.hovered }
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: Kirigami.Units.smallSpacing * 2
-            anchors.rightMargin: Kirigami.Units.smallSpacing * 2
+            anchors.leftMargin: root.rowPad
+            anchors.rightMargin: root.rowPad
             spacing: Kirigami.Units.smallSpacing * 2
             Kirigami.Icon {
-                Layout.preferredWidth: 16
-                Layout.preferredHeight: 16
-                source: root.glyphFor(row.model.favoriteId, row.model.display, row.model.url)
-                isMask: true
-                color: Kirigami.Theme.textColor
+                Layout.preferredWidth: 22
+                Layout.preferredHeight: 22
+                source: row.model.decoration
             }
             PC3.Label {
                 Layout.fillWidth: true
@@ -500,9 +493,9 @@ PlasmoidItem {
                 anchors.centerIn: parent
                 width: Kirigami.Units.iconSizes.small
                 height: width
-                source: Qt.resolvedUrl("glyphs/" + foot.glyph + ".svg")
-                isMask: true
-                color: foot.lit ? Kirigami.Theme.textColor : Pal.c("muted", Kirigami.Theme.backgroundColor)
+                // the icon theme's own session icons
+                source: ({lock: "system-lock-screen-symbolic", sleep: "system-suspend-symbolic",
+                          power: "system-shutdown-symbolic"})[foot.glyph]
             }
         }
         display: PC3.AbstractButton.IconOnly

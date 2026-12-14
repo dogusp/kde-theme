@@ -10,19 +10,38 @@
 set -u
 NAME="{{name}}"
 LNF="{{lnf_id}}"
+DEFAULT_ACCENT="{{accent_name}}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/$NAME"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 
 lnf="$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)"
+# ours: org.mykde.desktop[.light][.<accent>] -> my-kde[-light][-<accent>]; the default accent has no suffix
 case "$lnf" in
-    "$LNF")       variant=dark;  pkg="$NAME" ;;
-    "$LNF.light") variant=light; pkg="$NAME-light" ;;
-    *)            exit 0 ;;      # another theme: not ours to follow
+    "$LNF"|"$LNF".*) ;;
+    *) exit 0 ;;                 # another theme: not ours to follow
 esac
-[[ "$(cat "$STATE/variant" 2>/dev/null)" == "$variant" ]] && exit 0
+rest="${lnf#"$LNF"}"; rest="${rest#.}"
+# the Dock edition (ends in .dock): the same variant, with the dock panel
+edition=""
+[[ "$rest" == dock || "$rest" == *.dock ]] && { edition=dock; rest="${rest%dock}"; rest="${rest%.}"; }
+variant=dark
+[[ "$rest" == light || "$rest" == light.* ]] && { variant=light; rest="${rest#light}"; rest="${rest#.}"; }
+accent="${rest:-$DEFAULT_ACCENT}"
+pkg="$NAME"; [[ "$variant" == light ]] && pkg+="-light"; [[ -n "$rest" ]] && pkg+="-$rest"
+grep -q "^$pkg"$'\t' "$HERE/names.tsv" || exit 0
 mkdir -p "$STATE"
+qdbus="$(command -v qdbus6 || command -v qdbus-qt6 || command -v qdbus)"
+# the dock: added with a Dock edition, removed with a plain one; no other panel is touched
+if [[ "$(cat "$STATE/edition" 2>/dev/null)" != "$edition" ]]; then
+    echo "$edition" > "$STATE/edition"
+    js="$HERE/dock-remove.js"; [[ "$edition" == dock ]] && js="$HERE/dock-add.js"
+    [[ -n "$qdbus" && -f "$js" ]] && "$qdbus" org.kde.plasmashell /PlasmaShell \
+        org.kde.PlasmaShell.evaluateScript "$(cat "$js")" >/dev/null 2>&1
+fi
+[[ "$(cat "$STATE/variant" 2>/dev/null)" == "$variant" && "$(cat "$STATE/accent" 2>/dev/null)" == "$accent" ]] && exit 0
 echo "$variant" > "$STATE/variant"   # first, so the writes below do not start a second run
+echo "$accent" > "$STATE/accent"
 sleep 2                              # let the page finish writing its own settings first
 
 w() { kwriteconfig6 --notify --file "$1" --group "$2" --key "$3" "$4"; }
@@ -38,7 +57,6 @@ w kdeglobals KDE unionStyle "$pkg"
 w kdeglobals General ColorScheme "$pkg"
 plasma-apply-colorscheme BreezeDark >/dev/null 2>&1
 plasma-apply-colorscheme "$pkg" >/dev/null 2>&1
-qdbus="$(command -v qdbus6 || command -v qdbus-qt6 || command -v qdbus)"
 # icons, Plasma style, window decoration
 changer="$(ls /usr/libexec/plasma-changeicons /usr/lib/plasma-changeicons /usr/lib/*/libexec/plasma-changeicons 2>/dev/null | head -1)"
 w kdeglobals Icons Theme "$pkg"
@@ -52,12 +70,12 @@ fi
 # terminal (new windows), Kate and KWrite
 w konsolerc "Desktop Entry" DefaultProfile "$pkg.profile"
 w konsolerc TabBar TabBarUserStyleSheetFile "file://$DATA/konsole/$pkg-tabs.css"
-# open terminals too, where a session still uses our other variant's profile
+# open terminals too, where a session still uses another of our variants' profiles
 if [[ -n "$qdbus" ]]; then
-    case "$variant" in dark) old="$NAME-light" ;; light) old="$NAME" ;; esac
     for svc in $("$qdbus" | grep -o 'org\.kde\.konsole-[0-9]*'); do
         for s in $("$qdbus" "$svc" | grep '^/Sessions/'); do
-            [[ "$("$qdbus" "$svc" "$s" org.kde.konsole.Session.profile 2>/dev/null)" == "$old" ]] \
+            old="$("$qdbus" "$svc" "$s" org.kde.konsole.Session.profile 2>/dev/null)"
+            [[ "$old" != "$pkg" ]] && grep -q "^$old"$'\t' "$HERE/names.tsv" \
                 && "$qdbus" "$svc" "$s" org.kde.konsole.Session.setProfile "$pkg" >/dev/null 2>&1
         done
     done
@@ -71,14 +89,21 @@ if [[ -s "$STATE/vscode-editors" ]]; then
         python3 "$HERE/vscode.py" apply "$STATE" "$cli" "$shown" >/dev/null 2>&1
     done < "$STATE/vscode-editors"
 fi
-# The shell takes the new style from the notified change; it is not restarted (2026-12-14): each
-# restart leaked about 100 MB of graphics memory in the VMware guest driver, and a restart is not
-# needed for the switch in Plasma 6.8 (menus and the launcher checked both ways). The cache goes
-# again because applications still running on the old style refill it in between,
+# The shell takes the new style from the notified change, but keeps every icon it has drawn: each
+# variant has its own Yaru (Yaru-blue's folders, not Yaru's), so the dock and the desktop showed the
+# old accent until the next login. It restarts once, here. The cache goes again because
+# applications still running on the old style refill it in between,
 rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/union"
 # and once more when everything has settled: running applications get the style and the palette
 # change one after the other and can still write an entry made of the new style and the old
 # palette (a file dialog then opened with black fields and invisible text)
+sleep 5
+rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/union"
+rm -f "${XDG_CACHE_HOME:-$HOME/.cache}/icon-cache.kcache"
+systemctl --user restart plasma-plasmashell >/dev/null 2>&1
+# The new shell writes an entry while it starts, and that entry drew the next Dolphin with the other
+# variant's fields (dark path fields and an unreadable tab in the light variant, 2026-12-14): it goes
+# once the shell is up
 sleep 5
 rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/union"
 exit 0

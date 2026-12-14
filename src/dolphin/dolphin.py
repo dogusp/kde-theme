@@ -8,7 +8,8 @@ What it changes:
   - keyboard shortcuts, Midnight/Total Commander style, through Dolphin's own ui.rc override
     (~/.local/share/kxmlgui5/dolphin/dolphinui.rc, ActionProperties). A file the user already has is
     edited in place, so their toolbar customisations stay.
-  - the view button (icons / compact / details, zoom, sort) leaves the toolbar. It is a split button
+  - the toolbar is a commander's button bar and the path sits on top of each pane (see LAYOUT).
+    Before 2026-12-14: the view button (icons / compact / details, zoom, sort) left the toolbar. It is a split button
     with an arrow (its icon part switches the mode, only the arrow opens the menu), and the hamburger
     menu takes in every action the toolbar does not show: the view choices then open from there with
     one click, no arrow (the user's pick, 2026-12-11). Only in Dolphin's own full copy of the file, which it writes on its first start
@@ -74,6 +75,13 @@ SHORTCUTS = {
     "show_folders_panel": "Shift+F7",
 }
 
+# Toolbar actions whose icon is a full-colour app icon: the toolbar draws monochrome glyphs. Opening a
+# terminal is Konsole in a window of its own (the user, 2026-12-14), and that action's icon is
+# Konsole's app icon.
+ICONS = {
+    "open_terminal_here": "utilities-terminal-symbolic",
+}
+
 HIDDEN_GROUPS = ("Remote", "RecentlySaved")
 
 def _ui_values():
@@ -117,7 +125,9 @@ def restore(state):
     if not os.path.isdir(d):
         return
     vals = json.load(open(os.path.join(d, "values.json")))
-    if any(os.path.exists(os.path.join(d, f)) for f in ("toolbar-moved", "toolbar-added")):
+    if os.path.exists(os.path.join(d, "toolbar.xml")):
+        _toolbar_saved_back(state)
+    elif any(os.path.exists(os.path.join(d, f)) for f in ("toolbar-moved", "toolbar-added")):
         _toolbar_back(state)
     if os.path.exists(os.path.join(d, "places-closed")):
         _dock("placesDock", True)
@@ -130,6 +140,11 @@ def restore(state):
         for p in tree.getroot().findall("ActionProperties"):
             for a in list(p.findall("Action")):
                 n = a.get("name")
+                if n in ICONS and a.get("icon") == ICONS[n]:
+                    a.attrib.pop("icon")
+                    if len(a.attrib) == 1:
+                        p.remove(a)
+                        continue
                 if n not in vals["ui"]:
                     continue
                 if vals["ui"][n] is None:
@@ -187,6 +202,13 @@ def shortcuts():
             a = ET.SubElement(props, "Action", {"name": name})
         if a.get("shortcut") != keys:
             a.set("shortcut", keys)
+            changed = True
+    for name, icon in ICONS.items():
+        a = have.get(name)
+        if a is None:
+            a = have[name] = ET.SubElement(props, "Action", {"name": name})
+        if a.get("icon") != icon:
+            a.set("icon", icon)
             changed = True
     if changed:
         _write_ui(tree)
@@ -286,57 +308,75 @@ def _viewprops_back(state):
         os.remove(VIEW_FILE)
 
 
-# Buttons put into the gap between forward and the path (Dolphin keeps the path aligned with the file
-# view, so the space left of it is empty otherwise): up a folder. Home was here too until the places
-# panel closed (2026-12-12): Dolphin then puts a places button, home first, at the start of each path.
-ADDED = ("go_up",)
+# The toolbar of a commander (option B of the Dolphin toolbar canvas, 2026-12-14). The path leaves
+# the toolbar: without `url_navigators` there Dolphin puts a path on top of each pane, as wide as the
+# pane, so both line up with what they show. The row it frees holds a Total Commander button bar:
+# navigation, then the F-key file operations (F5 copy and F6 move to the other pane, F7 new folder,
+# F8 trash), then view toggles, then split, search and the menu. None has a drop-down arrow (the
+# user wants one click). The toolbar as it was is saved once and put back on restore.
+LAYOUT = ("go_back", "go_forward", "go_up", "|",
+          "new_tab", "create_dir", "|",
+          "copy_to_inactive_split_view", "move_to_inactive_split_view", "renamefile", "movetotrash", "|",
+          "edit_cut", "edit_copy", "edit_paste", "|",
+          "show_hidden_files", "show_preview", "show_filter_bar", "|",
+          "open_terminal_here", "split_view", "toggle_search", "hamburger_menu")
+
+
+def _layout_matches(tb):
+    have = [("|" if c.tag == "Separator" else c.get("name")) for c in tb if c.tag in ("Action", "Separator")]
+    return have == list(LAYOUT) and tb.get("iconText") == "icononly"
 
 
 def toolbar(state):
-    """Take the view button off the toolbar and put up and home after forward. Each change is
-    flagged in STATE_DIR so an uninstall undoes only what was done here."""
+    """Lay the main toolbar out as LAYOUT. The toolbar is saved (once) as it was before."""
     if not os.path.exists(UI_RC):
         return False
+    d = os.path.join(state, "dolphin")
+    saved = os.path.join(d, "toolbar.xml")
+    if not os.path.exists(saved) and any(os.path.exists(os.path.join(d, f))
+                                         for f in ("toolbar-moved", "toolbar-added")):
+        _toolbar_back(state)  # an earlier version's edits: undo them, so what is saved is the user's
+        for f in ("toolbar-moved", "toolbar-added"):
+            if os.path.exists(os.path.join(d, f)):
+                os.remove(os.path.join(d, f))
     tree = ET.parse(UI_RC)
     tb = _toolbar(tree)
     if tb is None:
         return False
-    d = os.path.join(state, "dolphin")
-    acts = {c.get("name"): c for c in tb if c.tag == "Action"}
-    changed = False
-    if "view_settings" in acts:
-        tb.remove(acts["view_settings"])
-        open(os.path.join(d, "toolbar-moved"), "w").close()
-        changed = True
-    path = os.path.join(d, "toolbar-added")
-    old = open(path).read().split() if os.path.exists(path) else []
-    gone = [n for n in old if n not in ADDED]
-    if gone:
-        # buttons an earlier version added and this one no longer does
-        for n in gone:
-            if n in acts:
-                tb.remove(acts.pop(n))
-        old = [n for n in old if n in ADDED]
-        with open(path, "w") as f:
-            f.write(" ".join(old) + "\n")
-        changed = True
-    if "go_forward" in acts:
-        at = list(tb).index(acts["go_forward"]) + 1
-        added = []
-        for name in ADDED:
-            el = acts.get(name)
-            if el is None:  # an Element with no children is falsy: compare with None
-                el = ET.Element("Action", {"name": name})
-                tb.insert(at, el)
-                added.append(name)
-            at = list(tb).index(el) + 1
-        if added:
-            with open(path, "w") as f:
-                f.write(" ".join(sorted(set(old + added))) + "\n")
-            changed = True
-    if changed:
-        _write_ui(tree)
-    return changed
+    if not os.path.exists(saved):
+        with open(saved, "wb") as f:
+            f.write(ET.tostring(tb))
+    if _layout_matches(tb):
+        return False
+    # icons only: with their names beside them the bar ran past a 2000 px window; names show as tooltips
+    tb.set("iconText", "icononly")
+    for ch in [ch for ch in tb if ch.tag in ("Action", "Separator")]:
+        tb.remove(ch)
+    for name in LAYOUT:
+        tb.append(ET.Element("Separator") if name == "|" else ET.Element("Action", {"name": name}))
+    _write_ui(tree)
+    return True
+
+
+def _toolbar_saved_back(state):
+    """Undo toolbar(): the main toolbar as it was before the first install."""
+    saved = os.path.join(state, "dolphin", "toolbar.xml")
+    if not os.path.exists(saved) or not os.path.exists(UI_RC):
+        return
+    tree = ET.parse(UI_RC)
+    root = tree.getroot()
+    tb = _toolbar(tree)
+    old = ET.fromstring(open(saved, "rb").read())
+    if tb is None:
+        root.append(old)
+    else:
+        root.insert(list(root).index(tb), old)
+        root.remove(tb)
+    _write_ui(tree)
+
+
+# Earlier versions edited the toolbar in place: up after forward, the view button out.
+ADDED = ("go_up",)
 
 
 def _toolbar_back(state):

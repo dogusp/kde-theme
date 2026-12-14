@@ -138,6 +138,19 @@ combobox.flat.editable {
     }
 }
 
+/* an editable combo (Dolphin's path, the file dialog's) has no edge line of its own, only its dark
+   fill: Dolphin sets it between the tab bar's line and the file view's edge, and its frame lay on
+   both (2026-12-14). Union cannot add room there (inset shrank the field, margin is ignored).
+   Focus still rings it in the accent. */
+combobox.editable,
+combobox.flat.editable {
+    border: 1px solid var(--mk-bg0);
+
+    &:hovered {
+        border: 1px solid var(--mk-bg0);
+    }
+}
+
 /* ---- lists, trees, icon views ----------------------------------------- */
 
 itemdelegate,
@@ -185,13 +198,16 @@ graphicsview itemviewitem {
     }
 }
 
-/* the keyboard focus frame inside views: barely there, the selection carries the meaning */
+/* the keyboard focus frame inside views: barely there, the selection carries the meaning. None on a
+   selected item: the tint already marks it, and an accent ring on top drew the one current row of
+   a selection differently from the others (the user's report, 2026-12-14). It stays on a current
+   item that is not selected (Ctrl+arrows). */
 focusframe {
     border: 1px solid modify-color({{accent}} set-alpha 0.45);
     border-radius: var(--mk-radius-small);
 
     &:highlighted {
-        border: 1px solid modify-color({{accent}} set-alpha 0.6);
+        border: none;
     }
 }
 
@@ -212,8 +228,10 @@ tabbutton {
     /* Union reads a two-value padding as horizontal, vertical (the reverse of CSS): spell it out */
     padding-top: 14px;
     padding-bottom: 14px;
-    padding-left: 14px;
-    padding-right: 14px;
+    /* 8 at the sides: the first tab's icon then starts on the line of the toolbar, the path bar and
+       the file list below it (Dolphin, the user's report, 2026-12-14; it was 14) */
+    padding-left: 8px;
+    padding-right: 8px;
     /* kept small: Qt Widgets tabs (Dolphin) draw the icon lower by the top inset, the text not */
     inset-top: 2px;
     inset-bottom: 2px;
@@ -1031,6 +1049,13 @@ monthgrid label {
    circles, the bar's buttons squares). Since 2026-12-13 the window buttons are rounded squares too. */
 toolbutton[display="icon-only"] {
     border-radius: var(--corner-radius);
+}
+
+/* the first button sits on the window's content line, with the tabs, path bar and list under it
+   (2026-12-14) */
+toolbar {
+    padding-left: 0px;
+    padding-right: 0px;
 }
 
 /* `visibility: hidden` does not take here (tried 2026-12-11); a zero-size indicator with no icon does */

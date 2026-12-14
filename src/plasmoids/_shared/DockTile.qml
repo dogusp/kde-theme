@@ -15,24 +15,27 @@ MouseArea {
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton | Qt.MiddleButton
 
+    // as wide as Plasma makes an app beside it (its height less the frame's side margins: the dock's
+    // task manager runs at iconSpacing -1), less the spacing the panel puts between two widgets,
+    // which apps inside one task manager do not get; the icon keeps its size and overhangs evenly
+    readonly property real slot: height - frame.margins.left - frame.margins.right - Kirigami.Units.smallSpacing
     Layout.fillHeight: true
-    Layout.preferredWidth: height
-    Layout.minimumWidth: height
-    Layout.maximumWidth: height
+    Layout.preferredWidth: slot
+    Layout.minimumWidth: slot
+    Layout.maximumWidth: slot
 
     KSvg.FrameSvgItem {
         id: frame
         anchors.fill: parent
         imagePath: "widgets/tasks"
-        prefix: [""]                  // no box round the icon: the tile is the icon (large/apps)
+        prefix: [""]                  // no box round the icon: the icon stands alone, like the apps'
     }
     Kirigami.Icon {
         id: icon
-        anchors.fill: parent
-        anchors.leftMargin: frame.margins.left
-        anchors.rightMargin: frame.margins.right
-        anchors.topMargin: frame.margins.top
-        anchors.bottomMargin: frame.margins.bottom
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: (frame.margins.top - frame.margins.bottom) / 2
+        width: tile.height - frame.margins.top - frame.margins.bottom
+        height: width
         active: tile.containsMouse || tile.lit
         roundToIconSize: true         // the standard size, as Plasma rounds the apps beside it
     }
