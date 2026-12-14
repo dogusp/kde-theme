@@ -25,6 +25,7 @@ git clone https://github.com/dogusp/kde-theme.git
 cd kde-theme
 ./install.sh              # first install and every update are the same command
 ./install.sh --layout     # once: replace your panels with the my-kde top bar (old layout is backed up)
+./install.sh --dock       # optional: a dock at the bottom (apps, Downloads, trash); --no-dock removes it
 ```
 
 | Command | What it does |
@@ -35,6 +36,7 @@ cd kde-theme
 | `./install.sh --no-apply` | install files only, keep the active theme |
 | `./install.sh --light` / `--dark` | switch variant; remembered, so a plain `./install.sh` keeps it. Both are installed, so System Settings › Global Theme (or Plasma's light/dark switch) switches everything too: the follower applies what that page cannot (application style, Konsole, Kate, VS Code); JetBrains IDEs follow by themselves |
 | `./install.sh --layout` | also apply the top bar layout |
+| `./install.sh --dock` / `--no-dock` | add or remove the dock: a floating, centred panel at the bottom with pinned and open apps, a separator, Downloads and the trash, next to your panels (none of them is touched). It hides while a window covers it and comes back at the bottom edge. Right-click it, *Show Panel Configuration*, for its size, hiding and position. Downloads opens newest first as a grid with previews or as a list (the two buttons in its header); the trash opens in Dolphin and empties from its right-click menu |
 | `./install.sh --system` | also theme the login screen (asks for `sudo`; see below) |
 | `./install.sh --doctor` | after a Fedora or Plasma update: what of the theme still holds, and what to run; changes nothing |
 | `./install.sh --uninstall` | remove everything installed, restore previous settings and panels |

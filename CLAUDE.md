@@ -73,6 +73,7 @@ Components and where they install (details in the skill):
 | Window switcher (Alt+Tab, QML) | `~/.local/share/kwin/tabbox/` |
 | Dolphin commander (settings and shortcuts; no files of its own) | `~/.config/dolphinrc`, `~/.local/share/dolphin/view_properties/global/`, `~/.local/share/kxmlgui5/dolphin/`, `~/.local/share/user-places.xbel`, `~/.local/state/dolphinstaterc` |
 | Own plasmoids and KWin scripts/effects | via `kpackagetool6` |
+| Dock (optional, `--dock`): one panel of Plasma's, scripts in `src/dock/` | `plasma-org.kde.plasma.desktop-appletsrc`, via `evaluateScript` |
 | JetBrains color theme (a plugin jar; only for IDEs that have run once, Flatpak too) | `~/.local/share/JetBrains/<IDE>/my-kde-theme.jar`, `laf.xml` and `colors.scheme.xml` in the IDE's `options/` |
 | Follower (a `systemd --user` path unit: a theme switch in System Settings reaches every component) | `~/.local/share/my-kde/follow/`, `~/.config/systemd/user/my-kde-follow.{path,service}` |
 | Login screen (root, `--system`): Plasma Login Manager, our installed files copied system-wide + greeter settings | `/usr/local/share/`, `/var/lib/plasmalogin/.config/`, `/etc/plasmalogin.conf` |
@@ -94,6 +95,7 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
 ./install.sh --light            switch to the light variant (--dark back); remembered
 ./install.sh --system           login screen (asks for sudo)
 ./install.sh --layout           also apply the panel layout (with a warning and a backup)
+./install.sh --dock             add the dock, one panel of its own (--no-dock removes it); no other panel touched
 ./install.sh --uninstall        remove manifest entries, restore backed-up settings
 ./install.sh --doctor           after an update: check what still holds, change nothing, exit 1 on findings
 ```
@@ -286,6 +288,17 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   same day they did not like our folders either (0.8.2). Do not redraw them. Only the monochrome
   `-symbolic` folders (sidebars) stay ours; `src/icons/scalable/places/BREEZE` lists the full-size
   names left to Breeze.
+- **Dock: optional, option A of the dock canvas** (2026-12-14). `./install.sh --dock` adds one
+  panel of its own at the bottom, marked in its config so `--no-dock` and `--uninstall` remove only
+  it; the top bar stays as it is. Plasma's task manager (pinned and open apps), our separator, and
+  our own Downloads stack (`org.mykde.stack`: newest first, grid with previews or a list, switched in
+  its popup's header) and trash (`org.mykde.trash`). Floating, centred, fit to content, 56 px, hides
+  while a window covers it (dodge windows); size and hiding are Plasma's own panel settings, as on
+  macOS. Every item sits on one tile (`widgets/tasks.svg`, drawn by our two widgets too): the first
+  build had bare icons and the user found them scattered and foreign ("very far apart"); Plasma's
+  Folder View and trash could not take the tile, hence our own. An open app has a short line under
+  its tile, the active one in the accent: the user picked Plasma's task manager over a dot of our
+  own, which would mean rewriting it. No magnification: Plasma has none.
 - **Status colours differ in lightness** (2026-12-12, option B of the status canvas): the three sat at
   nearly one lightness and merged for red-green colour blindness (light variant: 0.1 L* apart). Same
   hues, spread: dark `positive #36c888`, `neutral #feca6e`, `negative #f15e5f`; light `#20905c`,

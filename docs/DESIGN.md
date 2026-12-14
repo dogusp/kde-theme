@@ -94,6 +94,14 @@ Rules that follow from the table:
   the active app's name. Use them to close a group, not between every item.
 - Bar text is small; numbers in Geist Mono with a fixed width (`TextMetrics` on the widest value) so
   the bar does not shift as values change.
+- **The dock** (optional, `--dock`): a floating, centred panel at the bottom, 56 px, hiding while a
+  window covers it. Apps | separator | Downloads, trash. Every item is a square slot (`iconSpacing`
+  0) holding one tile: the text colour at 0.06, `radius.control`, 6 px clear of the dock's top and
+  bottom, 4 px between tiles; under the pointer the one hover fill is added. An open app has a short
+  line under its tile (muted text colour; the active one in the accent, a minimised one fainter,
+  one asking for attention in `neutral`), half the tile's free width, so it scales with the dock.
+  A pinned app that is not running has no line. Our Downloads and trash draw the same frame
+  (`DockTile.qml`), so nothing on the dock is drawn twice.
 - No graphs, meters or animation in the bar itself (mini graphs were tried for usage and dropped as
   clutter, 2026-12-12); detail goes in the click popup.
 

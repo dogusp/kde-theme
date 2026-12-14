@@ -8,6 +8,8 @@
 #   ./install.sh --light            switch to the light variant (--dark back); remembered, so a plain
 #                                   ./install.sh keeps the variant last chosen
 #   ./install.sh --layout           also replace the panel layout (backs up the old one)
+#   ./install.sh --dock             add the dock: a floating bar of apps, Downloads and the trash at
+#                                   the bottom, next to your panels (--no-dock takes it away)
 #   ./install.sh --system           also theme the login screen (asks for sudo once)
 #   ./install.sh --uninstall        remove what was installed, restore previous settings
 #                                   (with --system: the login screen too)
@@ -37,6 +39,7 @@ ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons gtk konsole kate v
 DRY_RUN=0
 APPLY=1
 LAYOUT=0
+DOCK=""         # add | remove | empty: leave the dock as it is
 SYSTEM=0
 UNINSTALL=0
 DOCTOR=0
@@ -80,6 +83,8 @@ for arg in "$@"; do
         --dry-run)   DRY_RUN=1 ;;
         --no-apply)  APPLY=0 ;;
         --layout)    LAYOUT=1 ;;
+        --dock)      DOCK=add ;;
+        --no-dock)   DOCK=remove ;;
         --system)    SYSTEM=1 ;;
         --uninstall) UNINSTALL=1 ;;
         --doctor)    DOCTOR=1 ;;
@@ -704,6 +709,24 @@ c_settings() {
     fi
 }
 
+# The dock is one panel of its own (src/dock/add.js), added or removed by itself: no other panel is
+# touched. Plasma keeps it from then on; plain ./install.sh runs leave it as the user left it.
+apply_dock() {
+    CURRENT="dock"
+    local js="$BUILD/dock/$1.js" out
+    [[ -f "$js" ]] || die "dock script missing: $js"
+    if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<$1 the my-kde dock>"; return 0; fi
+    out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat "$js")" 2>&1)" \
+        || die "Plasma refused the dock script: $out"
+    case "$out" in
+        added*)   ok "the dock is at the bottom; right-click it, Show Panel Configuration, for its size and hiding" ;;
+        present*) step "the dock is already there" ;;
+        "removed 0") step "there was no dock to remove" ;;
+        removed*) ok "the dock is gone" ;;
+        *)        warn "unexpected answer from Plasma: $out" ;;
+    esac
+}
+
 apply_layout() {
     CURRENT="layout"
     local js="$BUILD/look-and-feel/$LNF_ID/contents/layouts/org.kde.plasma.desktop-layout.js"
@@ -864,6 +887,10 @@ uninstall() {
             step "remove     $cli extension $VSCODE_ID"
             run "$cli" --uninstall-extension "$VSCODE_ID" >/dev/null 2>&1 || warn "$cli could not remove $VSCODE_ID"
         done < "$STATE/vscode-editors"
+    fi
+    # the dock goes while the shell still runs (it is a panel, not a file)
+    if (( ! DRY_RUN )); then
+        "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat "$REPO/src/dock/remove.js")" >/dev/null 2>&1 || true
     fi
     # the follower stops before its files go
     run systemctl --user disable --now my-kde-follow.path >/dev/null 2>&1 || true
@@ -1382,6 +1409,7 @@ if (( LAYOUT )); then apply_layout
 elif [[ ! -f "$STATE/layout-applied" ]] && (( ! DRY_RUN )); then
     CURRENT="layout"; step "your panels were left as they are: ./install.sh --layout puts in the top bar (backs them up first)"
 fi
+[[ -n "$DOCK" ]] && apply_dock "$DOCK"
 if (( SYSTEM )); then system_install
 elif [[ -d "$SYS_STATE" ]] && (( ! DRY_RUN )); then
     CURRENT="system"; step "the login screen keeps its own copy: ./install.sh --system brings it up to date"

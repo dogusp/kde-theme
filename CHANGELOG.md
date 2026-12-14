@@ -6,6 +6,19 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-14
+
+### Added
+- An optional dock: `./install.sh --dock` adds a floating, centred panel at the bottom with your
+  pinned and open apps, a separator, Downloads and the trash; `--no-dock` takes it away. No other
+  panel is touched. It hides while a window covers it and comes back at the bottom edge; its size
+  and hiding are Plasma's own panel settings. Every item sits on the same tile.
+- Downloads on the dock (`org.mykde.stack`): newest first, as a grid with previews or as a list,
+  switched by the buttons in its header and remembered; files open in their default app.
+- The trash on the dock (`org.mykde.trash`): opens in Dolphin, empties from its menu after asking.
+- The task manager in the theme's own look: each app on a tile, a short line under an open one,
+  the active one in the accent.
+
 ## [1.0.1] - 2026-12-14
 
 ### Fixed

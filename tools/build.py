@@ -990,12 +990,79 @@ def viewitem_svg(r):
             % (len(rows) * (2 * r + E + 10), STYLESHEET % _SHEET, "\n".join(parts)))
 
 
+def tasks_svg(r, hover):
+    """widgets/tasks: Plasma's task manager (the dock's apps).
+
+    Every app sits on its own tile, as in the dock canvas the user picked (option A, 2026-12-14):
+    without it our line-style app icons, which leave a quarter of their box empty, read as toolbar
+    glyphs scattered along the dock (the user's words: "very far apart"). The tiles stand 2 * IX
+    apart. An open app gets a short line under its tile, in the muted text colour, the active one in
+    the accent; a pinned app that is not running has none (Plasma draws this frame, so a round dot
+    is out of reach: an edge piece is stretched, never centred). The line is the middle half of the
+    bottom edge piece, which Plasma stretches (hint-stretch-borders), so it scales with the dock.
+    Under the pointer the tile takes the one hover fill on top, and keeps its line: Plasma asks for
+    "<state>-hover" first. A pinned app that is not running asks for no prefix at all ("launcher").
+    """
+    E, IX, IT, IB, PAD = 12, 2, 6, 6, 5      # edge piece, tile insets (side, top, bottom), icon padding
+    tile = 'class="ColorScheme-Text" fill="currentColor" fill-opacity="0.06"'
+    lift = 'class="ColorScheme-Text" fill="currentColor" fill-opacity="%.2f"' % (0.06 + hover)
+    muted = 'class="ColorScheme-Text" fill="currentColor" fill-opacity="0.45"'
+    dim = 'class="ColorScheme-Text" fill="currentColor" fill-opacity="0.25"'
+    accent = 'class="ColorScheme-ButtonFocus" fill="currentColor"'
+    alert = 'fill="%(neutral)s"' % _SHEET
+    rows = [
+        # prefix, fill, line
+        ("", tile, None), ("normal", tile, muted), ("focus", tile, accent), ("minimized", tile, dim),
+        ("attention", tile, alert),
+        ("progress", 'class="ColorScheme-ButtonFocus" fill="currentColor" fill-opacity="0.18"', None),
+        ("hover", lift, None), ("launcher-hover", lift, None), ("normal-hover", lift, muted),
+        ("focus-hover", lift, accent), ("minimized-hover", lift, dim), ("attention-hover", lift, alert),
+    ]
+    KX, KT, KB = r + IX, r + IT, r + IB   # corner pieces: the inset, then the rounded corner
+    H = KT + E + KB + 14
+    parts = []
+    for row, (prefix, style, line) in enumerate(rows):
+        ox, oy = 0, row * H
+        pos = {
+            "topleft": (ox, oy, KX, KT), "top": (ox + KX + 2, oy, E, KT), "topright": (ox + KX + E + 4, oy, KX, KT),
+            "left": (ox, oy + KT + 2, KX, E), "center": (ox + KX + 2, oy + KT + 2, E, E),
+            "right": (ox + KX + E + 4, oy + KT + 2, KX, E),
+            "bottomleft": (ox, oy + KT + E + 4, KX, KB), "bottom": (ox + KX + 2, oy + KT + E + 4, E, KB),
+            "bottomright": (ox + KX + E + 4, oy + KT + E + 4, KX, KB),
+        }
+        pid = (prefix + "-") if prefix else ""
+        for name, (x, y, w, h) in pos.items():
+            body = _pin(x, y, w, h)
+            if style:
+                # the part of the piece inside the insets
+                fx = x + (IX if name.endswith("left") else 0)
+                fy = y + (IT if name.startswith("top") else 0)
+                fw = w - (IX if name not in ("top", "center", "bottom") else 0)
+                fh = h - (IT if name.startswith("top") else IB if name.startswith("bottom") else 0)
+                body += ('<path d="%s" %s/>' % (_corner_path(name, fx, fy, r), style)
+                         if name in ("topleft", "topright", "bottomleft", "bottomright")
+                         else '<rect x="%g" y="%g" width="%g" height="%g" %s/>' % (fx, fy, fw, fh, style))
+            if line and name == "bottom":
+                # 2 px in the bottom inset, under the tile, 1 px clear of the task's edge
+                body += '<rect x="%g" y="%g" width="%g" height="2" rx="1" %s/>' % (x + E / 4, y + h - 3, E / 2, line)
+            parts.append('<g id="%s%s">%s</g>' % (pid, name, body))
+        # the same content margins in every state, so the icon does not move under the pointer:
+        # inside the tile, with room round the icon
+        for i, (m, w, h) in enumerate((("top", 1, IT + PAD), ("left", IX + PAD, 1), ("right", IX + PAD, 1),
+                                       ("bottom", 1, IB + PAD))):
+            parts.append('<rect id="%shint-%s-margin" x="300" y="%d" width="%d" height="%d" fill="#000" fill-opacity="0"/>'
+                         % (pid, m, oy + 6 * i, w, h))
+    parts.append('<rect id="hint-stretch-borders" x="320" y="0" width="1" height="1" fill="#000" fill-opacity="0"/>')
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="340" height="%d">\n%s\n%s\n</svg>\n'
+            % (len(rows) * H, STYLESHEET % _SHEET, "\n".join(parts)))
+
+
 _SHEET = {}
 
 
 def build_plasma_style(p):
     name = p["name"]
-    _SHEET.update({k: p["colors"][k] for k in ("fg", "bg1", "bg3", "selection", "accent")})
+    _SHEET.update({k: p["colors"][k] for k in ("fg", "bg1", "bg3", "selection", "accent", "neutral")})
     out = os.path.join(BUILD, "plasma-style", name)
     if os.path.isdir(out):
         shutil.rmtree(out)
@@ -1046,6 +1113,7 @@ def build_plasma_style(p):
     write(os.path.join(out, "widgets", "button.svg"),
           button_frames_svg(rad["control"], p["state"]["hover"], p["state"]["press"]))
     write(os.path.join(out, "widgets", "viewitem.svg"), viewitem_svg(rad["control"]))
+    write(os.path.join(out, "widgets", "tasks.svg"), tasks_svg(rad["control"], p["state"]["hover"]))
     for fname, ids in PLASMA_ICONS.items():
         write(os.path.join(out, "icons", fname + ".svg"), plasma_icons_svg(ids, p))
 
@@ -1217,7 +1285,8 @@ def _tokens(p):
     tokens.update({"{{name}}": p["name"], "{{display_name}}": p["display_name"], "{{family_name}}": p["family_name"], "{{family_id}}": p["family_id"], "{{version}}": p["version"],
                    "{{lnf_id}}": p["lnf_id"], "{{description}}": p["description"],
                    "{{ui_font}}": p["fonts"]["ui"], "{{mono_font}}": p["fonts"]["mono"],
-                   "{{panel_height}}": str(p["panel"]["height"]), "{{author}}": p["author"]})
+                   "{{panel_height}}": str(p["panel"]["height"]), "{{dock_height}}": str(p["panel"]["dock_height"]),
+                   "{{author}}": p["author"]})
     tokens.update({"{{radius_%s}}" % k: str(v) for k, v in p["radius"].items() if k != "comment"})
     tokens.update({"{{state_%s}}" % k: str(v) for k, v in p["state"].items() if not k.endswith("comment")})
     return tokens
@@ -1319,6 +1388,11 @@ def build_dolphin(p):
     ]
     write(os.path.join(out, "settings.tsv"), "".join("\t".join(r) + "\n" for r in rows))
     shutil.copyfile(os.path.join(SRC, "dolphin", "dolphin.py"), os.path.join(out, "dolphin.py"))
+
+
+def build_dock(p):
+    # the dock's two Plasma scripts (install.sh --dock / --no-dock); shared by both variants
+    _subst_tree(os.path.join(SRC, "dock"), os.path.join(BUILD, "dock"), p)
 
 
 def build_switcher(p):
@@ -2237,6 +2311,7 @@ COMPONENTS = {
     "icons": build_icons,
     "plasmoids": build_plasmoids,
     "switcher": build_switcher,
+    "dock": build_dock,
     "dolphin": build_dolphin,
     "lookandfeel": build_lookandfeel,
     "fonts": build_fonts,
