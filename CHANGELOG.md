@@ -6,6 +6,16 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.1.11] - 2026-12-16
+
+### Changed
+- The wallpaper is "Obsidian": a near-black ground with two faint, soft graphite glows and a fine
+  grain, on the desktop, the lock screen and the login screen, in both variants. It replaces Bloom's
+  blue and violet fields. No colour, so it suits every accent.
+- `tools/render-wallpaper.sh` renders the wallpaper on Linux (headless Chrome or Chromium,
+  ImageMagick) and replaces the Windows script. The glows are radial gradients with a Gaussian
+  falloff: a blurred disc left a ring and steps on a near-black ground.
+
 ## [2.1.10] - 2026-12-15
 
 ### Changed

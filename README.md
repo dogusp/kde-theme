@@ -95,7 +95,7 @@ over the dock's middle and the line after it continues the dock's edge.
 | konsole | generated | `~/.local/share/konsole/` |
 | kate | generated | `~/.local/share/org.kde.syntax-highlighting/themes/` |
 | vscode (VS Code, Insiders or VSCodium, if present) | generated | an extension, `mykde.my-kde-theme`, through the editor's own `--install-extension` |
-| wallpaper (Bloom: desktop and lock screen) | `src/wallpaper/` | `~/.local/share/wallpapers/my-kde/` |
+| wallpaper (Obsidian: desktop and lock screen) | `src/wallpaper/` | `~/.local/share/wallpapers/my-kde/` |
 | plasmoids (top bar widgets, launcher) | `src/plasmoids/` | `~/.local/share/plasma/plasmoids/` |
 | switcher (Alt+Tab: window previews in a row) | `src/switcher/` | `~/.local/share/kwin/tabbox/my-kde/` |
 | dolphin (a developer's commander, settings only) | `src/dolphin/` | `~/.config/dolphinrc`, Dolphin's view, toolbar/shortcut, places and window state files |
@@ -125,7 +125,7 @@ The window decoration has a 4 px side and bottom frame in the window colour. App
 square client area; inset by that much, its corners fall inside the 10 px rounded outline, so all
 four corners read round without a compiled decoration.
 
-The lock screen is Plasma's own, dressed by the theme: the Bloom wallpaper, our fonts, colours and
+The lock screen is Plasma's own, dressed by the theme: the Obsidian wallpaper, our fonts, colours and
 icons. It looks the same in both variants, light text on the blurred wallpaper, as the logout and
 login screens do.
 
@@ -213,7 +213,7 @@ the normal install, asks for `sudo` once):
   `/usr/local/share`;
 - writes the same settings System Settings' *Login Screen → Apply Plasma Settings* would into the
   greeter's own `kdeglobals` and `plasmarc` (`/var/lib/plasmalogin/.config/`);
-- sets the Bloom wallpaper as the login wallpaper (`/etc/plasmalogin.conf`, `[Greeter]`).
+- sets the Obsidian wallpaper as the login wallpaper (`/etc/plasmalogin.conf`, `[Greeter]`).
 
 What it changes is backed up once in `/var/lib/my-kde`; `./install.sh --uninstall --system` puts the
 login screen back exactly as it was. The login screen keeps its own copy, so after updating the
@@ -221,14 +221,14 @@ theme run `--system` again (the normal install reminds you).
 
 ## Wallpaper
 
-"Bloom": large, deeply blurred fields of blue, cobalt, violet and teal on a slate ground, with a fine
-grain. One picture for the desktop and the lock screen in both variants: mid-dark and quiet enough
-under either bar.
+"Obsidian": a near-black ground with two faint, soft graphite glows (top left, bottom right) and a
+fine grain, no colour, so it sits under every accent. One picture for the desktop, the lock screen
+and the login screen in both variants.
 
 It is drawn from the palette (the `wallpaper` block of `palette/my-kde.json`), not photographed.
-Python's standard library can neither blur nor write JPEG, so `tools/render-wallpaper.ps1` renders it
-once on Windows (Microsoft Edge, headless, 3840x2160) into `src/wallpaper/bloom.jpg`, which is
-committed; `tools/check.py` fails if the palette changed and the picture was not rendered again.
+Python's standard library can neither blur nor write JPEG, so `tools/render-wallpaper.sh` renders it
+once (a headless Chrome or Chromium, 3840x2160, saved with ImageMagick; development tools only,
+install never needs them) into `src/wallpaper/obsidian.jpg`, which is committed; `tools/check.py` fails if the palette changed and the picture was not rendered again.
 Details in `src/wallpaper/SOURCE.md`.
 
 ## Development

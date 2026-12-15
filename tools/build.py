@@ -1114,24 +1114,33 @@ def build_plasma_style(p):
 
 
 # --------------------------------------------------------------------------
-# wallpaper: "Bloom", drawn from the palette's wallpaper block. Python's standard library can blur
-# nothing and write no JPEG, so tools/render-wallpaper.ps1 renders wallpaper_svg() once into
-# src/wallpaper/bloom.jpg; check.py fails when the palette changed and the picture was not redone.
+# wallpaper: "Obsidian", drawn from the palette's wallpaper block. Python's standard library can blur
+# nothing and write no JPEG, so tools/render-wallpaper.sh renders wallpaper_svg() once into
+# src/wallpaper/obsidian.jpg; check.py fails when the palette changed and the picture was not redone.
 
 WALLPAPER_W, WALLPAPER_H = 3840, 2160
 
 
 def wallpaper_svg(p):
+    """Each glow is a radial gradient with a Gaussian falloff (opacity * e^(-4 t^2), nothing at the
+    rim): a blurred disc kept a flat plateau and a ring at its edge on a near-black ground. The
+    grain dithers the gradient, which 8-bit colour would otherwise draw in visible steps."""
     w = p["wallpaper"]
-    blooms = "".join('<circle cx="%g" cy="%g" r="%g" fill="%s" fill-opacity="%g"/>'
-                     % (b["x"], b["y"], b["r"], b["color"], b["opacity"]) for b in w["blooms"])
+    defs, glows = [], []
+    for i, g in enumerate(w["glows"]):
+        stops = "".join('<stop offset="%g" stop-color="%s" stop-opacity="%.4f"/>'
+                        % (t / 10, g["color"], 0 if t == 10 else g["opacity"] * math.exp(-4 * (t / 10) ** 2))
+                        for t in range(11))
+        defs.append('<radialGradient id="g%d">%s</radialGradient>' % (i, stops))
+        glows.append('<circle cx="%g" cy="%g" r="%g" fill="url(#g%d)"/>' % (g["x"], g["y"], g["r"], i))
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
-            '<defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="{blur}"/></filter>'
+            '<defs>{defs}'
             '<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>'
             '<feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 {grain} 0"/></filter></defs>'
-            '<rect width="{W}" height="{H}" fill="{ground}"/><g filter="url(#blur)">{blooms}</g>'
+            '<rect width="{W}" height="{H}" fill="{ground}"/>{glows}'
             '<rect width="{W}" height="{H}" filter="url(#grain)"/></svg>\n'
-            ).format(W=WALLPAPER_W, H=WALLPAPER_H, blur=w["blur"], grain=w["grain"], ground=w["ground"], blooms=blooms)
+            ).format(W=WALLPAPER_W, H=WALLPAPER_H, grain=w["grain"], ground=w["ground"],
+                     defs="".join(defs), glows="".join(glows))
 
 
 def wallpaper_digest(p):
@@ -1139,16 +1148,16 @@ def wallpaper_digest(p):
 
 
 def build_wallpaper(p):
-    """One picture for the desktop and the lock screen, in both variants: Bloom is mid-dark and
-    quiet enough under either bar."""
+    """One picture for the desktop and the lock screen, in both variants: Obsidian is near black
+    and quiet under either bar."""
     name = p["name"]
     src = os.path.join(SRC, "wallpaper")
     out = os.path.join(BUILD, "wallpaper", name)
     if os.path.isdir(out):
         shutil.rmtree(out)
     os.makedirs(os.path.join(out, "contents", "images"))
-    shutil.copyfile(os.path.join(src, "bloom.jpg"), os.path.join(out, "contents", "images", "%dx%d.jpg" % (WALLPAPER_W, WALLPAPER_H)))
-    meta = {"KPlugin": {"Id": name, "Name": "%s · Bloom" % p["family_name"],
+    shutil.copyfile(os.path.join(src, "obsidian.jpg"), os.path.join(out, "contents", "images", "%dx%d.jpg" % (WALLPAPER_W, WALLPAPER_H)))
+    meta = {"KPlugin": {"Id": name, "Name": "%s · Obsidian" % p["family_name"],
                         "License": p["license"], "Authors": [{"Name": p["author"]}]}}
     write(os.path.join(out, "metadata.json"), json.dumps(meta, indent=2) + "\n")
 

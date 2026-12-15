@@ -13,7 +13,7 @@ What it checks:
   5. no {{token}} is left unsubstituted in the build output
   6. every variant's text colours read on the grounds they are drawn on, and none glares
      (WCAG contrast ratios, see CONTRAST)
-  7. the committed wallpaper (src/wallpaper/bloom.jpg) was rendered from the palette as it is now
+  7. the committed wallpaper (src/wallpaper/obsidian.jpg) was rendered from the palette as it is now
 
 It cannot check how the theme looks: that needs Plasma (see README, "Development").
 """
@@ -85,13 +85,13 @@ def check_palette():
         if k not in a.get("names", {}):
             fail("%s: accents.names has no name for %s" % (rel(path), k))
     w = p.get("wallpaper", {})
-    for col in [w.get("ground", "")] + [b.get("color", "") for b in w.get("blooms", [])]:
+    for col in [w.get("ground", "")] + [b.get("color", "") for b in w.get("glows", [])]:
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", col):
             fail("%s: wallpaper colour is not #rrggbb: %r" % (rel(path), col))
 
 
 def check_wallpaper():
-    # the picture is rendered on Windows (tools/render-wallpaper.ps1), so a palette change can leave
+    # the picture is rendered once (tools/render-wallpaper.sh), so a palette change can leave
     # an old one behind: compare the SVG's hash with the one written when it was rendered
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import build as b
@@ -100,7 +100,7 @@ def check_wallpaper():
     with open(src, encoding="utf-8") as f:
         m = re.search(r"svg-sha256: ([0-9a-f]{64})", f.read())
     if not m or m.group(1) != want:
-        fail("src/wallpaper/bloom.jpg is out of date with the palette: run tools/render-wallpaper.ps1")
+        fail("src/wallpaper/obsidian.jpg is out of date with the palette: run tools/render-wallpaper.sh")
 
 
 # (foreground, grounds, minimum ratio, maximum ratio or None). WCAG 2: 4.5 for body text, 7 for

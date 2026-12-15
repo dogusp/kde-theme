@@ -2,7 +2,7 @@
   "name": "my-kde",
   "display_name": "My KDE",
   "description": "Cool graphite with Ubuntu's icons, font and accent colours. Built for long days.",
-  "version": "2.1.10",
+  "version": "2.1.11",
   "author": "Dogus Peynirci",
   "license": "GPL-3.0-or-later",
 
@@ -141,15 +141,12 @@
   },
 
   "wallpaper": {
-    "comment": "Bloom: soft fields of colour on a slate ground, one image for both variants and the lock screen. Coordinates on a 3840x2160 frame; tools/render-wallpaper.ps1 turns it into src/wallpaper/bloom.jpg.",
-    "ground": "#1b2130",
-    "blur": 280,
-    "grain": 0.07,
-    "blooms": [
-      {"x": 900, "y": 620, "r": 900, "color": "#4c9aff", "opacity": 0.50},
-      {"x": 2950, "y": 1520, "r": 1000, "color": "#2f63c9", "opacity": 0.55},
-      {"x": 2550, "y": 380, "r": 720, "color": "#8a7cff", "opacity": 0.32},
-      {"x": 560, "y": 1850, "r": 780, "color": "#3fb0c4", "opacity": 0.30}
+    "comment": "Obsidian: a near-black ground with two faint graphite glows, top left and bottom right, no colour, so it sits under every accent; one image for both variants and the lock screen. Coordinates on a 3840x2160 frame; tools/render-wallpaper.sh turns it into src/wallpaper/obsidian.jpg.",
+    "ground": "#0a0b0d",
+    "grain": 0.10,
+    "glows": [
+      {"x": 770, "y": 320, "r": 2000, "color": "#3a414c", "opacity": 0.60},
+      {"x": 3380, "y": 1990, "r": 1800, "color": "#2c323b", "opacity": 0.55}
     ]
   }
 }

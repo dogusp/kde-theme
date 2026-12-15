@@ -240,7 +240,7 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   (probed: the greeter still ran `/usr/share/plasma/shells/.../lockscreen`). It takes our wallpaper,
   fonts, Plasma style, icons and 24-hour clock, which is all a data-only theme can change there.
   **The lock, logout and login screens look the same in both variants** (2026-12-13, KDE's own rule):
-  light text on the deep Bloom wallpaper (logout: on Plasma's black backdrop). They draw with the
+  light text on the near-black Obsidian wallpaper (logout: on Plasma's black backdrop). They draw with the
   Complementary colour set, which KDE means to be dark in every scheme (Breeze Light's is), so ours
   is built from the dark palette for both variants, and the Plasma style declares `X-Plasma-API`,
   without which the logout screen ignored that set. Before this the light variant showed dark text
@@ -281,12 +281,16 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   A "Reload" in the right-click menus was asked about (2026-12-14) and left out: the desktop's
   menu is a fixed list in Plasma's own package, and in Dolphin only a service menu could add it,
   which also shows on folders and reloads every window. Ctrl+R in Dolphin, F5 on the desktop.
-- **Wallpaper: "Bloom", one for everything** (2026-12-12, option E of the second canvas; replaces the
-  Charger photo, and a light "misty Charger" tried the same day). The user wanted something simple and
-  4K-perfect, the same for both variants and the lock screen. Deeply blurred blue, cobalt, violet and
-  teal fields on slate, fine grain; drawn from the palette's `wallpaper` block, rendered once on Windows
-  (`tools/render-wallpaper.ps1`, Edge headless) because stdlib can't blur or write JPEG; `check.py`
-  guards the palette/picture match by the SVG's hash in `src/wallpaper/SOURCE.md`.
+- **Wallpaper: "Obsidian", one for everything** (2026-12-16, option A of the black wallpaper canvas;
+  the user asked for something black, clean and soft for the wallpaper and the lock screen). A
+  near-black ground (`#0a0b0d`), two faint graphite glows (top left, bottom right) with a Gaussian
+  falloff, fine grain against banding; no colour, so it suits every accent. Drawn from the palette's
+  `wallpaper` block and rendered once with `tools/render-wallpaper.sh` (headless Chrome, ImageMagick;
+  development tools only) because stdlib can't blur or write JPEG; `check.py` guards the
+  palette/picture match by the SVG's hash in `src/wallpaper/SOURCE.md`. Declined on the same canvas:
+  a faint blue glow, a horizon, a centred mist.
+  **Before: "Bloom"** (2026-12-12 to 2026-12-16, option E of the second canvas; replaced the Charger
+  photo): deeply blurred blue, cobalt, violet and teal fields on slate.
 - **Night Light is the user's** (2026-12-15, the user: "whoever wants it turns it on"; it was on by
   Plasma's own schedule from 2026-12-12, and at night the warm screen read as yellowed whites and
   paper-like blacks). The theme does not set it; an earlier install's setting is put back once.
