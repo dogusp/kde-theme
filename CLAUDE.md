@@ -317,7 +317,9 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   implicit size from the style): upstream, not fixable from data.
 - **Usage in the bar** (2026-12-12): like the macOS menu bar stats apps, our own plasmoid
   (`org.mykde.sysmon`) before the tray, reading Plasma's own sensors (`org.kde.ksysguard.sensors`):
-  CPU, memory and network (down/up) as caption-over-value text in the monospace font. Mini graphs in the bar
+  CPU, memory and network (down/up) as caption-over-value text in the monospace font ; network is its two
+  rates stacked, down over up, with no caption: a "NET" caption over both on one line was tried on
+  2026-12-15 and the user preferred them stacked). Mini graphs in the bar
   were built first and dropped by the user ("too scattered"); graphs live only in the click popup.
   No disk or temperature. Values turn amber above 80 %, red above 95 %.
 - **Separators on the bar** (2026-12-12, the user asked): `org.mykde.separator`, the same 18 px
@@ -394,7 +396,10 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   top and Downloads and the trash at the foot, no sound speaker beside the icons. The user asked for
   it identical to the top bar; it is, but for its width: 36 px gave 16 px icons ("I can't see
   them"), so 52 px and 32 px icons. The launcher lines up with it ("very important"): its icon over
-  the dock's middle, and the separator after it on the dock's edge. No launch spinner over an icon (2026-12-14:
+  the dock's middle, and the separator after it on the dock's edge (since 2026-12-15 exactly on
+  the dock's edge line, one screen pixel further left). The launcher's grid is 28 px (2026-12-15,
+  the user found it small at 16; Kirigami's rounding to icon sizes is off for it): its dots stand
+  as tall as the tray's square icons. No launch spinner over an icon (2026-12-14:
   Breeze's circle looked odd on Yaru's rectangles; `klaunchrc TaskbarButton=false`, the pointer
   still waits; the spinner elsewhere stays Plasma's, the user's pick).
 - **Status colours differ in lightness** (2026-12-12, option B of the status canvas): the three sat at

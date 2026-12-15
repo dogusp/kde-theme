@@ -215,7 +215,9 @@ PlasmoidItem {
         readonly property real dockLeft: floats ? gap : 0
         // the separator: the panel's spacing, then half its line's slot
         readonly property real sepReach: Kirigami.Units.smallSpacing + (Kirigami.Units.smallSpacing * 2 + 1) / 2
-        property real slot: dock > 0 ? Math.max(height, dockLeft + dock - sepReach - origin) : height
+        // the dock's own edge line is its last 1 px, so the separator centres on dock - 0.5
+        // (2026-12-15: centred on the dock's outer edge it sat one screen pixel past that line)
+        property real slot: dock > 0 ? Math.max(height, dockLeft + dock - 0.5 - sepReach - origin) : height
         property real iconX: dock > 0 ? dockLeft + dock / 2 - origin : slot / 2
         Layout.minimumWidth: slot
         Layout.preferredWidth: slot
@@ -242,8 +244,11 @@ PlasmoidItem {
         Kirigami.Icon {
             anchors.verticalCenter: parent.verticalCenter
             x: Math.round(compact.iconX - width / 2)
-            width: Kirigami.Units.iconSizes.small
+            // Yaru draws the grid's dots 3 px in from each side of 16, so at 16 the dots were 10 px
+            // and read small; at 28 they are about 17, as tall as the tray's square glyphs
+            width: 28
             height: width
+            roundToIconSize: false   // Kirigami would draw it at 22, the standard size below
             source: "view-app-grid-symbolic"   // the icon theme's own app grid
             active: compact.containsMouse
         }

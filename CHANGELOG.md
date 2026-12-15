@@ -6,6 +6,20 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.1.8] - 2026-12-15
+
+### Changed
+- The launcher's grid on the bar is bigger (28 px; its dots were 10 px at 16 and read small beside
+  the tray), still over the dock's middle.
+
+### Fixed
+- The bar's separators are one thickness: at a fractional scale the same 1 px line drew 1 or 2
+  screen pixels by where it fell; they now land on whole screen pixels, as thick as the panel's edge.
+- The separator after the launcher lies exactly on the dock's edge line (it sat one screen pixel
+  past it), and the line before the active app is as far from the desktop dots as from the icon.
+- The separator before the tray sits nearer the middle between usage and the tray (33 / 26 screen
+  px at 1.8, now 29 / 26).
+
 ## [2.1.7] - 2026-12-15
 
 ### Changed

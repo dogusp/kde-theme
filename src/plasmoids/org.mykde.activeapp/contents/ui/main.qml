@@ -75,12 +75,13 @@ PlasmoidItem {
         Layout.fillHeight: true
         visible: root.hasActive
 
-        Rectangle {
-            Layout.leftMargin: 6
-            Layout.rightMargin: 12
+        // as far from the dots as from the icon: the dots' own side room (8 + their 2 px hit
+        // margin) and the panel's 4 px spacing make 14 before it, so 4 here; after it 16 and the
+        // icon's own inset (2026-12-15: it was 20 before the line and 13 after)
+        Hairline {
+            Layout.leftMargin: 4
+            Layout.rightMargin: 16
             Layout.alignment: Qt.AlignVCenter
-            implicitWidth: 1
-            implicitHeight: 18
             color: Pal.c("border", Kirigami.Theme.backgroundColor)
         }
         Kirigami.Icon {

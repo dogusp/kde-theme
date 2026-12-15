@@ -147,7 +147,11 @@ PlasmoidItem {
 
     compactRepresentation: MouseArea {
         id: compact
-        Layout.minimumWidth: cells.implicitWidth + Kirigami.Units.largeSpacing * 2
+        // 3 px less room on the right, where the separator and the tray follow: the tray pads its
+        // first icon itself, so with even room the line sat nearer the tray (2026-12-15, 33 / 26
+        // screen px at 1.8)
+        readonly property real trim: 3
+        Layout.minimumWidth: cells.implicitWidth + Kirigami.Units.largeSpacing * 2 - trim
         Layout.preferredWidth: Layout.minimumWidth
         Layout.fillHeight: true
         hoverEnabled: true
@@ -168,6 +172,7 @@ PlasmoidItem {
         RowLayout {
             id: cells
             anchors.centerIn: parent
+            anchors.horizontalCenterOffset: compact.trim / 2
             spacing: Kirigami.Units.largeSpacing
 
             Cell {

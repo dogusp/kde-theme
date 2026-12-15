@@ -30,10 +30,9 @@ PlasmoidItem {
         Layout.preferredHeight: root.vertical ? gap : -1
         Layout.maximumHeight: root.vertical ? gap : -1
 
-        Rectangle {
+        Hairline {                             // the same line the active app widget draws before its name
             anchors.centerIn: parent
-            width: root.vertical ? 18 : 1
-            height: root.vertical ? 1 : 18     // the same line the active app widget draws before its name
+            across: root.vertical
             color: Pal.c("border", Kirigami.Theme.backgroundColor)
         }
     }

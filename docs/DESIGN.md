@@ -100,7 +100,10 @@ Rules that follow from the table:
 - The bar sits on the top edge, not floating (2026-12-15; from 2026-12-11 it floated in Plasma's
   own 8 px gap with `radius.panel` corners), with a hairline edge and no shadow (Plasma kept a bar's
   shadow when it docked, and it lay on a maximised window's title bar as a band, 2026-12-14). Groups: launcher | desktop dots, active app ... clock (centred; only the date and time since 2026-12-15) ... usage | tray.
-- **Separators** (`org.mykde.separator`) are an 18 px line in `border`, the same as the line before
+- **Separators** (`org.mykde.separator`, drawn by `_shared/Hairline.qml`) land on whole screen pixels,
+  `round(scale)` thick (2 at 1.8, as thick as the panel's edge; before 2026-12-15 the same line drew
+  1 or 2 px by where it fell). The one after the launcher covers the dock's edge line exactly.
+  They are an 18 px line in `border`, the same as the line before
   the active app's name. Use them to close a group, not between every item.
 - Bar text is small; numbers in the monospace font with a fixed width (`TextMetrics` on the widest value) so
   the bar does not shift as values change.
@@ -198,6 +201,14 @@ Accept these unless the user asks otherwise. Each was probed.
   logical px from the popup's edge): items 16, the heading 20. The heading's offset is the tray's
   own compiled QML (`PlasmoidHeading` takes no padding from the SVG's margin hints), so it stays.
   Alt+Tab is a grid of tiles (ours), each with its thumbnail and caption on one inner line.
+- **The bar's last screen pixel column** (measured 2026-12-15, eDP-1 at scale 1.8): KWin sees the
+  screen as 2133 px wide (3840 / 1.8 = 2133.33), so a full-width panel ends at 3839.4 and the last
+  column of the bar stays black. Plasma sizes panels in whole logical pixels; a scale that divides
+  the screen evenly (1.5, 1.6, 2) has no such column. Not ours to change from data.
+- **Bar spacing** (measured 2026-12-15, screen px at 1.8): launcher grid to the first separator 29,
+  separator to the desktop dots 32 (the grid stands over the dock's middle and the separator on its
+  edge, so neither moves); dots / line / app icon 33 / 31; usage / line / tray 29 / 26 (the tray's
+  first slot pads its icon itself).
 - **Alignment, GTK and editors** (measured 2026-12-14, logical px): a libadwaita dialog (zenity) keeps
   its own 23 px margin, with its label, list and buttons on one line; the list's column titles
   start 4 px after the rows' text, GtkTreeView's own layout (header padding does not move it). VS
