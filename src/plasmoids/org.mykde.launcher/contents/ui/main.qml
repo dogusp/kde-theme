@@ -203,14 +203,33 @@ PlasmoidItem {
         // the panel's containment holder: the bar window keeps the floating gap at its sides and
         // puts the holder after it (0 when the bar does not float), so it moves when that changes
         property Item holder: null
+        // our left edge in the window. mapToItem is not a binding that updates, so it is measured
+        // again whenever we or any item above us moves: the bar moved to another screen, where the
+        // panel's own margin was 7 px instead of 0, kept the old value and drew the grid and its
+        // separator 7 px right of the dock (2026-12-15, a 4K screen plugged in)
+        property real origin: 0
+        function measure() { origin = holder ? holder.x + compact.mapToItem(holder, 0, 0).x : 0 }
+        property var watched: []
         function findHolder() {
             var it = compact
             while (it.parent && it.parent.parent && it.parent.parent.parent) it = it.parent
             holder = it
+            for (it = compact; it; it = it.parent) {
+                if (watched.indexOf(it) >= 0) continue
+                watched.push(it)
+                it.xChanged.connect(measure)
+                it.parentChanged.connect(findHolder)
+            }
+            measure()
         }
         Component.onCompleted: Qt.callLater(findHolder)
+        Connections {
+            target: Plasmoid.containment
+            ignoreUnknownSignals: true
+            function onScreenGeometryChanged() { Qt.callLater(compact.measure) }
+            function onAvailableScreenRectChanged() { Qt.callLater(compact.measure) }
+        }
         readonly property real gap: holder ? holder.x : 0
-        readonly property real origin: holder ? holder.x + compact.mapToItem(holder, 0, 0).x : 0   // our left edge in the window
         // where the dock is, in the bar window's coordinates (both windows start at the screen edge)
         readonly property real dockLeft: floats ? gap : 0
         // the separator: the panel's spacing, then half its line's slot

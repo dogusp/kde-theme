@@ -355,11 +355,15 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   Since 2026-12-14 the Dock editions have their own pair (`*-dock.jpg`): the same scene with the
   windows ending above the dock, which would otherwise hide under them.
 - **Squarer corners, one scale** (2026-12-12, the user found the theme too round and asked for it
-  everywhere): `popup` 10, `panel` 10, `frame` 0, `window` 8, `tooltip` 6, `control` 6, `small` 4, `tiny` 3 (was
+  everywhere): `popup` 10, `panel` 10 (0 since 2026-12-15), `frame` 0, `window` 8, `tooltip` 6, `control` 6, `small` 4, `tiny` 3 (was
   14/12/10/10/8). Every corner in the theme comes from these tokens; pills and circles stay round.
   **Windows are square** (2026-12-15, the user: "our windows are rounded, make them straight"): a
   window's own frame (Aurorae, GTK's client-side windows) takes `radius.frame` 0; cards, Alt+Tab and
   the IDE's islands keep `window` 8.
+  **The bar and the dock are square** (2026-12-15, the user: the dock's foot showed the desktop
+  through a rounded corner): `radius.panel` 0. Plasma squares a panel's corners only where it decides
+  they meet the screen's edge; with several screens it did not at the dock's foot. Where it draws
+  that edge it now draws the panel's hairline along it, the same as its inner edge.
 - **The light bar is nearly opaque** (2026-12-12): at 0.78 the dark wallpaper turned it mid-grey and the
   launcher's blue and the empty desktop dots faded (the user's report); light `panel` opacity is 0.92,
   and on the light bar the desktop dots are one step darker (`faint` empty, `muted` holding windows).

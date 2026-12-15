@@ -2,7 +2,7 @@
   "name": "my-kde",
   "display_name": "My KDE",
   "description": "Cool graphite with Ubuntu's icons, font and accent colours. Built for long days.",
-  "version": "2.1.8",
+  "version": "2.1.9",
   "author": "Dogus Peynirci",
   "license": "GPL-3.0-or-later",
 
@@ -119,9 +119,9 @@
   },
 
   "radius": {
-    "comment": "Corner radii, px. popup: menus, popups, dialogs; panel: the bar; frame: a window's own frame (Aurorae, GTK's client-side windows), square since 2026-12-15 at the user's request; window: cards, Alt+Tab, the IDE's islands; tooltip; control: buttons, fields, list rows, tiles; small: items inside a control (menu rows, chips, spin buttons, focus frame); tiny: check boxes. Circles and pills (radios, switches, sliders, scroll handles, progress, desktop dots) stay round and are not here.",
+    "comment": "Corner radii, px. popup: menus, popups, dialogs; panel: the bar and the dock, square since 2026-12-15 (they sit on the edges; Plasma squares a panel's corners only where it decides they meet the screen's edge, and with several screens it left the dock's foot rounded); frame: a window's own frame (Aurorae, GTK's client-side windows), square since 2026-12-15 at the user's request; window: cards, Alt+Tab, the IDE's islands; tooltip; control: buttons, fields, list rows, tiles; small: items inside a control (menu rows, chips, spin buttons, focus frame); tiny: check boxes. Circles and pills (radios, switches, sliders, scroll handles, progress, desktop dots) stay round and are not here.",
     "popup": 10,
-    "panel": 10,
+    "panel": 0,
     "frame": 0,
     "window": 8,
     "tooltip": 6,

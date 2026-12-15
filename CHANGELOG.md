@@ -6,6 +6,15 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.1.9] - 2026-12-15
+
+### Fixed
+- The launcher's grid and the separator after it stay over the dock when the bar moves to another
+  screen (a monitor plugged in): the launcher measured its place once, and on a screen where the
+  panel's own margin differed it drew both 7 px right of the dock until the shell restarted.
+- The bar and the dock have square corners: with several screens Plasma left the dock's foot
+  rounded, and the desktop showed through it (`radius.panel` 0; it was 10 for the floating bar).
+
 ## [2.1.8] - 2026-12-15
 
 ### Changed
