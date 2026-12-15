@@ -330,8 +330,9 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   were built first and dropped by the user ("too scattered"); graphs live only in the click popup.
   No disk or temperature. Values turn amber above 80 %, red above 95 %.
 - **Separators on the bar** (2026-12-12, the user asked): `org.mykde.separator`, the same 18 px
-  border-colour line as the one before the active app's name, between the launcher and the desktop
-  dots and between usage and the tray, to gather the groups.
+  border-colour line as the one before the active app's name, between usage and the tray, to gather
+  the groups. The one between the launcher and the desktop dots went on 2026-12-16 (see the dock:
+  the bar and the dock read as one L).
 - **One hover, everywhere** (2026-12-12, after a live audit the user asked for): pointed-at controls
   fill with the text colour at `state.hover` (0.07), pressed or open at `state.press` (0.11), both
   palette tokens used by Union, Plasma's buttons, our widgets, Konsole and Alt+Tab. Every control is a
@@ -413,10 +414,16 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   top and Downloads and the trash at the foot, no sound speaker beside the icons. The user asked for
   it identical to the top bar; it is, but for its width: 36 px gave 16 px icons ("I can't see
   them"), so 52 px and 32 px icons. The launcher lines up with it ("very important"): its icon over
-  the dock's middle, and the separator after it on the dock's edge (since 2026-12-15 exactly on
-  the dock's edge line, one screen pixel further left). The launcher's grid is 28 px (2026-12-15,
+  the dock's middle, its button reaching one spacing past the dock's edge (from 2026-12-15 to
+  2026-12-16 a separator stood exactly on the dock's edge line). The launcher's grid is 28 px (2026-12-15,
   the user found it small at 16; Kirigami's rounding to icon sizes is off for it): its dots stand
-  as tall as the tray's square icons. No launch spinner over an icon (2026-12-14:
+  as tall as the tray's square icons. **The left side stands whole** (2026-12-16, the user): the
+  bar's bottom hairline no longer runs across the dock's column under the grid; the launcher
+  covers it there with the bar's fill, so the grid and the dock read as one column. **The bar and
+  the dock are one L** (the same day, the user: "one whole"): the separator after the grid went
+  too, from the layout and, once per bar, from existing bars (`bar_elbow` in `install.sh`); the
+  grid stands at the L's elbow and only the L's inner edge (the bar's bottom line, the dock's
+  edge) is drawn. No launch spinner over an icon (2026-12-14:
   Breeze's circle looked odd on Yaru's rectangles; `klaunchrc TaskbarButton=false`, the pointer
   still waits; the spinner elsewhere stays Plasma's, the user's pick).
 - **Status colours differ in lightness** (2026-12-12, option B of the status canvas): the three sat at

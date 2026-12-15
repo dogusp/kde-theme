@@ -6,6 +6,16 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.1.14] - 2026-12-16
+
+### Changed
+- The left side stands whole: the bar's bottom hairline no longer crosses the dock's column under
+  the launcher's grid, so the grid and the dock read as one column. The launcher covers the line
+  there with the bar's own fill.
+- The bar and the dock read as one L: the separator after the launcher's grid is gone, from the
+  layout and, once per bar, from existing bars (a separator you put back stays). The desktop dots
+  stay where they were.
+
 ## [2.1.13] - 2026-12-16
 
 ### Changed

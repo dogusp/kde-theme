@@ -99,10 +99,12 @@ Rules that follow from the table:
 
 - The bar sits on the top edge, not floating (2026-12-15; from 2026-12-11 it floated in Plasma's
   own 8 px gap with `radius.panel` corners), with a hairline edge and no shadow (Plasma kept a bar's
-  shadow when it docked, and it lay on a maximised window's title bar as a band, 2026-12-14). Groups: launcher | desktop dots, active app ... clock (centred; only the date and time since 2026-12-15) ... usage | tray.
+  shadow when it docked, and it lay on a maximised window's title bar as a band, 2026-12-14). Groups: launcher, desktop dots | active app ... clock (centred; only the date and time since 2026-12-15) ... usage | tray.
 - **Separators** (`org.mykde.separator`, drawn by `_shared/Hairline.qml`) land on whole screen pixels,
   `round(scale)` thick (2 at 1.8, as thick as the panel's edge; before 2026-12-15 the same line drew
-  1 or 2 px by where it fell). The one after the launcher covers the dock's edge line exactly.
+  1 or 2 px by where it fell). None follows the launcher since 2026-12-16: with the dock the bar
+  and the dock are one L, the grid at its elbow, and the bar's hairline is covered across the
+  dock's column.
   They are an 18 px line in `border`, the same as the line before
   the active app's name. Use them to close a group, not between every item.
 - Bar text is small; numbers in the monospace font with a fixed width (`TextMetrics` on the widest value) so
@@ -122,8 +124,9 @@ Rules that follow from the table:
   at the same size (`DockTile.qml`, which also stands on its side on a vertical panel; so does the
   separator).
   **The launcher lines up with the dock** (2026-12-15, the user: "very important"): with a dock, the
-  launcher's button widens so its icon stands over the dock's middle and the separator after it falls
-  on the dock's edge. The dock's width is read live from the screen's free area (where the left
+  launcher's button widens so its icon stands over the dock's middle and the button reaches one
+  spacing past the dock's edge, so the desktop dots start where they did beside the separator that
+  stood there until 2026-12-16. The dock's width is read live from the screen's free area (where the left
   panel ends), so a dock made wider in its panel settings takes the launcher with it; `dockWidth` in
   the launcher's config, written by the dock's script (0 without one), says the dock is ours and
   stands in while the panels float. It works from the bar window's own geometry, so it holds if the bar is set floating again:
@@ -206,8 +209,7 @@ Accept these unless the user asks otherwise. Each was probed.
   column of the bar stays black. Plasma sizes panels in whole logical pixels; a scale that divides
   the screen evenly (1.5, 1.6, 2) has no such column. Not ours to change from data.
 - **Bar spacing** (measured 2026-12-15, screen px at 1.8): launcher grid to the first separator 29,
-  separator to the desktop dots 32 (the grid stands over the dock's middle and the separator on its
-  edge, so neither moves); dots / line / app icon 33 / 31; usage / line / tray 29 / 26 (the tray's
+  separator to the desktop dots 32, the dots unmoved since that separator went (2026-12-16); dots / line / app icon 33 / 31; usage / line / tray 29 / 26 (the tray's
   first slot pads its icon itself).
 - **Alignment, GTK and editors** (measured 2026-12-14, logical px): a libadwaita dialog (zenity) keeps
   its own 23 px margin, with its label, list and buttons on one line; the list's column titles

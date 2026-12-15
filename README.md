@@ -70,7 +70,7 @@ Requirements: what Fedora KDE ships (`python3`, `kwriteconfig6`, `kpackagetool6`
 One bar on the top edge, with a hairline edge under it. With the dock, the launcher's icon stands
 over the dock's middle and the line after it continues the dock's edge.
 
-- **left**: launcher, a separator, desktop dots (current desktop is the long blue pill; scroll to switch), the app you are in
+- **left**: launcher (with the dock it stands at the corner where the bar and the dock meet, as one piece), desktop dots (current desktop is the long blue pill; scroll to switch), the app you are in
   - to pin an app to the launcher, right-click it in *All apps* or in the search results (or press the
     Menu key on it) and choose *Pin to launcher*; the same menu on a pinned app unpins it or moves it
     left or right. A pinned app carries a small pin in the lists

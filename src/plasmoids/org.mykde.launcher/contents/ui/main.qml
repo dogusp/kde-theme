@@ -184,8 +184,8 @@ PlasmoidItem {
 
     // ---------------------------------------------------------------- bar
     // With the dock at the left (2026-12-15, the user: "very important") the button lines up with
-    // it: the icon over the dock's middle, and the button ends where the separator after it falls
-    // on the dock's edge. Plasma keeps a bar's contents still when the bar floats, but moves a left
+    // it: the icon over the dock's middle, the button reaching just past the dock's edge (the bar
+    // and the dock read as one L with the grid at its elbow, 2026-12-16). Plasma keeps a bar's contents still when the bar floats, but moves a left
     // dock in by the floating gap, so both follow the bar's floating state (the panel tells its
     // widgets through PrefersFloatingApplets; a maximised window docks both bars at once).
     compactRepresentation: MouseArea {
@@ -208,7 +208,16 @@ PlasmoidItem {
         // panel's own margin was 7 px instead of 0, kept the old value and drew the grid and its
         // separator 7 px right of the dock (2026-12-15, a 4K screen plugged in)
         property real origin: 0
-        function measure() { origin = holder ? holder.x + compact.mapToItem(holder, 0, 0).x : 0 }
+        // the bar window's bottom edge in our coordinates, for the patch over its hairline
+        property real barBottom: 0
+        function measure() {
+            origin = holder ? holder.x + compact.mapToItem(holder, 0, 0).x : 0
+            var top = compact
+            while (top.parent) top = top.parent
+            barBottom = top.height - compact.mapToItem(top, 0, 0).y
+        }
+        onHeightChanged: Qt.callLater(measure)
+        onYChanged: Qt.callLater(measure)
         property var watched: []
         function findHolder() {
             var it = compact
@@ -218,6 +227,8 @@ PlasmoidItem {
                 if (watched.indexOf(it) >= 0) continue
                 watched.push(it)
                 it.xChanged.connect(measure)
+                it.yChanged.connect(measure)
+                it.heightChanged.connect(measure)
                 it.parentChanged.connect(findHolder)
             }
             measure()
@@ -232,11 +243,10 @@ PlasmoidItem {
         readonly property real gap: holder ? holder.x : 0
         // where the dock is, in the bar window's coordinates (both windows start at the screen edge)
         readonly property real dockLeft: floats ? gap : 0
-        // the separator: the panel's spacing, then half its line's slot
-        readonly property real sepReach: Kirigami.Units.smallSpacing + (Kirigami.Units.smallSpacing * 2 + 1) / 2
-        // the dock's own edge line is its last 1 px, so the separator centres on dock - 0.5
-        // (2026-12-15: centred on the dock's outer edge it sat one screen pixel past that line)
-        property real slot: dock > 0 ? Math.max(height, dockLeft + dock - 0.5 - sepReach - origin) : height
+        // With the dock the button reaches one spacing past the dock's edge, so the desktop dots
+        // start where they did when a separator stood on that edge (2026-12-15 to 2026-12-16; the
+        // user wanted the bar and the dock as one, and the line cut the grid off as a box)
+        property real slot: dock > 0 ? Math.max(height, dockLeft + dock + Kirigami.Units.smallSpacing - origin) : height
         property real iconX: dock > 0 ? dockLeft + dock / 2 - origin : slot / 2
         Layout.minimumWidth: slot
         Layout.preferredWidth: slot
@@ -259,6 +269,20 @@ PlasmoidItem {
             color: Kirigami.Theme.textColor
             opacity: root.expanded ? Pal.state.press : (compact.containsMouse ? Pal.state.hover : 0)
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+        }
+        Rectangle {
+            // The bar's bottom hairline also ran across the dock's column, under the grid, and cut
+            // the left side in two (2026-12-16, the user: "the left side should stand whole"). Over
+            // the dock's width it is covered with the bar's own fill, opaque: exact while the bar is
+            // opaque (a maximised window), within a few levels while it shows the dark wallpaper
+            // through (at the bar's own opacity it left a line three levels light on the opaque bar).
+            // The dock's edge line keeps its corner with the rest of the bar's line.
+            visible: compact.dock > 0 && !compact.floats
+            x: compact.dockLeft - compact.origin
+            width: compact.dock - 1
+            y: compact.barBottom - 1
+            height: 1
+            color: Kirigami.Theme.backgroundColor
         }
         Kirigami.Icon {
             anchors.verticalCenter: parent.verticalCenter

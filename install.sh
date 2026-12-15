@@ -303,6 +303,7 @@ c_plasma() {
     fi
     panel_edge
     tray_battery
+    bar_elbow
     desktop_markers
 }
 
@@ -352,6 +353,25 @@ s.push("org.kde.plasma.battery");t.writeConfig("shownItems",s);o.push("added:"+t
     out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" 2>/dev/null || true)"
     for t in $out; do printf '%s\n' "$t" >> "$STATE/tray-battery"; done
     [[ "$out" == *added:* ]] && ok "the battery stays in the bar, plugged in too"
+    return 0
+}
+
+# The bar and the dock read as one L with the launcher's grid at its elbow (2026-12-16, the user):
+# the separator that stood right after the launcher, on the dock's edge, cut the grid off as a box.
+# Taken out once per bar, remembered, so a separator the user puts back later stays.
+bar_elbow() {
+    (( APPLY )) || return 0
+    local done js out t
+    done="$(sed 's/^[a-z]*://' "$STATE/bar-elbow" 2>/dev/null | tr '\n' ',' || true)"
+    js='var done=",'"$done"'",o=[];panels().forEach(function(p){var l=p.widgets("org.mykde.launcher");
+if(!l.length||done.indexOf(","+p.id+",")>=0)return;p.currentConfigGroup=["General"];
+var order=String(p.readConfig("AppletOrder","")).split(";"),i=order.indexOf(String(l[0].id)),n=null;
+if(i>=0&&i+1<order.length)p.widgets().forEach(function(w){if(String(w.id)===order[i+1])n=w;});
+if(n&&n.type==="org.mykde.separator"){n.remove();o.push("removed:"+p.id);}else o.push("none:"+p.id);});print(o.join(" "));'
+    if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<no separator after the launcher>"; return 0; fi
+    out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" 2>/dev/null || true)"
+    for t in $out; do printf '%s\n' "$t" >> "$STATE/bar-elbow"; done
+    [[ "$out" == *removed:* ]] && ok "the bar and the dock as one: no separator after the launcher"
     return 0
 }
 
