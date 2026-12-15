@@ -6,6 +6,13 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.1.3] - 2026-12-15
+
+### Changed
+- The battery always shows in the bar: Plasma hides it behind the arrow while it is plugged in and
+  full, which with a charge limit is as soon as it is plugged in. Each tray gets it once; turning it
+  back to "Shown when relevant" in the tray's settings stays, and `--uninstall` takes it out.
+
 ## [2.1.2] - 2026-12-15
 
 ### Changed

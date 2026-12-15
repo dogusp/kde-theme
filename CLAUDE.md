@@ -191,6 +191,9 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   The gap is Plasma's own (8 px) and is not ours to change from data. When a window is maximised
   Plasma docks the bar flush to the edge and makes it opaque (`AdaptiveTransparency`); the user saw
   the colour change and kept it (2026-12-13).
+- **The battery always in the bar** (2026-12-15, the user: it disappeared when plugged in): Plasma
+  hides a plugged-in, full battery behind the tray's arrow; install puts it in the tray's shown items
+  once per tray (`tray_battery`), remembered so the user's later choice stays.
 - **Union everywhere** (2026-12-11): every control Union can style is restyled; nothing may look like Breeze.
   The default (Enter) button is not tinted: Qt Widgets marks every auto-default dialog button as
   highlighted, so a tint lands on Cancel too (seen in the file dialog); check boxes, radios and switches fill with

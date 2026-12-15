@@ -302,6 +302,7 @@ c_plasma() {
         ok "applied"
     fi
     panel_edge
+    tray_battery
     desktop_markers
 }
 
@@ -331,6 +332,26 @@ panel_edge() {
     [[ -n "$out" ]] || return 0
     [[ -e "$STATE/panel-floating.orig" ]] || printf '%s\n' "$out" > "$STATE/panel-floating.orig"
     [[ "$out" == *"=1"* ]] && ok "the bar sits on the top edge now"
+    return 0
+}
+
+# The battery always in the bar (2026-12-15, the user asked): Plasma hides it behind the arrow while
+# it is plugged in and full, and with a charge limit that is at once. Each tray of a panel holding
+# our clock drawer gets it in its shown items once; a tray it was added to is remembered, so a later
+# "Shown when relevant" in the tray's settings stays, and --uninstall takes out only ours.
+tray_battery() {
+    (( APPLY )) || return 0
+    local done js out t
+    done="$(sed 's/^[a-z]*://' "$STATE/tray-battery" 2>/dev/null | tr '\n' ',' || true)"
+    js='var done=",'"$done"'",o=[];panels().forEach(function(p){if(!p.widgets("org.mykde.clockdrawer").length)return;
+p.widgets("org.kde.plasma.systemtray").forEach(function(t){if(done.indexOf(","+t.id+",")>=0)return;
+t.currentConfigGroup=["General"];var s=t.readConfig("shownItems",[]);if(typeof s==="string")s=s?s.split(","):[];
+if(s.indexOf("org.kde.plasma.battery")>=0){o.push("had:"+t.id);return;}
+s.push("org.kde.plasma.battery");t.writeConfig("shownItems",s);o.push("added:"+t.id);});});print(o.join(" "));'
+    if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<always show the battery in the tray>"; return 0; fi
+    out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" 2>/dev/null || true)"
+    for t in $out; do printf '%s\n' "$t" >> "$STATE/tray-battery"; done
+    [[ "$out" == *added:* ]] && ok "the battery stays in the bar, plugged in too"
     return 0
 }
 
@@ -1035,6 +1056,14 @@ uninstall() {
         done
         (( DRY_RUN )) || sleep 2
         run "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" >/dev/null 2>&1 || true
+    fi
+    # the battery we put in the trays' shown items
+    if [[ -s "$STATE/tray-battery" ]]; then
+        local t js=""
+        for t in $(grep '^added:' "$STATE/tray-battery" | cut -d: -f2); do
+            js+="panels().forEach(function(p){p.widgets(\"org.kde.plasma.systemtray\").forEach(function(w){if(w.id==$t){w.currentConfigGroup=[\"General\"];var s=w.readConfig(\"shownItems\",[]);if(typeof s===\"string\")s=s?s.split(\",\"):[];w.writeConfig(\"shownItems\",s.filter(function(x){return x!==\"org.kde.plasma.battery\";}));}});});"
+        done
+        [[ -n "$js" ]] && run "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" >/dev/null 2>&1 || true
     fi
     # the desktop's selection markers, where we turned them off
     if [[ -s "$STATE/desktop-markers.orig" ]]; then
