@@ -438,7 +438,7 @@ popup {
     background-color: var(--mk-bg2);
     border: 1px solid var(--mk-border);
     border-radius: var(--mk-radius-popup);
-    box-shadow: 0px 8px 24px 0px rgba(0, 0, 0, 0.45);
+    box-shadow: none;   /* no shadow on menus and popups (2026-12-16, the user): only the hairline */
 }
 
 menu {
@@ -502,7 +502,7 @@ tooltip {
     border: 1px solid var(--mk-border);
     border-radius: var(--mk-radius-tooltip);
     color: var(--mk-fg-soft);
-    box-shadow: 0px 4px 16px 0px rgba(0, 0, 0, 0.4);
+    box-shadow: none;
 }
 
 dialog {

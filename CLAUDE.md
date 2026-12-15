@@ -368,6 +368,11 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   **Windows are square** (2026-12-15, the user: "our windows are rounded, make them straight"): a
   window's own frame (Aurorae, GTK's client-side windows) takes `radius.frame` 0; cards, Alt+Tab and
   the IDE's islands keep `window` 8.
+  **Windows cast no shadow** (2026-12-16, the user: "I said I don't want shadows", on every side of
+  every window, dark and light): Aurorae's shadow pieces draw nothing (`DECO["shadow"]` 0) and GTK's
+  client-side windows keep only their hairline. **Nor do popups, menus and tooltips** (the same day,
+  the user): the Plasma style, Union, GTK and VS Code draw only their hairline; shadows inside a
+  window (cards, a switch's knob) stay.
   **The bar and the dock are square** (2026-12-15, the user: the dock's foot showed the desktop
   through a rounded corner): `radius.panel` 0. Plasma squares a panel's corners only where it decides
   they meet the screen's edge; with several screens it did not at the dock's foot. Where it draws

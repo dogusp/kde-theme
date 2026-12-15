@@ -6,6 +6,15 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.1.13] - 2026-12-16
+
+### Changed
+- Windows cast no shadow, in either variant: the window frame draws only its 1 px outline, and GTK's
+  client-side windows keep only their hairline (a transparent reach stays as their resize border).
+- Popups, menus and tooltips cast no shadow either: Plasma's popups (the launcher, the calendar,
+  the tray), app menus and tooltips (Union), GTK's popovers and menus, and VS Code's widgets show
+  only their hairline.
+
 ## [2.1.12] - 2026-12-16
 
 ### Changed

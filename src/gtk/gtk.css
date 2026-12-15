@@ -117,6 +117,24 @@ tooltip, tooltip.background {
     border-radius: {{radius_tooltip}}px;
 }
 
+/* No window shadow (2026-12-16, the user, as for KWin's frame): a client-side window keeps only its
+   hairline. The transparent spread is not drawn; GTK takes the shadow's reach as the window's resize
+   border, so without it the edges would be hard to grab. GTK3 draws it on the decoration node,
+   GTK4 on the window itself. */
+.csd decoration, .csd decoration:backdrop,
+window.csd, window.csd:backdrop {
+    box-shadow: 0 0 0 1px {{border}}, 0 0 0 12px transparent;
+}
+/* menus and popovers likewise (2026-12-16): only their own border */
+popover > contents, popover.menu > contents, menu, .menu, .context-menu, tooltip {
+    box-shadow: none;
+}
+window.csd.maximized, window.csd.tiled, window.csd.fullscreen,
+window.csd.tiled-top, window.csd.tiled-left, window.csd.tiled-right, window.csd.tiled-bottom,
+.maximized decoration, .tiled decoration, .fullscreen decoration {
+    box-shadow: none;
+}
+
 /* GTK4 title buttons: Breeze GTK4 paints its own (a chevron for minimise) and KDE's
    window_decorations.css only knows GTK3's class names. KDE renders our window decoration's buttons
    into gtk-3.0/assets for GTK3; GTK4 takes the same pictures. GTK3 ignores these selectors. */

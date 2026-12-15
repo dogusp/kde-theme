@@ -1081,9 +1081,11 @@ def build_plasma_style(p):
         # shadow then, which lay on the window's title bar as a dark band (2026-12-14, the user
         # asked for none: in dark it hardly showed anyway)
         ("widgets/panel-background.svg", rad["panel"], op["panel"], 0.07, (pm, pm, pm, pm), "all", 0),
-        ("dialogs/background.svg", rad["popup"], op["popup"], 0.08, (12, 12, 12, 12), "all", 28),
-        ("widgets/tooltip.svg", rad["tooltip"], op["popup"], 0.08, (8, 10, 10, 8), "all", 18),
-        ("widgets/background.svg", rad["popup"], op["popup"], 0.08, (14, 14, 14, 14), "all", 20),
+        # popups, menus, tooltips and desktop widgets: no shadow either (2026-12-16, the user, after
+        # the windows lost theirs), only the hairline; 28, 18 and 20 px with opacity.shadow before
+        ("dialogs/background.svg", rad["popup"], op["popup"], 0.08, (12, 12, 12, 12), "all", 0),
+        ("widgets/tooltip.svg", rad["tooltip"], op["popup"], 0.08, (8, 10, 10, 8), "all", 0),
+        ("widgets/background.svg", rad["popup"], op["popup"], 0.08, (14, 14, 14, 14), "all", 0),
     ]
     write(os.path.join(out, "widgets", "tabbar.svg"), tabbar_svg(rad["control"], p["state"]["press"]))
     write(os.path.join(out, "widgets", "slider.svg"), slider_svg())
@@ -1395,6 +1397,10 @@ DECO = {
     "title": 34,        # title bar height
     "blur": 44,         # how far the shadow reaches past the shadow rectangle
     "drop": 16,         # the shadow rectangle sits this much lower than the window (a multiple of 4, see below)
+    # no window shadow (2026-12-16, the user: "I said I don't want shadows", on every side of a
+    # window, dark and light). The pieces keep their size and draw nothing: the geometry and its
+    # multiple-of-4 rule stay as they were, so turning it back on is this one number.
+    "shadow": 0,
     "button_w": 36, "button_h": 26,
     # side and bottom frame, in the window colour. The client area is square; inset by this much its
     # corner sits inside the rounded outline (needs > R(1 - 1/sqrt 2) + 1 px for the outline), so all
@@ -1432,7 +1438,9 @@ def decoration_svg(p):
     PB += -(PB + R) % 4
     S = 4                       # length of the stretchable middle of each edge piece
     defs, parts = [], []
-    variants = [("decoration", c["border_strong"], 0.8), ("decoration-inactive", c["border"], 0.45)]
+    # the shadow's darkest point, active and inactive; DECO["shadow"] scales both (0 = none)
+    variants = [("decoration", c["border_strong"], 0.8 * DECO["shadow"]),
+                ("decoration-inactive", c["border"], 0.45 * DECO["shadow"])]
     # piece boxes in one shared coordinate system: the window body spans
     # x in [PL, PL + 2R + S], y in [PT, PT + 2R + 2*drop + S]
     bx0, by0 = PL, PT
@@ -1661,7 +1669,7 @@ def vscode_theme(p):
     colors = {
         "foreground": c["fg"], "descriptionForeground": c["muted"], "errorForeground": c["negative"],
         "icon.foreground": c["fg_soft"], "focusBorder": c["accent"] + "99", "selection.background": c["selection"],
-        "widget.border": c["border"], "widget.shadow": "#00000040" if dark else "#00000018",
+        "widget.border": c["border"], "widget.shadow": "#00000000",  # no shadow under menus and popups (2026-12-16)
         "sash.hoverBorder": c["accent"],
         "textLink.foreground": c["accent"], "textLink.activeForeground": c["accent_soft"],
         "textBlockQuote.background": c["bg1"], "textBlockQuote.border": c["border_strong"],

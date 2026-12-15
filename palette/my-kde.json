@@ -2,7 +2,7 @@
   "name": "my-kde",
   "display_name": "My KDE",
   "description": "Cool graphite with Ubuntu's icons, font and accent colours. Built for long days.",
-  "version": "2.1.12",
+  "version": "2.1.13",
   "author": "Dogus Peynirci",
   "license": "GPL-3.0-or-later",
 
@@ -106,7 +106,7 @@
     "panel": 0.78,
     "popup": 0.86,
     "terminal": 0.96,
-    "shadow_comment": "The darkest point of the popups' and tooltips' drop shadow (black; the bar has none). Light is softer: on a light ground 0.42 read as a dark band (2026-12-14).",
+    "shadow_comment": "The darkest point of a frame's drop shadow, where one is drawn (black). Since 2026-12-16 nothing casts one: windows, popups, menus and tooltips have only their hairline (the user); kept for the frames' shadow code. Light is softer: on a light ground 0.42 read as a dark band (2026-12-14).",
     "shadow": 0.42
   },
 

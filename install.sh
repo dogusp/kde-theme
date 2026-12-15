@@ -356,8 +356,8 @@ s.push("org.kde.plasma.battery");t.writeConfig("shownItems",s);o.push("added:"+t
 }
 
 c_decoration() {
-    # Our own Aurorae (SVG) decoration, generated from the palette: rounded window, 1 px outline,
-    # soft drop shadow, line-glyph buttons. Aurorae ships with Plasma (Fedora: package aurorae).
+    # Our own Aurorae (SVG) decoration, generated from the palette: square window, 1 px outline,
+    # no shadow (2026-12-16), Yaru's glyph buttons. Aurorae ships with Plasma (Fedora: package aurorae).
     local v
     for v in "${PKGS[@]}"; do install_tree "$BUILD/aurorae/$v" "$DATA/aurorae/themes/$v"; done
     (( APPLY )) || return 0

@@ -240,9 +240,12 @@ Accept these unless the user asks otherwise. Each was probed.
   brand mark, left alone like Firefox's and Fedora's.
 - Union's dial handle size; the lock screen's QML (layout and blur are Plasma's);
   the logout screen and OSDs (shell package).
-- At scale 2.0 one device pixel next to the window outline is a shade lighter than the shadow beyond it
-  (KWin filters the shadow texture at the frame's edge; absent at 1.0, lost in the outline's antialiasing
-  at 1.5). Not reachable from the decoration's SVG.
+- Windows cast no shadow (2026-12-16, the user): the decoration's shadow pieces keep their size and
+  draw nothing (`DECO["shadow"]` 0 in `tools/build.py`), and GTK's client-side windows keep only the
+  hairline (`src/gtk/gtk.css`). Popups, menus and tooltips have none either (the same day, the
+  user): the Plasma style's frames get shadow size 0, Union's `menu`, `popup` and `tooltip` and its
+  `--popup-shadow-size` and `--dialog-shadow`, GTK's popovers and menus and VS Code's
+  `widget.shadow` are cleared. Shadows inside a window (cards, a switch's knob) stay.
 - At the fractional scales (1.25, 1.75) a window's bottom edge can sit half a device pixel off, softer
   on some window sizes than on others: KWin rounds the window to device pixels, the decoration cannot
   choose where. Every piece of the decoration itself is a multiple of 4 px so that it lands on whole

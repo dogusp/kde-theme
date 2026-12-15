@@ -40,9 +40,9 @@
     --highlight-hover-color: var(--mk-hover);
     --scrollbar-size: 12px;
     --non-interactive-scrollbar-size: 8px;
-    --popup-shadow-size: 24px;
+    --popup-shadow-size: 0px;    /* menus and popups cast no shadow (2026-12-16) */
     --button-shadow: none;
-    --dialog-shadow: 0px 12px 40px 0px rgba(0, 0, 0, 0.5);
+    --dialog-shadow: none;
     --shadow-color: rgba(0, 0, 0, 0.35);
 
     /* Breeze derives its hover, press and outline colours by mixing in the selection colour,
