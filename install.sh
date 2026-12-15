@@ -832,9 +832,22 @@ c_settings() {
     else
         warn "locale en_GB.UTF-8 missing (dnf install glibc-langpack-en): the lock screen keeps the 12-hour clock"
     fi
-    # Night Light: warmer screen after sunset, by Plasma's own schedule (sunrise and sunset where
-    # you are; System Settings > Display > Night Light changes the times and the warmth)
-    setcfg kwinrc NightColor Active "true" "false"
+    # Night Light is the user's (2026-12-15: off, whoever wants it turns it on in System Settings >
+    # Display > Night Light). Installs from 2026-12-12 turned it on; that is undone once, back to the
+    # value from before, and the backup line goes, so a later choice of the user's stays.
+    local nl_id="kwinrc|NightColor|Active" nl_old
+    if (( ! DRY_RUN )) && grep -qF "$nl_id"$'\t' "$BACKUP" 2>/dev/null; then
+        nl_old="$(grep -F "$nl_id"$'\t' "$BACKUP" | head -1 | cut -f2)"
+        if [[ "$nl_old" == "__UNSET__" ]]; then
+            run kwriteconfig6 --notify --file kwinrc --group NightColor --key Active --delete
+        else
+            run kwriteconfig6 --notify --file kwinrc --group NightColor --key Active "$nl_old"
+        fi
+        grep -vF "$nl_id"$'\t' "$BACKUP" > "$BACKUP.tmp" || true
+        mv "$BACKUP.tmp" "$BACKUP"
+        step "Night Light back to how it was before the theme"
+        CHANGED=1
+    fi
     # the command palette is KRunner (Alt+Space), centred on screen rather than hanging from the top edge
     setcfg krunnerrc General FreeFloating "true" "false"
     if (( CHANGED )); then

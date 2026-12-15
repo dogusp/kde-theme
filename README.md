@@ -165,9 +165,9 @@ if installed, the Flatpak too):
 
 `--uninstall` puts back every setting it changed and removes the theme files.
 
-Night Light is on, on Plasma's own schedule: warmer colours after sunset are easier on the eyes over
-a long day. Turn it off under *System Settings › Display & Monitor › Night Light* if you prefer;
-`--uninstall` puts back the setting you had.
+Night Light is left to you: the theme does not turn it on. If you want warmer colours after sunset,
+turn it on under *System Settings › Display & Monitor › Night Light*. An install from before 2.1.10
+turned it on; updating puts back the setting you had before it.
 
 Dolphin is set up as a commander for a developer: it opens with one pane and splits into two from the toolbar (or `F3`), lists every folder as
 details (name, size, modified, permissions) in Ubuntu Sans Mono with compact rows, folders first and dot files

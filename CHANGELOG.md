@@ -6,6 +6,13 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.1.10] - 2026-12-15
+
+### Changed
+- Night Light is no longer turned on by the theme: at night it turned whites yellow and blacks
+  paper-like. Updating puts back the setting from before the theme turned it on (off for most);
+  turn it on under System Settings › Display & Monitor › Night Light if you want it.
+
 ## [2.1.9] - 2026-12-15
 
 ### Fixed

@@ -287,7 +287,10 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   teal fields on slate, fine grain; drawn from the palette's `wallpaper` block, rendered once on Windows
   (`tools/render-wallpaper.ps1`, Edge headless) because stdlib can't blur or write JPEG; `check.py`
   guards the palette/picture match by the SVG's hash in `src/wallpaper/SOURCE.md`.
-- **Night Light on** (2026-12-12), Plasma's own schedule. Automatic dark/light switching by time of
+- **Night Light is the user's** (2026-12-15, the user: "whoever wants it turns it on"; it was on by
+  Plasma's own schedule from 2026-12-12, and at night the warm screen read as yellowed whites and
+  paper-like blacks). The theme does not set it; an earlier install's setting is put back once.
+  `check.py` still checks the status colours under it. Automatic dark/light switching by time of
   day was offered and declined: the variant changes only with `--light` / `--dark`.
 - **Contrast is checked, in both variants** (2026-12-12): `tools/check.py` fails below WCAG 7:1 for
   body text (and above 16:1, glare), 4.5:1 for secondary text, links and accent, 3:1 for status
