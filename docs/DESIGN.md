@@ -99,7 +99,7 @@ Rules that follow from the table:
 
 - The bar sits on the top edge, not floating (2026-12-15; from 2026-12-11 it floated in Plasma's
   own 8 px gap with `radius.panel` corners), with a hairline edge and no shadow (Plasma kept a bar's
-  shadow when it docked, and it lay on a maximised window's title bar as a band, 2026-12-14). Groups: launcher | desktop dots, active app ... clock drawer (centred) ... usage | tray.
+  shadow when it docked, and it lay on a maximised window's title bar as a band, 2026-12-14). Groups: launcher | desktop dots, active app ... clock (centred; only the date and time since 2026-12-15) ... usage | tray.
 - **Separators** (`org.mykde.separator`) are an 18 px line in `border`, the same as the line before
   the active app's name. Use them to close a group, not between every item.
 - Bar text is small; numbers in the monospace font with a fixed width (`TextMetrics` on the widest value) so

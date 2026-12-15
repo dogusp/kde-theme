@@ -6,6 +6,13 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.1.7] - 2026-12-15
+
+### Changed
+- The clock in the bar is only a clock: the marks for open apps under the time and the shelf of
+  windows that dropped down on hover are gone, since the dock shows the open apps. A click (or
+  `Meta+Space`) opens the month calendar.
+
 ## [2.1.6] - 2026-12-15
 
 ### Changed

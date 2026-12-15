@@ -320,7 +320,7 @@ desktop_markers() {
 }
 
 # The my-kde bar sits on the top edge, not floating (2026-12-15, the user: no floating, for the bar
-# and the dock alike; it floated from 2026-12-11). Applies to any panel holding our clock drawer
+# and the dock alike; it floated from 2026-12-11). Applies to any panel holding our clock
 # (the panels --layout made, or one the user built with it). The previous value is saved once, so
 # --uninstall can put it back.
 panel_edge() {
@@ -337,7 +337,7 @@ panel_edge() {
 
 # The battery always in the bar (2026-12-15, the user asked): Plasma hides it behind the arrow while
 # it is plugged in and full, and with a charge limit that is at once. Each tray of a panel holding
-# our clock drawer gets it in its shown items once; a tray it was added to is remembered, so a later
+# our clock gets it in its shown items once; a tray it was added to is remembered, so a later
 # "Shown when relevant" in the tray's settings stays, and --uninstall takes out only ours.
 tray_battery() {
     (( APPLY )) || return 0

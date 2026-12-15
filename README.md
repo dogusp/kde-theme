@@ -74,11 +74,8 @@ over the dock's middle and the line after it continues the dock's edge.
   - to pin an app to the launcher, right-click it in *All apps* or in the search results (or press the
     Menu key on it) and choose *Pin to launcher*; the same menu on a pinned app unpins it or moves it
     left or right. A pinned app carries a small pin in the lists
-- **middle**: the clock drawer. Date and time, always centred in their pill; one small mark per open app
-  rests on the pill's lower edge.
-  - rest the pointer on it (or press `Meta+Space`): a shelf of your open windows and launchers drops
-    down, one tile per window with its title underneath; arrows and Enter work too
-  - click it: the shelf plus a month calendar; click again to close
+- **middle**: the clock. Date and time, always centred in their pill, nothing else (open apps live
+  in the dock); click it or press `Meta+Space` for a month calendar, click again to close
 - **right**: usage, a separator, the system tray. Usage shows CPU and memory in percent and the
   network rate down and up, as a menu bar stats app does; a value turns amber above 80 % and red above
   95 %. Click it for graphs of the last three minutes, memory in bytes and a button into System

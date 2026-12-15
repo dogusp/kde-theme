@@ -1,8 +1,8 @@
 // my-kde panel layout: one top bar.
 //   left:   launcher | desktop dots, active app
-//   middle: clock drawer (date, time, one mark per open app; shelf on hover)
+//   middle: clock (date and time; a month calendar on click)
 //   right:  usage (CPU, memory, network) | system tray
-// The two flexible spacers keep the clock drawer centred on the screen.
+// The two flexible spacers keep the clock centred on the screen.
 
 panels().forEach(function (p) { p.remove(); });
 

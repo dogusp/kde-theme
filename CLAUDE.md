@@ -212,8 +212,10 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
 - **Document tabs: no outline** (2026-12-14, option A of the Konsole tabs canvas): the open tab in
   the selection tint, no line under the bar, a faint close x. Konsole and Union (Dolphin, Kate, file
   dialogs) so far; GTK and the IDEs keep the outlined chip until the user asks (docs/DESIGN.md, tabs).
-- **The clock drawer's shelf: one tile per window** (2026-12-14, the user: with two Dolphins open
-  "I need to see which one I go to"); the marks under the clock stay one per app.
+- **The clock is only a clock** (2026-12-15, the user: open apps need not show in the bar any more,
+  the dock has them): date and time in the pill, a month calendar on click or `Meta+Space`. The marks
+  under the time and the hover shelf of windows went (2026-12-14 the shelf had one tile per window).
+  The widget's id stays `org.mykde.clockdrawer`, so existing bars keep it.
 - **Command palette: KRunner, centred** (2026-12-11): Alt+Space, `krunnerrc FreeFloating=true`; its look
   comes from the Plasma style, nothing of our own to maintain.
 - **Alt+Tab: thumbnails** (2026-12-11, option A): window previews in a row, the chosen one ringed in the
