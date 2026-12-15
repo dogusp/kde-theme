@@ -6,6 +6,13 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.1.12] - 2026-12-16
+
+### Changed
+- The README screenshots, which are also the global themes' previews in System Settings, are taken
+  again with the current theme: the clock without window marks, the larger launcher grid, square
+  bars, on the 4K screen (16:9).
+
 ## [2.1.11] - 2026-12-16
 
 ### Changed

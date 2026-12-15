@@ -1349,7 +1349,7 @@ def build_lookandfeel(p):
             with open(layout, "a", encoding="utf-8", newline="\n") as f:
                 f.write("\n// the Dock edition: the dock too (src/dock/add.js)\n(function () {\n" + extra + "\n})();\n")
         # System Settings shows these on the Global Theme page; without them it shows Breeze's. They
-        # are the README's screenshots (docs/screenshots), taken in the VM: one picture, two uses.
+        # are the README's screenshots (docs/screenshots), taken on the machine: one picture, two uses.
         shots = os.path.join(ROOT, "docs", "screenshots")
         previews = os.path.join(out, "contents", "previews")
         os.makedirs(previews, exist_ok=True)

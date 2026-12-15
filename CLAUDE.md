@@ -357,7 +357,8 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
 - **README screenshots double as the Global Theme previews** (2026-12-12): one scene per variant
   (PyCharm and Dolphin side by side), shot in the VM and scaled on Windows into `docs/screenshots/`
   until 2026-12-14 (since 2026-12-15 shot on the Fedora machine itself, on an empty desktop with the tray's own
-  apps hidden for the shot, and scaled with ImageMagick to 1920 and 640 px wide);
+  apps hidden for the shot, and scaled with ImageMagick to 1920 and 640 px wide; since 2026-12-16 on the 4K screen, 16:9, on
+  an empty virtual desktop of their own with the dock briefly auto-hidden for the plain editions);
   the look-and-feel packages copy them, so System Settings no longer shows Breeze's preview.
   Since 2026-12-14 the Dock editions have their own pair (`*-dock.jpg`): the same scene with the
   windows ending above the dock, which would otherwise hide under them.
