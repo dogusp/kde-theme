@@ -6,6 +6,35 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-15
+
+### Changed
+- The dock moves to the left edge, like Ubuntu's: a floating bar as long as the screen, always
+  there (windows open beside it instead of under it), with the apps at the top and Downloads and the
+  trash at the foot. It is the top bar's sibling in every way but its width (52 px, the least that
+  gives the apps 32 px icons). No speaker beside an app playing sound. A dock from before moves to
+  the left at the next install or theme switch and keeps its pinned apps. The Dock editions'
+  preview pictures in System Settings still show the dock at the bottom; new ones are to come.
+
+### Added
+- Freelens, Teams for Linux and KeePassXC follow the theme (component `apps`). Freelens gets a
+  "My KDE" theme with both variants and the palette's surfaces, editor ground and syntax colours;
+  where Freelens fills with the accent (status bar, primary buttons, the active menu row) the text on
+  it is the editor ground, which reads at 5:1 or more in every accent. Teams gets a user theme over
+  its Fluent colours that follows dark and light. KeePassXC is switched to its Classic theme, which
+  draws with the application style. `--uninstall` restores every setting.
+- The launcher's apps have a menu: right-click (or the Menu key) on an app in All apps or the
+  search results pins it; on a pinned app it unpins it or moves it left or right. Before, a bare
+  right-click pinned or unpinned silently, so pinning could not be found. A pinned app shows a small
+  pin in the lists, an empty pinned area says how to pin, and more than ten pins scroll.
+
+### Fixed
+- The tray's own icons are all Yaru's: the bell, Bluetooth and night light (and Wi-Fi's signal
+  steps, flight mode) were Breeze's thin line drawings beside Yaru's, because Plasma asks for them
+  under KDE's names (`notification-active`, `network-bluetooth-activated`, `redshift-status-on`...).
+- Teams for Linux shows its one-colour tray icon, white on the dark bar and black on the light one,
+  instead of its full-colour square, which filled its slot and looked bigger than the rest.
+
 ## [2.0.3] - 2026-12-14
 
 ### Changed

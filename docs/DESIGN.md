@@ -103,15 +103,20 @@ Rules that follow from the table:
   the active app's name. Use them to close a group, not between every item.
 - Bar text is small; numbers in the monospace font with a fixed width (`TextMetrics` on the widest value) so
   the bar does not shift as values change.
-- **The dock** (optional: the Dock edition of a global theme, or `--dock`): a floating, centred panel at the bottom, 56 px, hiding while a
-  window covers it. Apps | separator | Downloads, trash. Each item is a 48 px icon in a 52 px slot
-  (`iconSpacing` -1, below the setting's range; our widgets take the panel's own spacing off theirs),
-  so the icons stand 8 px apart, each the app's Yaru icon. Nothing behind it at rest or under
-  the pointer: the icon lights up. Plasma rounds a task's icon to a standard size, so the slot's
-  margins are even numbers (whole pixels at 1.25 and 1.5) and leave room above 48. An open app has
-  a short line under its icon (muted text colour; the active one in the accent, a minimised one
-  fainter, one asking for attention in `neutral`). Our Downloads and trash draw the same frame and
-  round their icon the same way (`DockTile.qml`), so they match the apps at every scale.
+- **The dock** (optional: the Dock edition of a global theme, or `--dock`): a floating bar down the
+  left edge, as long as the screen, never hiding (windows open beside it), like Ubuntu's (2026-12-15;
+  before, a centred panel at the bottom that hid under windows). The top bar's sibling: the same
+  ground, opacity, corners, gap and flush docking under a maximised window; only wider, 52 px
+  (`panel.dock_height`), because Plasma's task manager sizes its icons from the width: 36 px, the top
+  bar's height, gives 16 px icons (tried, too small), 44 gives 22, 52 the 32 that is its most on a
+  vertical panel. Apps at the top | spacer | separator, Downloads, trash at the foot. Each item is
+  the app's Yaru icon (`iconSpacing` -1, below the setting's range). Nothing behind it at rest or
+  under the pointer: the icon lights up. No speaker beside an app playing sound
+  (`indicateAudioStreams` false: on the narrow bar it overhung the icon). An open app has a short
+  line under its icon (muted text colour; the active one in the accent, a minimised one fainter, one
+  asking for attention in `neutral`). Our Downloads and trash draw the same frame and stop their icon
+  at the same size (`DockTile.qml`, which also stands on its side on a vertical panel; so does the
+  separator).
 - No graphs, meters or animation in the bar itself (mini graphs were tried for usage and dropped as
   clutter, 2026-12-12); detail goes in the click popup.
 
@@ -144,7 +149,7 @@ section 8.
 | Surface | Made by | Notes |
 | --- | --- | --- |
 | Qt apps (Dolphin, Konsole, Kate, Settings) | Union CSS over Union's Breeze style | `src/union/contents/css/overrides.css`; a rule that does not match draws Breeze, so check it live. **Union keeps the first definition of a variable**: our values live in `tokens.css`, imported *before* Breeze; a variable set in `overrides.css` reaches only our own rules |
-| Plasma popups, tray popups, bar | Plasma style SVGs we generate (`build_plasma_style`) + `FallbackTheme=default` | any `widgets/*.svg` we do not ship falls back to **Breeze**; that is how the outlined "All apps" hover appeared. When a Plasma element looks foreign, first check whether we ship that SVG. The same holds for icons: plasmashell looks an icon up in the Plasma style's `icons/<file>.svg` before the icon theme, and a missing file falls back to Breeze's drawing. `install.sh plasma` puts an empty file in our style for each of the installed default style's, so the tray and panel take Yaru from the icon theme (2026-12-14: Breeze's update, clipboard, volume and network icons showed there). `widgets/switch.svg` draws Union's switch, one piece (three pieces left a seam at 1.5); `checkmarks`, `radiobutton`, `lineedit` and `scrollbar` draw Union's check box, radio, text field and thin scroll pill (2026-12-13: Breeze's unchecked radio was nearly invisible). Frames come in `translucent/`, `opaque/` and `solid/`: `solid/` is named directly by the bar when it turns opaque and by PC3 menus, combo box lists and tooltips (with an empty `shadow` frame round them). The check box's frame is `widgets/button`'s; the checkmark element is the whole filled box, since Plasma fades it in over the frame |
+| Plasma popups, tray popups, bar | Plasma style SVGs we generate (`build_plasma_style`) + `FallbackTheme=default` | any `widgets/*.svg` we do not ship falls back to **Breeze**; that is how the outlined "All apps" hover appeared. When a Plasma element looks foreign, first check whether we ship that SVG. The same holds for icons: plasmashell looks an icon up in the Plasma style's `icons/<file>.svg` before the icon theme, and a missing file falls back to Breeze's drawing. `install.sh plasma` puts an empty file in our style for each of the installed default style's, so the tray and panel take Yaru from the icon theme (2026-12-14: Breeze's update, clipboard, volume and network icons showed there). Past that file, a name Yaru lacks still falls to Breeze's thin line drawing beside Yaru's: the tray's names (bell, Bluetooth, night light, Wi-Fi strength) are mapped onto Yaru's drawings in `yaru.py`'s `KDE_NAMES` (2026-12-15). Icons apps send to the tray as pictures (Freelens, Slack, Cloudflare WARP) are theirs: no theme reaches them, and unlike macOS's template images nothing makes them one colour; Teams has a one-colour icon of its own, which `apps` selects. `widgets/switch.svg` draws Union's switch, one piece (three pieces left a seam at 1.5); `checkmarks`, `radiobutton`, `lineedit` and `scrollbar` draw Union's check box, radio, text field and thin scroll pill (2026-12-13: Breeze's unchecked radio was nearly invisible). Frames come in `translucent/`, `opaque/` and `solid/`: `solid/` is named directly by the bar when it turns opaque and by PC3 menus, combo box lists and tooltips (with an empty `shadow` frame round them). The check box's frame is `widgets/button`'s; the checkmark element is the whole filled box, since Plasma fades it in over the frame |
 | GTK apps (Firefox's dialogs, GNOME tools) | Breeze GTK, coloured by KDE's `colors.css`, plus our layer `src/gtk/gtk.css` | a marked block in the user's `gtk.css` at user priority: control corners, hover without an outline, tabs like Union's, checked buttons in the selection tint, GTK4 title buttons from KDE's renders of our decoration. **User priority beats specificity against the theme, not within our file**: a broad rule of ours (`headerbar button`) outranks our own `.linked` corners unless kept low. Flatpaks: a read-only grant of both GTK folders (checked 2026-12-13 with a GTK3 Flatpak, both variants). **libadwaita apps** (GTK4 GNOME tools, zenity) ignore Breeze GTK and KDE's `colors.css` (it names only `*_breeze` colours): the layer's GTK4-only part sets libadwaita's custom properties on `:root` from the palette (`--window-bg-color`, `--accent-bg-color`…, text on fills in the editor ground as in VS Code) and maps its corners, which it writes as numbers (18, 15, 12 px), onto our scale. `gtk.py` keeps that part out of GTK3's file, which cannot parse it |
 | Our widgets | QML under `src/plasmoids/` | colours and states only from `Palette.js` |
 | Window frame | Aurorae SVG (`decoration_svg`) | Yaru's window glyphs (`src/yaru/glyphs.json`) in the one hover (close alike), centred title, 4 px frame for round bottom corners |

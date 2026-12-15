@@ -6,6 +6,10 @@
  * shows the pinned apps and recent files; "All apps" lists everything. User
  * and power sit at the foot. Arrows move, Enter opens, Escape closes.
  *
+ * Pinning: right-click (or the Menu key on) an app anywhere in the launcher
+ * opens a menu with "Pin to launcher" / "Unpin", and on a pinned app "Move
+ * left" / "Move right".
+ *
  * The data comes from Plasma's own launcher models (the ones Kickoff uses),
  * so search results, pins and recent files are the same everywhere.
  */
@@ -14,6 +18,7 @@ import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PC3
+import org.kde.plasma.extras as PlasmaExtras
 import org.kde.kirigami as Kirigami
 import "Palette.js" as Pal
 import org.kde.coreaddons as KCoreAddons
@@ -104,6 +109,47 @@ PlasmoidItem {
         root.expanded = false;
     }
 
+    // One menu for every app item: pin or unpin it, and move a pinned one along the row. A plain
+    // right-click used to pin or unpin at once with nothing on screen to say so, and on a pinned
+    // tile it removed the pin (the user could not find how to pin, 2026-12-15).
+    function showAppMenu(item, favoriteId, pinRow, x, y) {
+        const id = favoriteId || "";
+        if (id === "") return;
+        appMenu.favId = id;
+        appMenu.pinRow = pinRow;
+        appMenu.pinned = root.pins.isFavorite(id);
+        appMenu.visualParent = item;
+        if (x === undefined) appMenu.openRelative();
+        else appMenu.open(x, y);
+    }
+    PlasmaExtras.Menu {
+        id: appMenu
+        property string favId: ""
+        property int pinRow: -1     // the row among the pins, when opened on a pinned tile
+        property bool pinned: false
+        placement: PlasmaExtras.Menu.BottomPosedLeftAlignedPopup
+        PlasmaExtras.MenuItem {
+            text: appMenu.pinned ? i18n("Unpin from launcher") : i18n("Pin to launcher")
+            icon: "view-pin-symbolic"
+            onClicked: {
+                if (appMenu.pinned) root.pins.removeFavorite(appMenu.favId);
+                else root.pins.addFavorite(appMenu.favId, -1);
+            }
+        }
+        PlasmaExtras.MenuItem {
+            text: i18n("Move left")
+            icon: "go-previous-symbolic"
+            visible: appMenu.pinRow > 0
+            onClicked: root.pins.moveRow(appMenu.pinRow, appMenu.pinRow - 1)
+        }
+        PlasmaExtras.MenuItem {
+            text: i18n("Move right")
+            icon: "go-next-symbolic"
+            visible: appMenu.pinRow >= 0 && root.pins && appMenu.pinRow < root.pins.count - 1
+            onClicked: root.pins.moveRow(appMenu.pinRow, appMenu.pinRow + 1)
+        }
+    }
+
     // ---------------------------------------------------------------- bar
     compactRepresentation: MouseArea {
         id: compact
@@ -166,6 +212,12 @@ PlasmoidItem {
             v.currentIndex = Math.max(0, Math.min(v.count - 1, v.currentIndex + step));
             if (v.positionViewAtIndex) v.positionViewAtIndex(v.currentIndex, ListView.Contain);
         }
+        // the Menu key: the pin menu of the item the arrows are on
+        function menuCurrent() {
+            const v = activeView;
+            if (!v || v.currentIndex < 0 || !v.currentItem) return;
+            root.showAppMenu(v.currentItem, v.currentItem.model.favoriteId, v === pinGrid ? v.currentIndex : -1);
+        }
         function openCurrent() {
             const v = activeView;
             if (!v) return;
@@ -191,6 +243,7 @@ PlasmoidItem {
                 Keys.onUpPressed: panel.move(-1)
                 Keys.onReturnPressed: panel.openCurrent()
                 Keys.onEnterPressed: panel.openCurrent()
+                Keys.onMenuPressed: panel.menuCurrent()
                 Keys.onEscapePressed: {
                     if (text.length > 0) text = "";
                     else if (panel.showAll) panel.showAll = false;
@@ -217,11 +270,26 @@ PlasmoidItem {
                     }
                 }
 
+                // nothing pinned yet: say how, where the pins would be
+                PC3.Label {
+                    visible: pinGrid.count === 0
+                    Layout.fillWidth: true
+                    Layout.topMargin: Kirigami.Units.smallSpacing
+                    Layout.bottomMargin: Kirigami.Units.smallSpacing
+                    wrapMode: Text.WordWrap
+                    font: Kirigami.Theme.smallFont
+                    color: Pal.c("muted", Kirigami.Theme.backgroundColor)
+                    text: i18n("Right-click an app in All apps or in search results and choose Pin to launcher.")
+                }
+                // two rows show at once (with five to a row, ten pins), more scroll; before, pins past
+                // the second row were there but could not be seen or reached
                 GridView {
                     id: pinGrid
                     Layout.fillWidth: true
                     Layout.preferredHeight: cellHeight * Math.min(2, Math.ceil(count / 5))
-                    interactive: false
+                    interactive: count > 10
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
                     cellWidth: Math.floor(width / 5)
                     cellHeight: Kirigami.Units.gridUnit * 4
                     currentIndex: -1
@@ -406,7 +474,7 @@ PlasmoidItem {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton) {
-                root.pins.removeFavorite(tile.model.favoriteId);
+                root.showAppMenu(tile, tile.model.favoriteId, tile.index, mouse.x, mouse.y);
             } else {
                 root.open(tile.sourceModel, tile.index);
             }
@@ -439,16 +507,15 @@ PlasmoidItem {
         property var sourceModel
         property bool current: false
         readonly property bool hovered: containsMouse
-        readonly property bool pinned: root.pins && (row.model.favoriteId || "") !== "" && root.pins.isFavorite(row.model.favoriteId)
+        // reads the list as well, so the mark follows a pin or unpin while the launcher is open
+        readonly property bool pinned: !!root.pins && !!root.pins.favorites && (row.model.favoriteId || "") !== ""
+                                       && root.pins.isFavorite(row.model.favoriteId)
         height: Kirigami.Units.gridUnit * 2
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton) {
-                const id = row.model.favoriteId || "";
-                if (!id) return;
-                if (root.pins.isFavorite(id)) root.pins.removeFavorite(id);
-                else root.pins.addFavorite(id, -1);
+                root.showAppMenu(row, row.model.favoriteId, -1, mouse.x, mouse.y);
             } else {
                 root.open(row.sourceModel, row.index);
             }
@@ -476,6 +543,14 @@ PlasmoidItem {
                 color: Pal.c("muted", Kirigami.Theme.backgroundColor)
                 text: row.model.description || ""
                 visible: text.length > 0 && text !== row.model.display
+            }
+            // pinned apps carry a small pin in the lists, so a pin is seen where it is made
+            Kirigami.Icon {
+                visible: row.pinned
+                Layout.preferredWidth: Kirigami.Units.iconSizes.small
+                Layout.preferredHeight: Layout.preferredWidth
+                source: "view-pin-symbolic"
+                opacity: 0.6
             }
         }
     }

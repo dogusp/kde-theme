@@ -447,3 +447,37 @@ Checked on PyCharm 2026.3.1 and RustRover 2026.3.2 (build 263), Islands as the d
   shell that runs the command.
 - Every start shows "Cannot update plugin: unable to identify where ... was installed from" for a
   plugin outside the marketplace; nothing in the jar avoids it.
+
+## Other apps (Freelens, Teams for Linux, KeePassXC, Remote Desktop Manager)
+
+Checked 2026-12-15 on Freelens 2.1.0 (rpm), Teams for Linux 2.34 (Flatpak), KeePassXC 2.8.0 (rpm and
+Flatpak), Remote Desktop Manager 2027.1. `src/apps/apps.py` applies and restores; backups in
+`$STATE/apps/backup.json`, first value only.
+
+- **Electron colours read lighter in a screenshot.** KWin colour-manages Electron windows
+  (sRGB to gamma 2.2), so `#1a1e24` measures `#212329` and `#0d0f12` `#151619`. Qt apps measure exact.
+  Check a token by computing that shift, not by eye.
+- **Freelens** reads `~/.config/Freelens/themes/*.yaml` (`apiVersion: freelens.app/v1`, `kind: Theme`,
+  `metadata.name`, `spec.displayName`, `spec.dark` / `spec.light` with `colors`, `terminalColors`,
+  `editor` {base, inherit, colors, tokens}). It watches the folder and reloads at once. Colours are
+  validated (zod): hex only, token colours 6 or 8 digits; unknown tokens pass. The selection is
+  `preferences.theme` / `themeVariant` in `lens-user-store.json`, which Freelens rewrites from memory:
+  edit it only while Freelens is closed. Two accent tokens fill things: `primary` (status bar,
+  hovered sidebar row, links, tab lines) and `blue` (check boxes, sliders, the selected tree row, the
+  drawer title). `textColorOnPrimary` is the text on primary buttons, the active menu row
+  (`menuActiveBackground`) and the tree row; the catalog tree hard-codes white. Window buttons and
+  the orange close are fixed CSS. A second instance for testing: `XDG_CONFIG_HOME=<dir>` (not
+  `--user-data-dir`), plus `--remote-debugging-port` to read computed styles over CDP.
+- **Teams for Linux**: user themes are `<config>/themes/<id>/{theme.json, theme.css}`, config
+  `~/.config/teams-for-linux` or, Flatpak, `~/.var/app/com.github.IsmaelMartinez.teams_for_linux/config/teams-for-linux`.
+  `config.json`: `appearance.cssName: "custom:<id>"`, `appearance.followSystemTheme: true`. Read only
+  at start. The CSS is injected into the page and its iframes; Teams v2 draws with Fluent UI 9
+  tokens on `.fui-FluentProvider`, so overriding `--colorNeutralBackground1`... with `!important`
+  inside `prefers-color-scheme` blocks restyles it.
+- **KeePassXC**: `[GUI] ApplicationTheme=classic` in `keepassxc.ini` (QSettings INI, edit line by
+  line) makes it draw with the system style, so Union and the colour scheme apply. `dark` / `light`
+  are its own Fusion palettes. The Flatpak runs on the KDE runtime and gets Union from
+  `flatpak_appstyle`.
+- **Remote Desktop Manager** is Avalonia (.NET, `GDK_BACKEND=x11`), frameless with its own buttons and
+  Fluent's accent; it reads no Qt or GTK colours and its `RemoteDesktopManager.cfg` is rewritten by the
+  app. Nothing to theme from data.

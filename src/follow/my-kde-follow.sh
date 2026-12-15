@@ -83,6 +83,10 @@ fi
 # GTK apps: our layer in the user's gtk.css (they take it when they start)
 [[ -f "$DATA/$NAME/gtk/gtk.py" ]] && python3 "$DATA/$NAME/gtk/gtk.py" apply "$DATA/$NAME/gtk/$pkg.css" >/dev/null 2>&1
 for rc in katerc kwriterc; do w "$rc" "KTextEditor Renderer" "Color Theme" "$shown"; done
+# Freelens and Teams, where install.sh dressed them: their theme file holds both variants of one
+# accent, so it changes with the accent (Freelens reloads it at once, Teams at its next start)
+apps_pkg="$NAME"; [[ -n "$rest" ]] && apps_pkg+="-$rest"
+[[ -f "$DATA/$NAME/apps/apps.py" ]] && python3 "$DATA/$NAME/apps/apps.py" apply "$STATE" "$DATA/$NAME/apps" "$apps_pkg" "$variant" >/dev/null 2>&1
 # VS Code and its siblings, where install.sh put our extension
 if [[ -s "$STATE/vscode-editors" ]]; then
     while IFS= read -r cli; do

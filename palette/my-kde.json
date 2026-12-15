@@ -2,7 +2,7 @@
   "name": "my-kde",
   "display_name": "My KDE",
   "description": "Cool graphite with Ubuntu's icons, font and accent colours. Built for long days.",
-  "version": "2.0.3",
+  "version": "2.1.0",
   "author": "Dogus Peynirci",
   "license": "GPL-3.0-or-later",
 
@@ -136,7 +136,7 @@
   },
   "panel": {
     "height": 36,
-    "dock_height": 56
+    "dock_height": 52
   },
 
   "wallpaper": {

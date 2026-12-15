@@ -78,6 +78,7 @@ Components and where they install (details in the skill):
 | Own plasmoids and KWin scripts/effects | via `kpackagetool6` |
 | Dock (optional, `--dock`): one panel of Plasma's, scripts in `src/dock/` | `plasma-org.kde.plasma.desktop-appletsrc`, via `evaluateScript` |
 | JetBrains color theme (a plugin jar; only for IDEs that have run once, Flatpak too) | `~/.local/share/JetBrains/<IDE>/my-kde-theme.jar`, `laf.xml`, `colors.scheme.xml` and our line in `pluginUpdateSources.xml` in the IDE's `options/` |
+| Other apps (Freelens theme, Teams for Linux theme, KeePassXC on the system style; each only if installed) | `~/.local/share/my-kde/apps/`, `~/.config/Freelens/themes/my-kde.yaml` + `lens-user-store.json`, Teams' `themes/my-kde/` + `config.json` (Flatpak too), `[GUI] ApplicationTheme` in `keepassxc.ini` |
 | Follower (a `systemd --user` path unit: a theme switch in System Settings reaches every component) | `~/.local/share/my-kde/follow/`, `~/.config/systemd/user/my-kde-follow.{path,service}` |
 | Login screen (root, `--system`): Plasma Login Manager, our installed files copied system-wide + greeter settings | `/usr/local/share/`, `/var/lib/plasmalogin/.config/`, `/etc/plasmalogin.conf` |
 
@@ -361,7 +362,11 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   box round it pushed them apart, the user's words); the icon itself lights up. Plasma rounds a
   task's icon to a standard size (32, 48), so the dock is sized for 48 with room to spare. The icons
   stand 8 px apart (the user asked for them closer): the task manager runs at `iconSpacing` -1, and
-  Downloads and the trash take the same 52 px slot. No launch spinner over an icon (2026-12-14:
+  Downloads and the trash take the same 52 px slot. **Since 2026-12-15 the dock is on the left**
+  (the user: "very hard without the dock", asked for it fixed and, like Ubuntu's, at the left): a
+  floating bar as long as the screen, never hiding, apps at the top and Downloads and the trash at
+  the foot, no sound speaker beside the icons. The user asked for it identical to the top bar; it is,
+  but for its width: 36 px gave 16 px icons ("I can't see them"), so 52 px and 32 px icons. No launch spinner over an icon (2026-12-14:
   Breeze's circle looked odd on Yaru's rectangles; `klaunchrc TaskbarButton=false`, the pointer
   still waits; the spinner elsewhere stays Plasma's, the user's pick).
 - **Status colours differ in lightness** (2026-12-12, option B of the status canvas): the three sat at

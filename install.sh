@@ -10,8 +10,8 @@
 #   ./install.sh --accent=blue      switch to one of Ubuntu's accent colours (orange, blue, magenta,
 #                                   olive, prussiangreen, purple, red, sage, wartybrown, yellow); remembered
 #   ./install.sh --layout           also replace the panel layout (backs up the old one)
-#   ./install.sh --dock             the Dock edition (as in System Settings): a floating bar of apps, Downloads and the trash at
-#                                   the bottom, next to your panels (--no-dock takes it away)
+#   ./install.sh --dock             the Dock edition (as in System Settings): a floating bar of apps, Downloads and the trash down
+#                                   the left edge, next to your panels (--no-dock takes it away)
 #   ./install.sh --system           also theme the login screen (asks for sudo once)
 #   ./install.sh --uninstall        remove what was installed, restore previous settings
 #                                   (with --system: the login screen too)
@@ -36,7 +36,7 @@ STATE="${XDG_STATE_HOME:-$HOME/.local/state}/$NAME"
 MANIFEST="$STATE/manifest"
 BACKUP="$STATE/backup"
 
-ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons gtk konsole kate vscode jetbrains wallpaper plasmoids switcher dolphin lookandfeel settings follow)
+ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons gtk konsole kate vscode jetbrains apps wallpaper plasmoids switcher dolphin lookandfeel settings follow)
 
 DRY_RUN=0
 APPLY=1
@@ -623,6 +623,31 @@ c_jetbrains() {
     fi
 }
 
+# Third-party applications that have a theme format of their own: Freelens, Teams for Linux and
+# KeePassXC, each only where it is installed (src/apps/apps.py). Each gets our theme in its own
+# format and only the setting that selects it; the old values are saved for --uninstall. One file
+# per accent holds both variants, because these applications follow Plasma's dark/light by
+# themselves; the follower swaps the file when the accent changes. Teams' one-colour tray icon
+# cannot follow, so it is set for the variant here and again by the follower on a switch.
+c_apps() {
+    install_tree "$BUILD/apps" "$DATA/$NAME/apps"
+    (( APPLY )) || return 0
+    if (( DRY_RUN )); then
+        step "would give Freelens, Teams and KeePassXC the theme, where installed"
+        return 0
+    fi
+    local kind what n=0
+    while IFS=$'\t' read -r kind what; do
+        case "$kind" in
+            own)   record "$what" ;;
+            write) step "write      ${what/#$HOME/\~}"; n=$((n + 1)) ;;
+            set)   ok "$what"; n=$((n + 1)) ;;
+            warn)  warn "$what" ;;
+        esac
+    done < <(python3 "$DATA/$NAME/apps/apps.py" apply "$STATE" "$DATA/$NAME/apps" "$(pkg_name dark "$ACCENT")" "$VARIANT")
+    (( n )) || step "unchanged  (Freelens, Teams, KeePassXC: where installed)"
+}
+
 c_wallpaper() {
     install_tree "$BUILD/wallpaper/$NAME" "$DATA/wallpapers/$NAME"
     (( APPLY )) || return 0
@@ -801,7 +826,7 @@ apply_dock() {
     out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat "$js")" 2>&1)" \
         || die "Plasma refused the dock script: $out"
     case "$out" in
-        added*)   ok "the dock is at the bottom; right-click it, Show Panel Configuration, for its size and hiding" ;;
+        added*)   ok "the dock is at the left; right-click it, Show Panel Configuration, for its size and hiding" ;;
         present*) step "the dock is already there" ;;
         "removed 0") step "there was no dock to remove" ;;
         removed*) ok "the dock is gone" ;;
@@ -961,6 +986,7 @@ uninstall() {
     run python3 "$REPO/src/gtk/gtk.py" remove
     run python3 "$REPO/src/gtk/gtk.py" unflatpak "$STATE"
     [[ -d "$STATE/jetbrains" ]] && run python3 "$REPO/src/jetbrains/jetbrains.py" restore "$STATE"
+    [[ -d "$STATE/apps" ]] && run python3 "$REPO/src/apps/apps.py" restore "$STATE"
     if [[ -s "$STATE/vscode-editors" ]]; then
         run python3 "$REPO/src/vscode/vscode.py" restore "$STATE"
         local cli

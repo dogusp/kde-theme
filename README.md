@@ -17,7 +17,7 @@ Tested with PyCharm 2026.3, RustRover 2026.3 and VS Code 1.150 on Fedora 45.
 Target: Fedora 45 KDE Plasma Edition (Plasma 6.8, Wayland). Every one of Ubuntu's ten accent colours
 (orange, Ubuntu's default, blue, magenta, olive, prussiangreen, purple, red, sage, wartybrown,
 yellow) comes as a theme of its own, dark and light: twenty in System Settings › Global Theme, all
-installed, each with a Dock edition beside it (forty in all) that also puts the dock at the bottom. The first install applies dark blue (the closest to the theme's first accent); pick another there, or with `--accent=` and
+installed, each with a Dock edition beside it (forty in all) that also puts the dock down the left edge. The first install applies dark blue (the closest to the theme's first accent); pick another there, or with `--accent=` and
 `--light`.
 
 | Dark | Light |
@@ -32,7 +32,7 @@ git clone https://github.com/dogusp/my-kde.git
 cd my-kde
 ./install.sh              # first install and every update are the same command
 ./install.sh --layout     # once: replace your panels with the my-kde top bar (old layout is backed up)
-./install.sh --dock       # optional: a dock at the bottom (apps, Downloads, trash); --no-dock removes it
+./install.sh --dock       # optional: a dock down the left edge (apps, Downloads, trash); --no-dock removes it
 ```
 
 | Command | What it does |
@@ -44,7 +44,7 @@ cd my-kde
 | `./install.sh --accent=blue` | switch accent (one of the ten above); remembered like the variant |
 | `./install.sh --light` / `--dark` | switch variant; remembered, so a plain `./install.sh` keeps it. Every variant is installed, so System Settings › Global Theme (or Plasma's light/dark switch) switches everything too: the follower applies what that page cannot (application style, Konsole, Kate, VS Code); JetBrains IDEs follow by themselves |
 | `./install.sh --layout` | also apply the top bar layout |
-| `./install.sh --dock` / `--no-dock` | switch to the Dock edition of the theme or back (each colour has one in System Settings › Global Theme, "My KDE Dark Blue Dock"; picking it there does the same). The dock is a floating, centred panel at the bottom with pinned and open apps (Dolphin, Konsole, VS Code if installed, System Settings at first), a separator, Downloads and the trash, next to your panels (none of them is touched). It hides while a window covers it and comes back at the bottom edge. Right-click it, *Show Panel Configuration*, for its size, hiding and position. Downloads opens newest first as a grid with previews or as a list (the two buttons in its header); the trash opens in Dolphin and empties from its right-click menu |
+| `./install.sh --dock` / `--no-dock` | switch to the Dock edition of the theme or back (each colour has one in System Settings › Global Theme, "My KDE Dark Blue Dock"; picking it there does the same). The dock is a floating bar down the left edge, like Ubuntu's, as long as the screen and always there (windows open beside it): pinned and open apps at the top (Dolphin, Konsole, VS Code if installed, System Settings at first), then a separator, Downloads and the trash at the foot, next to your panels (none of them is touched; a dock from an earlier version, at the bottom, moves to the left with its pinned apps). Right-click it, *Show Panel Configuration*, for its size, hiding and position. Downloads opens newest first as a grid with previews or as a list (the two buttons in its header); the trash opens in Dolphin and empties from its right-click menu |
 | `./install.sh --system` | also theme the login screen (asks for `sudo`; see below) |
 | `./install.sh --doctor` | after a Fedora or Plasma update: what of the theme still holds, and what to run; changes nothing |
 | `./install.sh --uninstall` | remove everything installed, restore previous settings and panels |
@@ -71,6 +71,9 @@ One bar at the top, floating: a small gap on the left, right and top, rounded co
 When a window is maximised the bar docks flush to the edge.
 
 - **left**: launcher, a separator, desktop dots (current desktop is the long blue pill; scroll to switch), the app you are in
+  - to pin an app to the launcher, right-click it in *All apps* or in the search results (or press the
+    Menu key on it) and choose *Pin to launcher*; the same menu on a pinned app unpins it or moves it
+    left or right. A pinned app carries a small pin in the lists
 - **middle**: the clock drawer. Date and time, always centred in their pill; one small mark per open app
   rests on the pill's lower edge.
   - rest the pointer on it (or press `Meta+Space`): a shelf of your open windows and launchers drops
@@ -100,6 +103,7 @@ When a window is maximised the bar docks flush to the edge.
 | switcher (Alt+Tab: window previews in a row) | `src/switcher/` | `~/.local/share/kwin/tabbox/my-kde/` |
 | dolphin (a developer's commander, settings only) | `src/dolphin/` | `~/.config/dolphinrc`, Dolphin's view, toolbar/shortcut, places and window state files |
 | jetbrains (JetBrains IDEs, if any has run) | generated | a theme plugin, `my-kde-theme.jar`, in each IDE's plugins folder |
+| apps (Freelens, Teams for Linux, KeePassXC, if present) | generated | `~/.local/share/my-kde/apps/`, Freelens' `themes/my-kde.yaml`, Teams' `themes/my-kde/`, one setting each in their own config |
 | follow (a theme switch in System Settings reaches every component) | `src/follow/` | `~/.local/share/my-kde/follow/`, `~/.config/systemd/user/my-kde-follow.{path,service}` |
 | lookandfeel (defaults, top bar layout, splash) | `src/look-and-feel/` | `~/.local/share/plasma/look-and-feel/org.mykde.desktop/` |
 
@@ -144,6 +148,23 @@ touched, and `--uninstall` puts the previous theme back. The title bar the IDE d
 same window buttons as every other window and no per-project colour gradient. Restart a running IDE to load it. JetBrains
 shows a "Cannot update plugin" notice for any plugin installed outside its marketplace: dismiss it,
 or pick "none" under *Choose where to get updates from*.
+
+Other apps that draw themselves get the palette where they can take it (component `apps`; each only
+if installed, the Flatpak too):
+
+- **Freelens** gets a theme, "My KDE", with both variants (`~/.config/Freelens/themes/my-kde.yaml`),
+  selected with the variant following the system. Freelens keeps its settings in memory, so the
+  selection is written only while it is closed: quit it and run `./install.sh apps`, or pick
+  *My KDE* under *Preferences › Personalization › Theme*. Its window buttons are its own.
+- **Teams for Linux** gets a user theme (`themes/my-kde/`) over Teams' Fluent colours, following
+  the system's dark or light, and its one-colour tray icon (white on the dark bar, black on the
+  light one). Both are read at start: quit Teams from the tray and open it again.
+- **KeePassXC** is set to its *Classic* theme, which draws with the system style, so it takes the
+  application style and colours like any KDE app (its toolbar icons stay its own).
+- **Remote Desktop Manager** draws everything itself (Avalonia) and has no theme file: it stays
+  in its own dark look with its own blue.
+
+`--uninstall` puts back every setting it changed and removes the theme files.
 
 Night Light is on, on Plasma's own schedule: warmer colours after sunset are easier on the eyes over
 a long day. Turn it off under *System Settings › Display & Monitor › Night Light* if you prefer;

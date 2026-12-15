@@ -1327,7 +1327,7 @@ def build_lookandfeel(p):
         if dock:
             q["lnf_id"] = p["lnf_id"] + ".dock"
             q["display_name"] = p["display_name"] + " Dock"
-            q["description"] = p["description"] + " With the dock at the bottom."
+            q["description"] = p["description"] + " With the dock down the left edge."
         out = os.path.join(BUILD, "look-and-feel", q["lnf_id"])
         _subst_tree(os.path.join(SRC, "look-and-feel"), out, q)
         if dock:
@@ -2203,6 +2203,251 @@ def build_jetbrains(p):
     shutil.copy(os.path.join(SRC, "jetbrains", "jetbrains.py"), os.path.join(out, "jetbrains.py"))
 
 
+# --------------------------------------------------------------------------
+# Third-party applications (src/apps): each gets only a theme in its own format, made here from the
+# palette, and src/apps/apps.py selects it where the application is installed. One file per accent
+# holds both variants, because these applications switch dark/light by themselves.
+
+def _alpha_hex(c, a):
+    """#rrggbb + an alpha as two hex digits (#rrggbbaa)."""
+    return "%s%02x" % (c, round(a * 255))
+
+
+def freelens_colors(p):
+    """Freelens' theme tokens (its default theme lists them all). Chrome (top bar, sidebar, the
+    hotbar of clusters) in the window and panel colours, content in the view colour, terminals and
+    logs on the editor ground, like Dolphin, Konsole and VS Code.
+
+    Freelens fills things with two accent tokens and writes on them with a few text tokens
+    (measured 2026-12-15, contrast in every variant and accent):
+    - primary: the status bar, a hovered sidebar row, links, tab lines; with the primary button and
+      the active menu row (menuActiveBackground, buttonPrimaryBackground) it is the accent. The text
+      on it (textColorOnPrimary, sidebarActiveColor) is the editor ground, 5.2:1 or more; the text
+      colour would be 2.4-2.9:1. So the menu row is the accent, not the selection tint, which would
+      put that dark text on a dark tint.
+    - blue: check boxes, sliders, the selected tree row, the drawer's title. It is the control fill,
+      as check boxes and switches are everywhere else: the catalog's tree writes plain white on it
+      (4.7:1 dark, 5.3:1 light), the others the editor ground (about 4:1)."""
+    c, st = p["colors"], p["state"]
+    dark = p["variant"] == "dark"
+    ed = c["editor"]
+    return {
+        "blue": c["control_fill"], "magenta": p["ansi"]["normal"][5], "golden": c["neutral"],
+        "halfGray": _alpha_hex(c["faint"], 0.5), "primary": c["accent"],
+        "textColorPrimary": c["fg_soft"], "textColorSecondary": c["muted"], "textColorTertiary": c["muted"],
+        "textColorAccent": c["fg"], "textColorDimmed": c["faint"], "textColorOnPrimary": ed,
+        "borderColor": c["border"], "borderFaintColor": mix(c["bg1"], c["border"], 0.6),
+        "mainBackground": c["bg2"], "secondaryBackground": c["bg1"], "contentColor": c["bg2"],
+        "layoutBackground": c["bg1"], "layoutTabsBackground": c["bg1"], "layoutTabsActiveColor": c["fg"],
+        "layoutTabsLineColor": c["border"],
+        "sidebarBackground": c["bg1"], "sidebarLogoBackground": c["bg1"], "sidebarActiveColor": ed,
+        "sidebarSubmenuActiveColor": c["accent"], "sidebarItemHoverBackground": c["bg3"],
+        "badgeBackgroundColor": c["neutral"],
+        "buttonPrimaryBackground": c["accent"], "buttonDefaultBackground": c["bg3"],
+        "buttonLightBackground": c["bg3"], "buttonAccentBackground": c["negative"],
+        "buttonDisabledBackground": c["faint"],
+        "tableBgcStripe": mix(c["bg2"], c["bg3"], 0.35), "tableBgcSelected": c["selection"],
+        "tableHeaderBackground": c["bg2"], "tableHeaderColor": c["fg"], "tableSelectedRowColor": c["fg"],
+        "helmStableRepo": c["accent"], "helmIncubatorRepo": c["neutral"],
+        "helmDescriptionHr": c["border"], "helmDescriptionBlockquoteColor": c["muted"],
+        "helmDescriptionBlockquoteBorder": c["border_strong"], "helmDescriptionBlockquoteBackground": c["bg1"],
+        "helmDescriptionHeaders": c["bg3"], "helmDescriptionH6": c["muted"], "helmDescriptionTdBorder": c["border"],
+        "helmDescriptionTrBackground": c["bg1"], "helmDescriptionCodeBackground": c["bg3"],
+        "helmDescriptionPreBackground": ed, "helmDescriptionPreColor": c["fg_soft"],
+        "colorSuccess": c["positive"], "colorOk": c["positive"], "colorInfo": c["accent"],
+        "colorError": c["negative"], "colorSoftError": c["negative"], "colorWarning": c["neutral"],
+        "colorVague": c["bg3"], "colorTerminated": c["faint"],
+        "dockHeadBackground": c["bg1"], "dockInfoBackground": c["bg1"], "dockInfoBorderColor": c["border"],
+        "dockEditorBackground": ed, "dockEditorTag": c["muted"], "dockEditorKeyword": c["fg"],
+        "dockEditorComment": c["faint"], "dockEditorActiveLineBackground": c["bg1"],
+        "dockBadgeBackground": c["bg3"], "dockTabBorderColor": c["border"], "dockTabActiveBackground": c["bg2"],
+        "logsBackground": ed, "logsForeground": c["fg"], "logRowHoverBackground": c["bg3"],
+        "dialogTextColor": c["fg_soft"], "dialogBackground": c["bg1"], "dialogHeaderBackground": c["bg0"],
+        "dialogFooterBackground": c["bg1"],
+        "drawerTogglerBackground": c["bg3"], "drawerTitleText": ed, "drawerSubtitleBackground": c["bg1"],
+        "drawerItemNameColor": c["muted"], "drawerItemValueColor": c["fg_soft"],
+        "clusterMenuBackground": c["bg0"], "clusterMenuBorderColor": c["bg0"],
+        "clusterMenuCellBackground": c["bg3"], "clusterMenuCellOutline": _alpha_hex(c["fg"], 0.4),
+        "clusterSettingsBackground": c["bg2"], "addClusterIconColor": c["bg0"],
+        "boxShadow": "#0000003a" if dark else "#0000001f",
+        "iconActiveColor": c["fg"], "iconActiveBackground": _alpha_hex(c["fg"], st["hover"]),
+        "filterAreaBackground": c["bg1"], "chartLiveBarBackground": _alpha_hex(c["fg"], 0.08),
+        "chartStripesColor": _alpha_hex(c["fg"], 0.03), "chartCapacityColor": c["border_strong"],
+        "pieChartDefaultColor": c["bg3"],
+        "inputOptionHoverColor": c["fg"], "inputControlBackground": c["bg2"], "inputControlBorder": c["border"],
+        "inputControlHoverBorder": c["border_strong"], "lineProgressBackground": c["bg3"],
+        "radioActiveBackground": c["bg3"], "menuActiveBackground": c["accent"],
+        "menuSelectedOptionBgc": c["bg3"], "canvasBackground": ed, "scrollBarColor": c["border_strong"],
+        "settingsBackground": c["bg2"], "settingsColor": c["fg_soft"], "navSelectedBackground": c["bg3"],
+        "navHoverColor": c["fg"], "hrColor": c["border"], "tooltipBackground": c["bg0"] if dark else c["bg2"],
+    }
+
+
+def freelens_variant(p):
+    c, a, b = p["colors"], p["ansi"]["normal"], p["ansi"]["bright"]
+    ed = c["editor"]
+    names = ("black", "red", "green", "yellow", "blue", "magenta", "cyan", "white")
+    term = {"background": ed, "foreground": c["fg"], "cursor": c["accent"], "cursorAccent": ed,
+            "selectionBackground": c["selection"], "selectionInactiveBackground": c["selection_inactive"]}
+    for i, n in enumerate(names):
+        term[n] = a[i]
+        term["bright" + n[0].upper() + n[1:]] = b[i]
+    editor_colors = {
+        "editor.background": ed, "editor.foreground": c["fg"], "editor.selectionBackground": c["selection"],
+        "editor.inactiveSelectionBackground": c["selection_inactive"],
+        "editor.lineHighlightBackground": c["bg1"], "editor.lineHighlightBorder": c["bg1"],
+        "editorCursor.foreground": c["accent"], "editorWhitespace.foreground": c["border"],
+        "editorLineNumber.foreground": c["faint"], "editorLineNumber.activeForeground": c["fg_soft"],
+        "editorIndentGuide.background": c["border"], "editorGutter.background": ed,
+    }
+    # Monaco's token names (YAML keys are "type"), with build_kate's choices
+    tokens = {"": {"background": ed, "foreground": c["fg"]}, "comment": c["faint"], "string": a[2],
+              "number": a[3], "keyword": a[5], "type": a[4], "tag": a[5], "attribute.name": a[4],
+              "attribute.value": a[2], "delimiter": c["fg_soft"], "operators": c["fg_soft"],
+              "invalid": c["negative"]}
+    return {"colors": freelens_colors(p), "terminalColors": term,
+            "editor": {"base": "vs-dark" if p["variant"] == "dark" else "vs", "inherit": True,
+                       "colors": editor_colors, "tokens": tokens}}
+
+
+def _yaml(value, indent):
+    """The small YAML subset a Freelens theme needs: nested mappings of strings and booleans."""
+    pad = "  " * indent
+    lines = []
+    for k, v in value.items():
+        key = json.dumps(k) if (not k or not all(ch.isalnum() or ch in "._-" for ch in k)) else k
+        if isinstance(v, dict):
+            lines.append("%s%s:" % (pad, key) if v else "%s%s: {}" % (pad, key))
+            lines += _yaml(v, indent + 1)
+        elif isinstance(v, bool):
+            lines.append("%s%s: %s" % (pad, key, "true" if v else "false"))
+        else:
+            lines.append("%s%s: %s" % (pad, key, json.dumps(v)))
+    return lines
+
+
+def freelens_theme(pd, pl):
+    doc = {
+        "apiVersion": "freelens.app/v1", "kind": "Theme",
+        "metadata": {"name": "my-kde"},
+        "spec": {"displayName": pd["family_name"],
+                 "description": "The desktop's colours, dark and light, accent %s" % pd["accent_label"],
+                 "author": pd["author"],
+                 "dark": freelens_variant(pd), "light": freelens_variant(pl)},
+    }
+    head = ("# Generated by my-kde (tools/build.py) from palette/my-kde.json; do not edit.\n"
+            "# The accent: %s. Installed by ./install.sh apps; Freelens reloads it when it changes.\n" % pd["accent_label"])
+    return head + "\n".join(_yaml(doc, 0)) + "\n"
+
+
+# Fluent UI 9's colour tokens, which Microsoft Teams draws with. Every neutral and brand token is
+# set, so Teams' own light or dark choice cannot leave a surface of the other kind under our text.
+def teams_tokens(p):
+    c, st = p["colors"], p["state"]
+    fg = rgb(c["fg"])
+    lift = lambda a: "rgba(%d, %d, %d, %s)" % (fg + (a,))
+    hover, press = lift(st["hover"]), lift(st["press"])
+    on = c["editor"]
+    t = {}
+    for n, v in (("1", c["fg"]), ("2", c["fg_soft"]), ("3", c["muted"])):
+        t["colorNeutralForeground" + n] = v
+        for s in ("Hover", "Pressed", "Selected"):
+            t["colorNeutralForeground%s%s" % (n, s)] = c["fg"] if n != "3" else c["fg_soft"]
+    for n in ("2", "3"):
+        for s in ("Hover", "Pressed", "Selected"):
+            t["colorNeutralForeground%sBrand%s" % (n, s)] = c["accent"]
+    t.update({
+        "colorNeutralForeground1Static": c["fg"], "colorNeutralForeground4": c["faint"],
+        "colorNeutralForegroundDisabled": c["faint"], "colorNeutralForegroundOnBrand": on,
+        "colorNeutralForegroundInvertedLink": c["accent"],
+        "colorBrandForegroundLink": c["accent"], "colorBrandForegroundLinkHover": c["accent_soft"],
+        "colorBrandForegroundLinkPressed": c["accent_soft"], "colorBrandForegroundLinkSelected": c["accent"],
+        "colorNeutralForeground2Link": c["fg_soft"], "colorNeutralForeground2LinkHover": c["fg"],
+        "colorNeutralForeground2LinkPressed": c["fg"], "colorNeutralForeground2LinkSelected": c["fg"],
+        "colorCompoundBrandForeground1": c["accent"], "colorCompoundBrandForeground1Hover": c["accent_soft"],
+        "colorCompoundBrandForeground1Pressed": c["accent_soft"],
+        "colorBrandForeground1": c["accent"], "colorBrandForeground2": c["accent_soft"],
+        "colorBrandForeground2Hover": c["accent_soft"], "colorBrandForeground2Pressed": c["accent_soft"],
+        "colorBrandForegroundOnLight": c["accent"], "colorBrandForegroundOnLightHover": c["accent_soft"],
+        "colorBrandForegroundOnLightPressed": c["accent_soft"], "colorBrandForegroundOnLightSelected": c["accent"],
+        "colorBrandForegroundInverted": c["accent"],
+        "colorNeutralBackground1": c["bg2"], "colorNeutralBackground1Hover": c["bg3"],
+        "colorNeutralBackground1Pressed": c["bg3"], "colorNeutralBackground1Selected": c["bg3"],
+        "colorNeutralBackground2": c["bg1"], "colorNeutralBackground2Hover": c["bg3"],
+        "colorNeutralBackground2Pressed": c["bg3"], "colorNeutralBackground2Selected": c["bg3"],
+        "colorNeutralBackground3": c["bg1"], "colorNeutralBackground3Hover": c["bg3"],
+        "colorNeutralBackground3Pressed": c["bg3"], "colorNeutralBackground3Selected": c["bg3"],
+        "colorNeutralBackground4": c["bg0"], "colorNeutralBackground4Hover": c["bg3"],
+        "colorNeutralBackground4Pressed": c["bg3"], "colorNeutralBackground4Selected": c["bg3"],
+        "colorNeutralBackground5": c["bg0"], "colorNeutralBackground5Hover": c["bg3"],
+        "colorNeutralBackground5Pressed": c["bg3"], "colorNeutralBackground5Selected": c["bg3"],
+        "colorNeutralBackground6": c["bg1"], "colorNeutralBackgroundStatic": c["bg1"],
+        "colorNeutralBackgroundAlpha": c["bg2"], "colorNeutralBackgroundAlpha2": c["bg1"],
+        "colorSubtleBackground": "transparent", "colorSubtleBackgroundHover": hover,
+        "colorSubtleBackgroundPressed": press, "colorSubtleBackgroundSelected": press,
+        "colorSubtleBackgroundLightAlphaHover": hover, "colorSubtleBackgroundLightAlphaPressed": press,
+        "colorSubtleBackgroundLightAlphaSelected": press,
+        "colorTransparentBackgroundHover": hover, "colorTransparentBackgroundPressed": press,
+        "colorTransparentBackgroundSelected": press,
+        "colorNeutralStencil1": c["bg3"], "colorNeutralStencil2": c["bg1"],
+        "colorBrandBackground": c["selection"], "colorBrandBackgroundHover": mix(c["selection"], c["accent"], 0.2),
+        "colorBrandBackgroundPressed": mix(c["selection"], c["accent"], 0.3),
+        "colorBrandBackgroundSelected": c["selection"], "colorBrandBackgroundStatic": c["selection"],
+        "colorCompoundBrandBackground": c["accent"], "colorCompoundBrandBackgroundHover": c["accent_soft"],
+        "colorCompoundBrandBackgroundPressed": c["accent_soft"],
+        "colorBrandBackground2": c["selection"], "colorBrandBackground2Hover": mix(c["selection"], c["accent"], 0.15),
+        "colorBrandBackground2Pressed": mix(c["selection"], c["accent"], 0.25),
+        "colorBrandBackground3Static": c["selection"], "colorBrandBackground4Static": c["selection"],
+        "colorBrandBackgroundInverted": c["bg2"],
+        "colorNeutralStroke1": c["border"], "colorNeutralStroke1Hover": c["border_strong"],
+        "colorNeutralStroke1Pressed": c["border_strong"], "colorNeutralStroke1Selected": c["border_strong"],
+        "colorNeutralStroke2": c["border"], "colorNeutralStroke3": c["border"],
+        "colorNeutralStrokeSubtle": c["border"], "colorNeutralStrokeAccessible": c["border_strong"],
+        "colorNeutralStrokeAccessibleHover": c["muted"], "colorNeutralStrokeAccessiblePressed": c["muted"],
+        "colorNeutralStrokeAccessibleSelected": c["accent"],
+        "colorBrandStroke1": c["accent"], "colorBrandStroke2": c["selection"],
+        "colorBrandStroke2Hover": c["accent"], "colorBrandStroke2Pressed": c["accent"],
+        "colorCompoundBrandStroke": c["accent"], "colorCompoundBrandStrokeHover": c["accent_soft"],
+        "colorCompoundBrandStrokePressed": c["accent_soft"],
+        "colorStrokeFocus2": _alpha_hex(c["accent"], st["focus"]),
+        "colorStatusSuccessForeground1": c["positive"], "colorStatusWarningForeground1": c["neutral"],
+        "colorStatusDangerForeground1": c["negative"],
+    })
+    return t
+
+
+def teams_css(pd, pl):
+    fonts = '"%s", system-ui, sans-serif' % pd["fonts"]["ui"]
+
+    def block(p):
+        body = "".join("  --%s: %s !important;\n" % (k, v) for k, v in sorted(teams_tokens(p).items()))
+        return (":root, body, .fui-FluentProvider {\n%s  --fontFamilyBase: %s !important;\n}\n"
+                "body { background: %s !important; }\n" % (body, fonts, p["colors"]["bg1"]))
+    return ("/* my-kde for Teams for Linux: Fluent UI 9 colour tokens from palette/my-kde.json (accent: %s).\n"
+            "   Generated by tools/build.py; installed by ./install.sh apps. Both variants are here: Teams\n"
+            "   follows Plasma's dark/light (appearance.followSystemTheme) and so does this. */\n"
+            "@media (prefers-color-scheme: dark) {\n%s}\n@media (prefers-color-scheme: light) {\n%s}\n"
+            % (pd["accent_label"], block(pd), block(pl)))
+
+
+def build_apps(p):
+    out = os.path.join(BUILD, "apps")
+    if os.path.isdir(out):
+        shutil.rmtree(out)
+    a = p["accents"]
+    for accent in [a["default"]] + [x for x in a["colors"] if x != a["default"]]:
+        sfx = "" if accent == a["default"] else "-" + accent
+        pd, pl = load_palette("dark" + sfx), load_palette("light" + sfx)
+        write(os.path.join(out, "freelens", pd["name"] + ".yaml"), freelens_theme(pd, pl))
+        write(os.path.join(out, "teams", pd["name"] + ".css"), teams_css(pd, pl))
+    write(os.path.join(out, "teams", "theme.json"), json.dumps({
+        "id": "my-kde", "name": p["family_name"], "css": "theme.css", "author": p["author"],
+        "version": p["version"],
+        "description": "The my-kde palette: the desktop's colours and font, dark and light, following Plasma."},
+        indent=2) + "\n")
+    shutil.copyfile(os.path.join(SRC, "apps", "apps.py"), os.path.join(out, "apps.py"))
+
+
 def build_gtk(p):
     """GTK apps (src/gtk): a layer over Breeze GTK in our corners, hover, focus and tabs, one file per
     variant. install.sh (and the follower on a switch) puts the active one into the user's
@@ -2242,6 +2487,7 @@ COMPONENTS = {
     "jetbrains": build_jetbrains,
     "gtk": build_gtk,
     "follow": build_follow,
+    "apps": build_apps,
 }
 
 # built once per palette variant (my-kde, my-kde-light); the rest is shared and reads its colours

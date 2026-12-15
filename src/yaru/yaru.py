@@ -71,7 +71,33 @@ KDE_NAMES = {
     "video-display-brightness": "display-brightness", "arrow-down": "pan-down", "arrow-up": "pan-up",
     "arrow-left": "pan-start", "arrow-right": "pan-end", "notifications": "preferences-system-notifications",
     "edit-delete-remove": "list-remove",
+    # Plasma's own tray icons, by the names its applets ask for (2026-12-15: the bell, Bluetooth and
+    # night light fell through to Breeze's thin line drawings beside Yaru's, the user saw two sets).
+    # Notifications: Yaru draws one bell, for every state; Plasma counts unread ones on it.
+    "notification-active": "preferences-system-notifications",
+    "notification-inactive": "preferences-system-notifications",
+    "notification-progress-active": "preferences-system-notifications",
+    "notification-progress-inactive": "preferences-system-notifications",
+    # Bluetooth: on (with or without a device) and off, as Ubuntu's top bar shows them. The popup's
+    # header asks for preferences-system-bluetooth-symbolic; the plain name stays Yaru's Settings icon
+    "network-bluetooth": "bluetooth-active", "network-bluetooth-activated": "bluetooth-active",
+    "network-bluetooth-inactive": "bluetooth-disabled", "preferences-system-bluetooth": "bluetooth-active",
+    # night light: on, off, and on but resting through the day (a sun, as Breeze draws it)
+    "redshift-status-on": "night-light", "redshift-status-off": "night-light-disabled",
+    "redshift-status-day": "weather-clear",
+    # the network (plasma-nm): wired, flight mode and Wi-Fi by its signal in steps of twenty, the
+    # tray's -connected- names and the list's own, -locked for a secured network
+    "network-wired-activated": "network-wired", "network-unavailable": "network-offline",
+    "network-wireless-disconnected": "network-wireless-offline", "network-wireless-on": "network-wireless",
+    "network-wireless-off": "network-wireless-disabled", "network-flightmode-on": "airplane-mode",
+    "network-flightmode-off": "airplane-mode-disabled",
 }
+_SIGNAL = {0: "none", 20: "weak", 40: "ok", 60: "good", 80: "excellent", 100: "excellent"}
+KDE_NAMES.update({"network-wireless-connected-%s" % ("00" if n == 0 else n): "network-wireless-signal-" + s
+                  for n, s in _SIGNAL.items()})
+KDE_NAMES.update({"network-wireless-%d" % n: "network-wireless-signal-" + s for n, s in _SIGNAL.items()})
+KDE_NAMES.update({"network-wireless-%d-locked" % n: "network-wireless-signal-%s-secure" % s
+                  for n, s in _SIGNAL.items()})
 # Plasma's battery (BatteryIcon.qml) asks for battery-NNN in steps of ten, -charging while on AC and
 # -profile-<profile> when it shows the power profile; Yaru draws the same states as
 # battery-level-N[-charging]. Without these every state shortened to the plain "battery" Yaru draws
