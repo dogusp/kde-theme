@@ -6,6 +6,18 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.1.6] - 2026-12-15
+
+### Changed
+- The launcher is roomier: about 560 x 640, three rows of five pinned apps, and the names on one
+  line at 9 pt; long names take a short one on the tiles (VS Code, Writer, Teams…).
+- Recent files in the launcher leave out password databases, keys and installers, so a password
+  database's name does not show on a shared screen and installers do not push documents down.
+
+### Fixed
+- The launcher's recent files start on the content line with everything above them: Yaru draws a
+  file 2 px inside its box.
+
 ## [2.1.5] - 2026-12-15
 
 ### Changed

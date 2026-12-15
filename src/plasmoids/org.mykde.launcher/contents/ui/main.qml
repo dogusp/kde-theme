@@ -23,6 +23,7 @@ import org.kde.kirigami as Kirigami
 import "Palette.js" as Pal
 import org.kde.coreaddons as KCoreAddons
 import org.kde.plasma.private.kicker as Kicker
+import org.kde.kitemmodels as KItemModels
 import org.kde.plasma.private.sessions as Sessions
 
 PlasmoidItem {
@@ -37,7 +38,28 @@ PlasmoidItem {
     // lists reach out by as much, so the drawing is on the content line (docs/DESIGN.md, Alignment);
     // on the right by their scroll bar's width too, which then sits past the line
     readonly property int rowPad: Kirigami.Units.smallSpacing * 2
-    readonly property var tileNames: ({ "systemsettings.desktop": "Settings" })
+    // Short names on the pinned tiles, which hold about 15 characters on one line (2026-12-15, the
+    // user: names on one line, short names for long ones). Lists and search keep the full name.
+    readonly property var tileNames: ({
+        "systemsettings.desktop": "Settings",
+        "kdesystemsettings.desktop": "Settings",
+        "code.desktop": "VS Code",
+        "com.visualstudio.code.desktop": "VS Code",
+        "com.microsoft.VSCode.desktop": "VS Code",
+        "libreoffice-writer.desktop": "Writer",
+        "libreoffice-calc.desktop": "Calc",
+        "libreoffice-impress.desktop": "Impress",
+        "libreoffice-draw.desktop": "Draw",
+        "libreoffice-math.desktop": "Math",
+        "com.devolutions.remotedesktopmanager.desktop": "Remote Desktop",
+        "com.github.IsmaelMartinez.teams_for_linux.desktop": "Teams",
+        "virt-manager.desktop": "Virt Manager",
+        "org.kde.partitionmanager.desktop": "Partitions",
+        "org.fedoraproject.MediaWriter.desktop": "Media Writer",
+        "nvidia-settings.desktop": "NVIDIA Settings",
+        "org.kde.kdeconnect.nonplasma.desktop": "KDE Connect",
+        "org.kde.drkonqi.coredump.gui.desktop": "Crash Viewer"
+    })
     function tileName(id, name) {
         // the id comes as "systemsettings.desktop", "applications:systemsettings.desktop" or a path
         const base = (id || "").toString().split(/[\/:]/).pop()
@@ -98,6 +120,16 @@ PlasmoidItem {
         id: recentModel
         shownItems: Kicker.RecentUsageModel.OnlyDocs
         ordering: Kicker.RecentUsageModel.Recent
+    }
+    // What Recent leaves out (2026-12-15, the user agreed): files whose name should not be on a
+    // screen someone else may see (password databases, keys, certificates' private halves), and
+    // installers, which are opened once and pushed the documents down (three of five rows were
+    // .rpm). Matched on the file name's extension.
+    KItemModels.KSortFilterProxyModel {
+        id: recentShown
+        sourceModel: recentModel
+        filterRoleName: "display"
+        filterRegularExpression: /^(?!.*\.(kdbx|kdb|keyx|key|pem|p12|pfx|jks|keystore|gpg|pgp|asc|ovpn|rpm|deb|flatpak|flatpakref|flatpakrepo|appimage|snap|run|msi|exe|dmg|pkg)$).*$/i
     }
 
     Sessions.SessionManagement { id: session }
@@ -220,8 +252,10 @@ PlasmoidItem {
     // -------------------------------------------------------------- panel
     fullRepresentation: FocusScope {
         id: panel
-        Layout.preferredWidth: Kirigami.Units.gridUnit * 22
-        Layout.preferredHeight: Kirigami.Units.gridUnit * 27
+        // "Ferah" (2026-12-15, option B of the launcher canvas): wide enough for five tiles of about
+        // 105 px, three rows of pins, so a name of about 15 characters fits on one line
+        Layout.preferredWidth: Kirigami.Units.gridUnit * 30
+        Layout.preferredHeight: Kirigami.Units.gridUnit * 32   // one row of pins more than before (27)
         Layout.minimumWidth: Layout.preferredWidth
         Layout.minimumHeight: Layout.preferredHeight
         Layout.maximumWidth: Layout.preferredWidth
@@ -320,13 +354,13 @@ PlasmoidItem {
                     color: Pal.c("muted", Kirigami.Theme.backgroundColor)
                     text: i18n("Right-click an app in All apps or in search results and choose Pin to launcher.")
                 }
-                // two rows show at once (with five to a row, ten pins), more scroll; before, pins past
+                // three rows show at once (with five to a row, fifteen pins), more scroll; before, pins past
                 // the second row were there but could not be seen or reached
                 GridView {
                     id: pinGrid
                     Layout.fillWidth: true
-                    Layout.preferredHeight: cellHeight * Math.min(2, Math.ceil(count / 5))
-                    interactive: count > 10
+                    Layout.preferredHeight: cellHeight * Math.min(3, Math.ceil(count / 5))
+                    interactive: count > 15
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
                     cellWidth: Math.floor(width / 5)
@@ -357,12 +391,16 @@ PlasmoidItem {
                     ListView {
                         id: recentList
                         clip: true
-                        model: recentModel
+                        model: recentShown
                         boundsBehavior: Flickable.StopAtBounds
                         delegate: Row2 {
                             width: recentList.width
                             current: false
                             sourceModel: recentModel
+                            sourceRow: recentShown.mapToSource(recentShown.index(index, 0)).row
+                            // Yaru draws a file as a page 2 px in from each side of its box: the page,
+                            // not the box, starts on the content line with the text above it
+                            iconInset: 2
                         }
                     }
                 }
@@ -533,7 +571,8 @@ PlasmoidItem {
                 width: tile.width - 8
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
-                font: Kirigami.Theme.smallFont
+                // 9 pt, between the small font and the body: the name reads, and still fits
+                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.9
                 text: root.tileName(tile.model.favoriteId, tile.model.display)
             }
         }
@@ -544,6 +583,8 @@ PlasmoidItem {
         required property var model
         required property int index
         property var sourceModel
+        property int sourceRow: index       // the row in sourceModel, when the list shows a filtered view
+        property int iconInset: 0
         property bool current: false
         readonly property bool hovered: containsMouse
         // reads the list as well, so the mark follows a pin or unpin while the launcher is open
@@ -556,7 +597,7 @@ PlasmoidItem {
             if (mouse.button === Qt.RightButton) {
                 root.showAppMenu(row, row.model.favoriteId, -1, mouse.x, mouse.y);
             } else {
-                root.open(row.sourceModel, row.index);
+                root.open(row.sourceModel, row.sourceRow);
             }
         }
         Highlight { anchors.fill: parent; current: row.current; hovered: row.hovered }
@@ -568,6 +609,7 @@ PlasmoidItem {
             Kirigami.Icon {
                 Layout.preferredWidth: 22
                 Layout.preferredHeight: 22
+                Layout.leftMargin: -row.iconInset
                 source: row.model.decoration
             }
             PC3.Label {

@@ -204,6 +204,11 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   user prefers the familiar dark Breeze pointer. The theme does not ship cursors.
 - **Launcher: own corner panel** (2026-12-11, option A of the canvas): opens under the bar's grid button
   and on Meta; search first, pinned apps, recent files, user and power in the footer.
+  **Sized "Ferah"** (2026-12-15, option B of the launcher size canvas; the user: names on one line):
+  about 560 x 640, five tiles of about 105 px a row, three rows of pins, names at 9 pt on one line,
+  with short names for long ones on the tiles only (`tileNames`: VS Code, Writer, Teams…).
+  **Recent leaves out** password databases, keys and installers (`.kdbx`, `.pem`, `.rpm`, `.deb`,
+  `.AppImage`…), by extension (2026-12-15: a password database's name and three installers showed).
 - **Document tabs: no outline** (2026-12-14, option A of the Konsole tabs canvas): the open tab in
   the selection tint, no line under the bar, a faint close x. Konsole and Union (Dolphin, Kate, file
   dialogs) so far; GTK and the IDEs keep the outlined chip until the user asks (docs/DESIGN.md, tabs).
