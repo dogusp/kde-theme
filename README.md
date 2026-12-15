@@ -159,6 +159,8 @@ if installed, the Flatpak too):
 - **Teams for Linux** gets a user theme (`themes/my-kde/`) over Teams' Fluent colours, following
   the system's dark or light, and its one-colour tray icon (white on the dark bar, black on the
   light one). Both are read at start: quit Teams from the tray and open it again.
+  A tray icon of your own (Teams' App Icon menu, `tray.icon`) follows dark and light too when it
+  comes as a pair: `NAME.png` for the dark bar and `NAME-light.png` beside it for the light one.
 - **KeePassXC** is set to its *Classic* theme, which draws with the system style, so it takes the
   application style and colours like any KDE app (its toolbar icons stay its own).
 - **Remote Desktop Manager** draws everything itself (Avalonia) and has no theme file: it stays

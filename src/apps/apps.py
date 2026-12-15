@@ -23,6 +23,8 @@ plugin follows: "only the theme"):
   Its tray icon is the one-colour one Teams ships (tray.iconType: "light", white, on the dark bar;
   "dark" on the light bar) instead of the full-colour app icon, which filled its whole slot in the
   tray beside Yaru's glyphs. Teams cannot follow the variant there, so a switch rewrites it.
+  A tray icon of the user's own (tray.icon) follows the same way when it comes in a pair: NAME.png
+  for the dark bar beside NAME-light.png for the light one; a single file is left alone.
 - KeePassXC (package and Flatpak): GUI/ApplicationTheme = classic, so it draws with the system's
   style and colours (Union and our colour scheme) instead of its own dark and light themes.
 
@@ -273,6 +275,19 @@ def freelens(state, src):
         out("set", "Freelens: theme My KDE, following Plasma's dark/light")
 
 
+def own_tray_icon(icon, variant):
+    """The user's own tray icon for this variant: NAME.ext on the dark bar, NAME-light.ext on the
+    light one, when both files are there; None when there is no such pair."""
+    if not isinstance(icon, str) or not icon:
+        return None
+    stem, ext = os.path.splitext(icon)
+    dark = stem[:-len("-light")] + ext if stem.endswith("-light") else icon
+    light = os.path.splitext(dark)[0] + "-light" + ext
+    if not (os.path.isfile(dark) and os.path.isfile(light)):
+        return None
+    return light if variant == "light" else dark
+
+
 def teams(state, src_css, src_json, variant):
     for base in TEAMS:
         flat = "/.var/app/" in base
@@ -293,6 +308,9 @@ def teams(state, src_css, src_json, variant):
         changed = set_json(state, path, where, "appearance.cssName", "custom:" + THEME_ID, data)
         changed |= set_json(state, path, where, "appearance.followSystemTheme", True, data)
         changed |= set_json(state, path, where, "tray.iconType", "dark" if variant == "light" else "light", data)
+        icon = own_tray_icon((data.get("tray") or {}).get("icon"), variant)
+        if icon:
+            changed |= set_json(state, path, where, "tray.icon", icon, data)
         if changed:
             save_json(path, data, indent=2)
             out("set", "Teams: theme My KDE, following Plasma's dark/light; a one-colour tray icon")

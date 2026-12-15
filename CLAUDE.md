@@ -36,12 +36,14 @@ project skill: `.claude/skills/kde-plasma-theme/SKILL.md`. Read it before touchi
 - **The lock screen can lock the user out.** A broken `LockScreen.qml` makes the session impossible to
   unlock. Lock screen changes are tried with `kscreenlocker_greet --testing` before installing; the recovery
   path (`loginctl unlock-session` from another TTY) is written in the README.
-- **Verification happens on the machine.** Development currently happens on Windows; the theme runs on
-  Linux. Checks possible on Windows: `bash -n`, `shellcheck` (if present) and `python3 tools/check.py`
-  (compiles, builds twice, parses every output). CI runs the same. Something is "working" only after it
-  was installed and looked at in Plasma; if it was not, say so.
+- **Verification happens on the machine.** Since 2026-12-15 development happens on the Fedora machine the
+  theme runs on (before that on Windows, with a test VM). Static checks: `bash -n`, `shellcheck` (if
+  present) and `python3 tools/check.py` (compiles, builds twice, parses every output); CI runs the same.
+  Something is "working" only after it was installed and looked at in Plasma; if it was not, say so. The
+  machine is the user's own: their screen shows private work, so screenshots are cropped to the surface
+  being checked, and their apps are not closed or rearranged.
 - **The repository is public** (github.com/dogusp/my-kde). Nothing private goes into it: no host
-  names, IPs, paths from the developer's machines, test-VM details, credentials or work information.
+  names, IPs, paths from the developer's machine, credentials or work information.
   Check the diff for these before every commit.
 
 ## Architecture
@@ -112,7 +114,7 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
 
 ## Working conventions
 
-- Line endings are LF (`.gitattributes`), so scripts edited on Windows do not break on Linux.
+- Line endings are LF (`.gitattributes`).
 - Visual decisions (palette, corner radius, transparency, animation feel) belong to the user: propose,
   show options, never settle the main direction without approval. Once made, a decision is recorded with
   its date under **Design decisions** below.
@@ -120,7 +122,7 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   focus), shapes, colour use, per-surface notes, known Plasma limits and the quality checklist. Read it
   before any visual work; when a decision below changes a rule, update that file in the same change.
 - **Quality is checked live.** A visual change is done only after the checklist in `docs/DESIGN.md`
-  §9 ran in the VM in both variants: at least a hover sweep of the changed controls *and their
+  §9 ran in Plasma in both variants: at least a hover sweep of the changed controls *and their
   neighbours*, compared side by side. When the user corrects one place, look for the same pattern in
   the whole theme.
 - Adding a component means: `src/<component>/`, a generator in `tools/build.py`, install/apply/uninstall
@@ -159,7 +161,7 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   `my-kde-symbolic` layer: Yaru's monochrome icons in the text colour (GTK does that on Ubuntu, KDE
   only for `ColorScheme-Text`), also under the plain names KDE apps ask for (`edit-copy`, `tab-new`)
   and a short map of KDE-only names onto the Yaru drawing that means the same (`view-right-close`).
-  The one composed icon (2026-12-15, the user asked): the charging battery, Yaru's battery with Yaru's bolt set inside (cut out of the charge), because Yaru's bolt beside it read as two icons; its green charge is the text colour. KDE apps Ubuntu draws too take Ubuntu's app icon in the variant's accent (`APP_NAMES`: Dolphin
+  The one composed icon (2026-12-15, the user asked): the charging battery, Yaru's battery with Yaru's bolt set inside (cut out of the charge), because Yaru's bolt beside it read as two icons; its green charge is the text colour. Discover's urgent-update badge in the tray is likewise in the text colour (2026-12-15), not Yaru's amber; a low battery keeps its colours. KDE apps Ubuntu draws too take Ubuntu's app icon in the variant's accent (`APP_NAMES`: Dolphin
   is Files, System Settings is Settings; 2026-12-14, the user asked for the dock's apps in the
   shape of Yaru's terminal and Downloads).
   Each variant's icon theme is only an `index.theme`: the layer, its Yaru themes, then Breeze and
@@ -332,8 +334,8 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   2026-12-12, the user asked: the IDE's own title bar looks like ours, from the theme alone. Its
   window buttons are swapped by icon path for our Aurorae buttons (Yaru's glyphs, the one hover) and the per-project colour gradient is flattened to the window colour.
 - **README screenshots double as the Global Theme previews** (2026-12-12): one scene per variant
-  (PyCharm and Dolphin side by side), shot in the VM, scaled on Windows into `docs/screenshots/`
-  (since 2026-12-15 shot on the Fedora machine itself, on an empty desktop with the tray's own
+  (PyCharm and Dolphin side by side), shot in the VM and scaled on Windows into `docs/screenshots/`
+  until 2026-12-14 (since 2026-12-15 shot on the Fedora machine itself, on an empty desktop with the tray's own
   apps hidden for the shot, and scaled with ImageMagick to 1920 and 640 px wide);
   the look-and-feel packages copy them, so System Settings no longer shows Breeze's preview.
   Since 2026-12-14 the Dock editions have their own pair (`*-dock.jpg`): the same scene with the

@@ -159,7 +159,14 @@ PlasmoidItem {
     compactRepresentation: MouseArea {
         id: compact
         hoverEnabled: true
-        readonly property int dock: Plasmoid.configuration.dockWidth
+        // The dock's width as it is now: the screen's free area starts where the left panel ends, so a
+        // dock made wider or narrower in its panel settings moves the button with it. dockWidth (what
+        // install wrote) says our dock is there, and stands in while the panels float, where that
+        // edge also holds the gap.
+        readonly property real freeLeft: Plasmoid.containment && Plasmoid.containment.availableScreenRect
+            ? Plasmoid.containment.availableScreenRect.x : 0
+        readonly property real dock: Plasmoid.configuration.dockWidth <= 0 ? 0
+            : (floats ? Plasmoid.configuration.dockWidth : freeLeft)
         readonly property bool floats: (Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersFloatingApplets) !== 0
         // the panel's containment holder: the bar window keeps the floating gap at its sides and
         // puts the holder after it (0 when the bar does not float), so it moves when that changes

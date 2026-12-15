@@ -6,6 +6,23 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.1.4] - 2026-12-15
+
+### Changed
+- A Teams tray icon of your own follows dark and light when it comes as a pair: `NAME.png` for the
+  dark bar and `NAME-light.png` beside it.
+
+- Discover's "important updates" icon in the tray is white like the rest: Yaru's badge with its
+  "!", without its amber. A low battery still warns in colour.
+
+### Documented
+- A KDE app open during a dark/light switch keeps the old variant's fields (Dolphin's path bar)
+  until it restarts: Union's widget style does not reload a changed style while it runs.
+
+### Fixed
+- The launcher stays lined up with the dock when the dock is made wider or narrower in its panel
+  settings: it reads the dock's width from the screen instead of the width install wrote.
+
 ## [2.1.3] - 2026-12-15
 
 ### Changed

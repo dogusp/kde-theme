@@ -205,6 +205,12 @@ def _names(theme_dir):
 # already says it charges, so the fill takes the text colour like the rest. A low battery keeps its
 # red and amber: those warn.
 SUCCESS = re.compile(r'class="success"([^>]*?)fill="#[0-9a-fA-F]{3,8}"')
+# Discover's "important updates" in the tray (update-high, Yaru's software-update-urgent) was the
+# one amber icon left there once the battery turned white (2026-12-15). An update waiting is no
+# warning: Yaru's badge with its "!" stays, so it still differs from the plain arrow, in the text
+# colour.
+WARNING = re.compile(r'class="warning"([^>]*?)fill="#[0-9a-fA-F]{3,8}"')
+UPDATE = re.compile(r"^(?:update-high|software-update-urgent)(?:-symbolic)?$")
 
 
 def _recolour(text, name=""):
@@ -213,6 +219,8 @@ def _recolour(text, name=""):
     text = GREY.sub(r'\1="currentColor" class="ColorScheme-Text"', text)
     if name.startswith("battery"):
         text = SUCCESS.sub(r'class="ColorScheme-Text"\1fill="currentColor"', text)
+    if UPDATE.match(name):
+        text = WARNING.sub(r'class="ColorScheme-Text"\1fill="currentColor"', text)
     return re.sub(r"(<svg\b[^>]*>)", r"\1" + style, text, count=1)
 
 

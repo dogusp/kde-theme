@@ -120,8 +120,10 @@ Rules that follow from the table:
   separator).
   **The launcher lines up with the dock** (2026-12-15, the user: "very important"): with a dock, the
   launcher's button widens so its icon stands over the dock's middle and the separator after it falls
-  on the dock's edge (`dockWidth` in the launcher's config, written by the dock's script, 0 without
-  one). It works from the bar window's own geometry, so it holds if the bar is set floating again:
+  on the dock's edge. The dock's width is read live from the screen's free area (where the left
+  panel ends), so a dock made wider in its panel settings takes the launcher with it; `dockWidth` in
+  the launcher's config, written by the dock's script (0 without one), says the dock is ours and
+  stands in while the panels float. It works from the bar window's own geometry, so it holds if the bar is set floating again:
   Plasma keeps a bar's contents still when it floats but moves a left dock in by the gap, and the
   launcher follows the bar's floating state (`ContainmentPrefersFloatingApplets`).
 - No graphs, meters or animation in the bar itself (mini graphs were tried for usage and dropped as
@@ -232,11 +234,18 @@ Accept these unless the user asks otherwise. Each was probed.
   on some window sizes than on others: KWin rounds the window to device pixels, the decoration cannot
   choose where. Every piece of the decoration itself is a multiple of 4 px so that it lands on whole
   device pixels at 1.25 and 1.75 (`tools/build.py` refuses to build otherwise).
+- A KDE app open during a dark/light switch keeps the old variant's Union style until it restarts
+  (2026-12-15, seen in Dolphin: the path bar and the open tab stayed dark on the light window, the
+  path's text unreadable). Union's widget style (`UnionWidgetsStyle.so`, Plasma 6.8) does not take a
+  changed `unionStyle` while it runs; the colour scheme does reach it, so whatever draws from the
+  palette turns, and what our CSS colours stays. Toggling `widgetStyle` with a notification did not
+  reload it. A new window of the same app is the old process, so it keeps it too; quitting the app
+  and opening it again is the cure. The shell takes the change (Plasma 6.8).
 
 ## 9. Quality checklist
 
-Run through this for every visual change. Something is done when it was installed in the VM and
-looked at, in **both variants**, at the target scale (1.5).
+Run through this for every visual change. Something is done when it was installed in Plasma and
+looked at, in **both variants**, at the scales in use (the laptop at 1.8, the 4K screen at 1.5).
 
 **Static:** `python3 tools/check.py` (palette, no hand-written colour, contrast, deterministic build,
 outputs parse), `bash -n install.sh`. It also checks the status colours with Night Light on (Plasma's
@@ -273,8 +282,8 @@ and 2.0, in both variants, and two screens at different scales (a fractional one
 window moved across. Checked on 2026-12-13 (two screens) and 2026-12-14 (all five scales, both variants:
 bar, launcher, KRunner, menus, notifications, Alt+Tab, Dolphin, Konsole, System Settings, GTK, window
 buttons; the decoration's corners were fixed then), the wallpaper fills both screens, the bar stays on
-the primary screen (Plasma's default). How to get two screens in a VM: the skill's
-Debugging section.
+the primary screen (Plasma's default). Two screens: the laptop and the 4K monitor (in a VM, the skill's
+Debugging section).
 
 **When an icon, the Plasma style or a colour changes:** the shell surfaces too, in both variants.
 Notifications (normal, critical, with actions; the history with Do not disturb on and off), the
