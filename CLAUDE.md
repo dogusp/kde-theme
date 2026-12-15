@@ -159,7 +159,7 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   `my-kde-symbolic` layer: Yaru's monochrome icons in the text colour (GTK does that on Ubuntu, KDE
   only for `ColorScheme-Text`), also under the plain names KDE apps ask for (`edit-copy`, `tab-new`)
   and a short map of KDE-only names onto the Yaru drawing that means the same (`view-right-close`).
-  KDE apps Ubuntu draws too take Ubuntu's app icon in the variant's accent (`APP_NAMES`: Dolphin
+  The one composed icon (2026-12-15, the user asked): the charging battery, Yaru's battery with Yaru's bolt set inside (cut out of the charge), because Yaru's bolt beside it read as two icons; its green charge is the text colour. KDE apps Ubuntu draws too take Ubuntu's app icon in the variant's accent (`APP_NAMES`: Dolphin
   is Files, System Settings is Settings; 2026-12-14, the user asked for the dock's apps in the
   shape of Yaru's terminal and Downloads).
   Each variant's icon theme is only an `index.theme`: the layer, its Yaru themes, then Breeze and
@@ -181,7 +181,8 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
 
 - **No compiled plugins, for longevity** (2026-12-11). The theme must survive Fedora upgrades for years
   without rebuilding: no C++ Qt style, no KDecoration plugin. Applications are styled with Union CSS,
-  windows with Aurorae; Aurorae gets rounded bottom corners from a 4 px frame in the window colour.
+  windows with Aurorae; Aurorae got rounded bottom corners from a 4 px frame in the window colour
+  (square windows since 2026-12-15, see "Squarer corners").
 - **The bar sits on the top edge** (2026-12-15, the user: "no floating", for the bar and the dock
   alike; the floating dock beside the floating bar looked bad). Its window colour stays, and it turns
   opaque under a maximised window as before. From 2026-12-11 to 2026-12-15 it floated, as follows.
@@ -335,8 +336,11 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   Since 2026-12-14 the Dock editions have their own pair (`*-dock.jpg`): the same scene with the
   windows ending above the dock, which would otherwise hide under them.
 - **Squarer corners, one scale** (2026-12-12, the user found the theme too round and asked for it
-  everywhere): `popup` 10, `panel` 10, `window` 8, `tooltip` 6, `control` 6, `small` 4, `tiny` 3 (was
+  everywhere): `popup` 10, `panel` 10, `frame` 0, `window` 8, `tooltip` 6, `control` 6, `small` 4, `tiny` 3 (was
   14/12/10/10/8). Every corner in the theme comes from these tokens; pills and circles stay round.
+  **Windows are square** (2026-12-15, the user: "our windows are rounded, make them straight"): a
+  window's own frame (Aurorae, GTK's client-side windows) takes `radius.frame` 0; cards, Alt+Tab and
+  the IDE's islands keep `window` 8.
 - **The light bar is nearly opaque** (2026-12-12): at 0.78 the dark wallpaper turned it mid-grey and the
   launcher's blue and the empty desktop dots faded (the user's report); light `panel` opacity is 0.92,
   and on the light bar the desktop dots are one step darker (`faint` empty, `muted` holding windows).

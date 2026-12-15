@@ -203,7 +203,7 @@ headerbar windowcontrols button.minimize:backdrop:active, .titlebar windowcontro
     --success-color: {{positive}};
     --success-bg-color: {{positive}};
     --success-fg-color: {{editor}};
-    --window-radius: {{radius_window}}px;
+    --window-radius: {{radius_frame}}px;    /* a window's own corners: square, like KWin's frame */
 }
 /* libadwaita writes most corners as numbers rather than through --window-radius (18 px dialogs,
    15 px popovers and sheets, 12 px cards, frames and dialog buttons): our scale instead, window for

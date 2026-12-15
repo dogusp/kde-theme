@@ -1377,7 +1377,7 @@ def build_fonts(p):
 # --------------------------------------------------------------------------
 # window decoration (Aurorae, SVG)
 #
-# One rounded window: title bar and body share the window colour, a 1 px outline (stronger on the
+# One window (square since 2026-12-15: radius.frame 0; the shapes still take a radius): title bar and body share the window colour, a 1 px outline (stronger on the
 # focused window) and a soft shadow that falls a little downwards. Aurorae draws the shadow from
 # the padding around the frame, so every piece carries its share of it. Buttons are Yaru's own glyphs
 # (src/yaru/glyphs.json), quiet until hovered.
@@ -1410,7 +1410,7 @@ def _stops(stops):
 
 def decoration_svg(p):
     c = p["colors"]
-    R = p["radius"]["window"]
+    R = p["radius"]["frame"]          # square since 2026-12-15 (the user); cards keep radius.window
     blur, drop = DECO["blur"], DECO["drop"]
     PL = PR = blur
     PT = blur - drop
@@ -1606,8 +1606,8 @@ def build_aurorae(p):
     for kind in YARU_GLYPHS:
         write(os.path.join(out, kind + ".svg"), button_svg(kind, p))
     t, bw, bh, fr = DECO["title"], DECO["button_w"], DECO["button_h"], DECO["frame"]
-    if fr <= p["radius"]["window"] * (1 - 0.5 ** 0.5) + 1:
-        sys.exit("aurorae: frame %d px is too thin for a %d px corner radius" % (fr, p["radius"]["window"]))
+    if fr <= p["radius"]["frame"] * (1 - 0.5 ** 0.5) + 1:
+        sys.exit("aurorae: frame %d px is too thin for a %d px corner radius" % (fr, p["radius"]["frame"]))
     write(os.path.join(out, name + "rc"), ini([
         ("General", [("ActiveTextColor", _hex_rgb(c["fg"])), ("InactiveTextColor", _hex_rgb(c["muted"])),
                      ("UseTextShadow", "false"), ("HaloActive", "false"), ("HaloInactive", "false"),

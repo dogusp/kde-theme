@@ -6,6 +6,20 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-15
+
+### Changed
+- Windows are square: the window frame (KWin's decoration and GTK's client-side windows) has no
+  rounded corners any more (`radius.frame` 0 in the palette). Cards, Alt+Tab and the IDE's islands
+  keep their 8 px corners.
+
+### Fixed
+- The battery in the bar is white while it charges, like every other icon there: Yaru fills a
+  charging or plugged-in battery in green. A low battery keeps its red and amber.
+- The charging battery has its bolt inside: Yaru draws the bolt beside the battery, which read as
+  two icons. It is Yaru's own battery and bolt, the bolt centred and cut out of the charge, so it
+  shows at every level; Plasma's fully charged battery on AC is the same, full.
+
 ## [2.1.1] - 2026-12-15
 
 ### Changed

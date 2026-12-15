@@ -200,11 +200,68 @@ def _names(theme_dir):
     return found
 
 
-def _recolour(text):
+# Yaru fills a charging or plugged-in battery in green (its "success" class); in the bar it stood
+# out as the one coloured icon among white ones (2026-12-15, the user asked for it white). The bolt
+# already says it charges, so the fill takes the text colour like the rest. A low battery keeps its
+# red and amber: those warn.
+SUCCESS = re.compile(r'class="success"([^>]*?)fill="#[0-9a-fA-F]{3,8}"')
+
+
+def _recolour(text, name=""):
     """Yaru's grey ink as KDE's text colour: the loader repaints ColorScheme-Text."""
     style = ('<style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:#808080;}</style>')
     text = GREY.sub(r'\1="currentColor" class="ColorScheme-Text"', text)
+    if name.startswith("battery"):
+        text = SUCCESS.sub(r'class="ColorScheme-Text"\1fill="currentColor"', text)
     return re.sub(r"(<svg\b[^>]*>)", r"\1" + style, text, count=1)
+
+
+# The battery while it charges: Yaru draws its bolt beside the battery, and in the bar that read
+# as two icons (2026-12-15, the user asked for the bolt inside). Built from Yaru's own pieces, the
+# battery of battery-level-N and the bolt of battery-level-N-charging, the bolt set in the middle:
+# one path with the level's fill, even-odd, so the bolt is cut out where the battery is full and
+# solid where it is empty (QtSvg draws no masks). Plasma asks for battery-NNN-charging and, full on
+# AC with a power profile, battery-profile-<profile>.
+CHARGING = re.compile(r"^battery-(?:(\d{3})-charging(?:-profile-\w+)?|profile-\w+)(?:-symbolic)?$")
+BOLT = "M3 3l-3 6h2v5l3-6h-2z"          # Yaru's bolt (battery-level-*-charging), at its own place
+BOLT_BOX = (0, 3, 5, 14)
+BOLT_SCALE = 0.62
+
+
+def _paths(svg):
+    return re.findall(r'<path\b[^>]*\bd="([^"]+)"', svg)
+
+
+def _bolt_inside(icons, level):
+    base = os.path.join(icons, "Yaru", "scalable", "status")
+    with open(os.path.join(base, "battery-level-100-symbolic.svg"), encoding="utf-8") as f:
+        body = _paths(f.read())[0]
+    with open(os.path.join(base, "battery-level-%d-symbolic.svg" % level), encoding="utf-8") as f:
+        fill = _paths(f.read())[1:]
+    x0, y0, x1, y1 = BOLT_BOX
+    tx = 8 - (x0 + x1) / 2 * BOLT_SCALE           # the battery's inside is centred on (8, 8)
+    ty = 8 - (y0 + y1) / 2 * BOLT_SCALE
+    pts, out, i = re.findall(r"[MlhvzL]|-?\d+(?:\.\d+)?", BOLT), [], 0
+    # the bolt in absolute coordinates, scaled about the origin and moved into the battery
+    x = y = 0.0
+    while i < len(pts):
+        c = pts[i]; i += 1
+        if c == "M":
+            x, y = float(pts[i]), float(pts[i + 1]); i += 2
+        elif c == "l":
+            x, y = x + float(pts[i]), y + float(pts[i + 1]); i += 2
+        elif c == "h":
+            x += float(pts[i]); i += 1
+        elif c == "v":
+            y += float(pts[i]); i += 1
+        elif c == "z":
+            out.append("Z"); continue
+        out.append("%s%.3f %.3f" % ("M" if not out else "L", x * BOLT_SCALE + tx, y * BOLT_SCALE + ty))
+    ink = 'fill="currentColor" class="ColorScheme-Text"'
+    return ('<svg version="1.1" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">'
+            '<style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:#808080;}</style>\n'
+            ' <path d="%s" %s/>\n <path d="%s %s" fill-rule="evenodd" %s/>\n</svg>\n'
+            % (body, ink, " ".join(fill), "".join(out), ink))
 
 
 def layer(icons, out):
@@ -260,8 +317,12 @@ def layer(icons, out):
         shutil.rmtree(out)
     dirs = sorted({"scalable/" + ctx for ctx, _ in files})
     for (ctx, name), path in sorted(files.items()):
-        with open(path, encoding="utf-8") as f:
-            text = _recolour(f.read())
+        charging = CHARGING.match(name)
+        if charging:
+            text = _bolt_inside(icons, int(charging.group(1) or 100))
+        else:
+            with open(path, encoding="utf-8") as f:
+                text = _recolour(f.read(), name)
         target = os.path.join(out, "scalable", ctx, name + ".svg")
         os.makedirs(os.path.dirname(target), exist_ok=True)
         with open(target, "w", encoding="utf-8", newline="\n") as f:
