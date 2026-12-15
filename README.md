@@ -67,8 +67,8 @@ Requirements: what Fedora KDE ships (`python3`, `kwriteconfig6`, `kpackagetool6`
 
 ## The top bar
 
-One bar on the top edge, with a hairline edge under it. With the dock, the launcher's icon stands
-over the dock's middle and the line after it continues the dock's edge.
+One bar on the top edge, a step darker than the windows and with no edge line. With the dock, the
+bar and the dock are one L: the launcher's icon stands over the dock's middle, at the corner.
 
 - **left**: launcher (with the dock it stands at the corner where the bar and the dock meet, as one piece), desktop dots (current desktop is the long blue pill; scroll to switch), the app you are in
   - to pin an app to the launcher, right-click it in *All apps* or in the search results (or press the

@@ -482,19 +482,22 @@ def _corner_ring(corner, x, y, r):
         pt(start, r), r, r, pt(start + 90, r), pt(start + 90, ri), ri, ri, pt(start, ri))
 
 
-def frame_svg(r, opacity, border_opacity, margins, borders="all", shadow=0, prefix="", shadow_strength=0.42):
+def frame_svg(r, opacity, border_opacity, margins, borders="all", shadow=0, prefix="", shadow_strength=0.42,
+              fill_color=None):
     """One 9-slice frame. r: corner radius; margins: (t, l, r, b) content margins.
 
     borders: 'all' or a set like {'bottom'} (which edges carry the 1px line).
     shadow: shadow size in px (0 = none, None = an empty "shadow" frame).
     shadow_strength: the shadow's darkest point (the palette's opacity.shadow).
+    fill_color: a palette colour for the fill instead of the colour scheme's background.
     """
     if borders == "all":
         borders = {"top", "bottom", "left", "right"}
     E = 8  # stretchable edge/center size
     rr = max(r, 1)
     parts = []
-    fill = 'class="ColorScheme-Background" fill="currentColor" fill-opacity="%.2f"' % opacity
+    fill = ('fill="%s" fill-opacity="%.2f"' % (fill_color, opacity) if fill_color else
+            'class="ColorScheme-Background" fill="currentColor" fill-opacity="%.2f"' % opacity)
     line = 'class="ColorScheme-Text" stroke="currentColor" stroke-opacity="%.2f" stroke-width="1" fill="none"' % border_opacity
     ring = 'class="ColorScheme-Text" fill="currentColor" fill-opacity="%.2f"' % border_opacity
 
@@ -1074,18 +1077,19 @@ def build_plasma_style(p):
     ]))
 
     pm = 4  # panel content margin
-    # (relative path, radius, translucent opacity, border opacity, margins, borders, shadow)
+    # (relative path, radius, translucent opacity, border opacity, margins, borders, shadow, fill)
     frames = [
-        # the bar floats: rounded all round, a hairline edge, no shadow. Docked (a maximised window
-        # touches it) Plasma drops the edges that meet the screen, so it goes flush; it keeps its
-        # shadow then, which lay on the window's title bar as a dark band (2026-12-14, the user
-        # asked for none: in dark it hardly showed anyway)
-        ("widgets/panel-background.svg", rad["panel"], op["panel"], 0.07, (pm, pm, pm, pm), "all", 0),
+        # the bar and the dock: one L in the panel colour (bg0), a step darker than the windows (in
+        # light too), with no edge line and no shadow (2026-12-16, the user: under a maximised window
+        # of the bar's own colour the L's inner hairline read as a stray line; the step in tone
+        # parts them instead). Until then it was the window colour with a hairline all round.
+        ("widgets/panel-background.svg", rad["panel"], op["panel"], 0, (pm, pm, pm, pm), set(), 0,
+         p["colors"]["bg0"]),
         # popups, menus, tooltips and desktop widgets: no shadow either (2026-12-16, the user, after
         # the windows lost theirs), only the hairline; 28, 18 and 20 px with opacity.shadow before
-        ("dialogs/background.svg", rad["popup"], op["popup"], 0.08, (12, 12, 12, 12), "all", 0),
-        ("widgets/tooltip.svg", rad["tooltip"], op["popup"], 0.08, (8, 10, 10, 8), "all", 0),
-        ("widgets/background.svg", rad["popup"], op["popup"], 0.08, (14, 14, 14, 14), "all", 0),
+        ("dialogs/background.svg", rad["popup"], op["popup"], 0.08, (12, 12, 12, 12), "all", 0, None),
+        ("widgets/tooltip.svg", rad["tooltip"], op["popup"], 0.08, (8, 10, 10, 8), "all", 0, None),
+        ("widgets/background.svg", rad["popup"], op["popup"], 0.08, (14, 14, 14, 14), "all", 0, None),
     ]
     write(os.path.join(out, "widgets", "tabbar.svg"), tabbar_svg(rad["control"], p["state"]["press"]))
     write(os.path.join(out, "widgets", "slider.svg"), slider_svg())
@@ -1101,18 +1105,18 @@ def build_plasma_style(p):
     write(os.path.join(out, "widgets", "viewitem.svg"), viewitem_svg(rad["control"]))
     write(os.path.join(out, "widgets", "tasks.svg"), tasks_svg(rad["control"], p["state"]["hover"]))
 
-    for rel, r, alpha, border, margins, borders, shadow in frames:
+    for rel, r, alpha, border, margins, borders, shadow, fc in frames:
         # translucent: used when KWin blur is on; root and opaque/: solid. solid/ is asked for by name:
         # the bar when it turns opaque (a maximised window), Plasma's menus, combo box lists and
         # tooltips; without it those fell back to Breeze's frames
         sh = op["shadow"]
-        write(os.path.join(out, "translucent", rel), frame_svg(r, alpha, border, margins, borders, shadow, shadow_strength=sh))
+        write(os.path.join(out, "translucent", rel), frame_svg(r, alpha, border, margins, borders, shadow, shadow_strength=sh, fill_color=fc))
         for sub in ("", "opaque"):
-            write(os.path.join(out, sub, rel), frame_svg(r, 1.0, border, margins, borders, shadow, shadow_strength=sh))
+            write(os.path.join(out, sub, rel), frame_svg(r, 1.0, border, margins, borders, shadow, shadow_strength=sh, fill_color=fc))
         # solid/widgets/tooltip is drawn inside a window by PC3 menus, combo box lists and tooltips,
         # with its "shadow" frame round it: KWin's shadow pieces showed there as dark corner squares
         solid_shadow = None if rel == "widgets/tooltip.svg" else shadow
-        write(os.path.join(out, "solid", rel), frame_svg(r, 1.0, border, margins, borders, solid_shadow, shadow_strength=sh))
+        write(os.path.join(out, "solid", rel), frame_svg(r, 1.0, border, margins, borders, solid_shadow, shadow_strength=sh, fill_color=fc))
 
 
 # --------------------------------------------------------------------------

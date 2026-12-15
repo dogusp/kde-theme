@@ -6,6 +6,14 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.1.15] - 2026-12-16
+
+### Changed
+- The bar and the dock are a step darker than the windows (the palette's panel colour) and draw no
+  edge line. Under a maximised window of the same colour the L's inner hairline read as a stray
+  line; the tone now parts them, in both variants. The launcher no longer covers a line across the
+  dock's column: there is none.
+
 ## [2.1.14] - 2026-12-16
 
 ### Changed

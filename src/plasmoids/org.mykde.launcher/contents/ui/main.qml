@@ -208,16 +208,7 @@ PlasmoidItem {
         // panel's own margin was 7 px instead of 0, kept the old value and drew the grid and its
         // separator 7 px right of the dock (2026-12-15, a 4K screen plugged in)
         property real origin: 0
-        // the bar window's bottom edge in our coordinates, for the patch over its hairline
-        property real barBottom: 0
-        function measure() {
-            origin = holder ? holder.x + compact.mapToItem(holder, 0, 0).x : 0
-            var top = compact
-            while (top.parent) top = top.parent
-            barBottom = top.height - compact.mapToItem(top, 0, 0).y
-        }
-        onHeightChanged: Qt.callLater(measure)
-        onYChanged: Qt.callLater(measure)
+        function measure() { origin = holder ? holder.x + compact.mapToItem(holder, 0, 0).x : 0 }
         property var watched: []
         function findHolder() {
             var it = compact
@@ -227,8 +218,6 @@ PlasmoidItem {
                 if (watched.indexOf(it) >= 0) continue
                 watched.push(it)
                 it.xChanged.connect(measure)
-                it.yChanged.connect(measure)
-                it.heightChanged.connect(measure)
                 it.parentChanged.connect(findHolder)
             }
             measure()
@@ -269,20 +258,6 @@ PlasmoidItem {
             color: Kirigami.Theme.textColor
             opacity: root.expanded ? Pal.state.press : (compact.containsMouse ? Pal.state.hover : 0)
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
-        }
-        Rectangle {
-            // The bar's bottom hairline also ran across the dock's column, under the grid, and cut
-            // the left side in two (2026-12-16, the user: "the left side should stand whole"). Over
-            // the dock's width it is covered with the bar's own fill, opaque: exact while the bar is
-            // opaque (a maximised window), within a few levels while it shows the dark wallpaper
-            // through (at the bar's own opacity it left a line three levels light on the opaque bar).
-            // The dock's edge line keeps its corner with the rest of the bar's line.
-            visible: compact.dock > 0 && !compact.floats
-            x: compact.dockLeft - compact.origin
-            width: compact.dock - 1
-            y: compact.barBottom - 1
-            height: 1
-            color: Kirigami.Theme.backgroundColor
         }
         Kirigami.Icon {
             anchors.verticalCenter: parent.verticalCenter

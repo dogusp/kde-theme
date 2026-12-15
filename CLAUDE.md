@@ -186,8 +186,12 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   windows with Aurorae; Aurorae got rounded bottom corners from a 4 px frame in the window colour
   (square windows since 2026-12-15, see "Squarer corners").
 - **The bar sits on the top edge** (2026-12-15, the user: "no floating", for the bar and the dock
-  alike; the floating dock beside the floating bar looked bad). Its window colour stays, and it turns
-  opaque under a maximised window as before. From 2026-12-11 to 2026-12-15 it floated, as follows.
+  alike; the floating dock beside the floating bar looked bad). It turns opaque under a maximised
+  window as before. **The bar and the dock are a step darker than the windows** (2026-12-16, option 3
+  of three the user was shown): they take `bg0`, the panel colour, and draw no edge line. In the
+  window colour they matched a maximised window, and the L's hairline was the only thing between
+  them, read as a stray line; now the step in tone parts them, as the wallpaper does when no window
+  is maximised. Until then the bar was in the window colour with a hairline edge. From 2026-12-11 to 2026-12-15 it floated, as follows.
 - **The bar floated** (2026-12-11, superseded above): a gap on the left, right and top, 12 px corners; no shadow since
   2026-12-14 (docked under a maximised window it lay on the title bar as a band; the user asked for none).
   The gap is Plasma's own (8 px) and is not ours to change from data. When a window is maximised
@@ -376,8 +380,8 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   window (cards, a switch's knob) stay.
   **The bar and the dock are square** (2026-12-15, the user: the dock's foot showed the desktop
   through a rounded corner): `radius.panel` 0. Plasma squares a panel's corners only where it decides
-  they meet the screen's edge; with several screens it did not at the dock's foot. Where it draws
-  that edge it now draws the panel's hairline along it, the same as its inner edge.
+  they meet the screen's edge; with several screens it did not at the dock's foot. Since
+  2026-12-16 the panels draw no edge line at all (see "The bar sits on the top edge").
 - **The light bar is nearly opaque** (2026-12-12): at 0.78 the dark wallpaper turned it mid-grey and the
   launcher's blue and the empty desktop dots faded (the user's report); light `panel` opacity is 0.92,
   and on the light bar the desktop dots are one step darker (`faint` empty, `muted` holding windows).
@@ -418,12 +422,12 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   2026-12-16 a separator stood exactly on the dock's edge line). The launcher's grid is 28 px (2026-12-15,
   the user found it small at 16; Kirigami's rounding to icon sizes is off for it): its dots stand
   as tall as the tray's square icons. **The left side stands whole** (2026-12-16, the user): the
-  bar's bottom hairline no longer runs across the dock's column under the grid; the launcher
-  covers it there with the bar's fill, so the grid and the dock read as one column. **The bar and
+  bar's bottom hairline no longer runs across the dock's column under the grid, so the grid and
+  the dock read as one column (the launcher covered it there for a day; since the panels lost their
+  edge line nothing needs covering). **The bar and
   the dock are one L** (the same day, the user: "one whole"): the separator after the grid went
   too, from the layout and, once per bar, from existing bars (`bar_elbow` in `install.sh`); the
-  grid stands at the L's elbow and only the L's inner edge (the bar's bottom line, the dock's
-  edge) is drawn. No launch spinner over an icon (2026-12-14:
+  grid stands at the L's elbow, and the L is told from the windows by its darker tone alone. No launch spinner over an icon (2026-12-14:
   Breeze's circle looked odd on Yaru's rectangles; `klaunchrc TaskbarButton=false`, the pointer
   still waits; the spinner elsewhere stays Plasma's, the user's pick).
 - **Status colours differ in lightness** (2026-12-12, option B of the status canvas): the three sat at
