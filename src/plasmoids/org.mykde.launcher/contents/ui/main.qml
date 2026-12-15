@@ -151,26 +151,58 @@ PlasmoidItem {
     }
 
     // ---------------------------------------------------------------- bar
+    // With the dock at the left (2026-12-15, the user: "very important") the button lines up with
+    // it: the icon over the dock's middle, and the button ends where the separator after it falls
+    // on the dock's edge. Plasma keeps a bar's contents still when the bar floats, but moves a left
+    // dock in by the floating gap, so both follow the bar's floating state (the panel tells its
+    // widgets through PrefersFloatingApplets; a maximised window docks both bars at once).
     compactRepresentation: MouseArea {
         id: compact
         hoverEnabled: true
-        Layout.minimumWidth: height
-        Layout.preferredWidth: height
+        readonly property int dock: Plasmoid.configuration.dockWidth
+        readonly property bool floats: (Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersFloatingApplets) !== 0
+        // the panel's containment holder: the bar window keeps the floating gap at its sides and
+        // puts the holder after it (0 when the bar does not float), so it moves when that changes
+        property Item holder: null
+        function findHolder() {
+            var it = compact
+            while (it.parent && it.parent.parent && it.parent.parent.parent) it = it.parent
+            holder = it
+        }
+        Component.onCompleted: Qt.callLater(findHolder)
+        readonly property real gap: holder ? holder.x : 0
+        readonly property real origin: holder ? holder.x + compact.mapToItem(holder, 0, 0).x : 0   // our left edge in the window
+        // where the dock is, in the bar window's coordinates (both windows start at the screen edge)
+        readonly property real dockLeft: floats ? gap : 0
+        // the separator: the panel's spacing, then half its line's slot
+        readonly property real sepReach: Kirigami.Units.smallSpacing + (Kirigami.Units.smallSpacing * 2 + 1) / 2
+        property real slot: dock > 0 ? Math.max(height, dockLeft + dock - sepReach - origin) : height
+        property real iconX: dock > 0 ? dockLeft + dock / 2 - origin : slot / 2
+        Layout.minimumWidth: slot
+        Layout.preferredWidth: slot
+        Layout.maximumWidth: slot
         Layout.fillHeight: true
+        // in step with the dock, which Plasma slides in and out over the same time
+        Behavior on slot { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
+        Behavior on iconX { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
         property bool wasExpanded: false
         onPressed: wasExpanded = root.expanded
         onClicked: root.expanded = !wasExpanded
 
         Rectangle {
-            anchors.fill: parent
-            anchors.margins: 3
+            // a square round the icon, wherever the icon sits
+            width: compact.height - 6
+            height: width
+            x: Math.max(0, compact.iconX - width / 2)
+            anchors.verticalCenter: parent.verticalCenter
             radius: {{radius_control}}
             color: Kirigami.Theme.textColor
             opacity: root.expanded ? Pal.state.press : (compact.containsMouse ? Pal.state.hover : 0)
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
         }
         Kirigami.Icon {
-            anchors.centerIn: parent
+            anchors.verticalCenter: parent.verticalCenter
+            x: Math.round(compact.iconX - width / 2)
             width: Kirigami.Units.iconSizes.small
             height: width
             source: "view-app-grid-symbolic"   // the icon theme's own app grid

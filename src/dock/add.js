@@ -1,5 +1,6 @@
-// my-kde dock: a floating bar down the left edge, as long as the screen and always there (2026-12-15,
-// the user: like Ubuntu's, a sibling of the top bar), added next to the panels you have.
+// my-kde dock: a bar down the left edge, as long as the screen and always there (2026-12-15, the
+// user: like Ubuntu's, a sibling of the top bar; on the edge like it, not floating), added next to
+// the panels you have.
 //   pinned and open apps (Plasma's task manager) ... | Downloads and the trash (our tiles), at the foot
 // It touches no other panel. Marked in its own config, so --no-dock and --uninstall find it and a
 // second --dock does not add another. A dock from before (at the bottom) is replaced by this one,
@@ -23,6 +24,16 @@ function quietTasks(tasks) {
     tasks.writeConfig("indicateAudioStreams", false);
 }
 
+// the launcher on the top bar lines its button up with the dock (its icon over the dock's middle)
+function tellLaunchers(width) {
+    panels().forEach(function (p) {
+        p.widgets("org.mykde.launcher").forEach(function (w) {
+            w.currentConfigGroup = ["General"];
+            w.writeConfig("dockWidth", width);
+        });
+    });
+}
+
 var have = panels().filter(isDock);
 var keep = null;                        // the pinned apps of a bottom dock being replaced
 if (have.length && have[0].location !== "left") {
@@ -35,13 +46,23 @@ if (have.length && have[0].location !== "left") {
 if (have.length) {
     var t = tasksOf(have[0]);
     if (t) quietTasks(t);
+    // the left dock of 2.1.0 floated; once, it moves onto the edge like the bar (after that its
+    // floating is the user's to change in the panel settings)
+    have[0].currentConfigGroup = ["General"];
+    if (have[0].readConfig("myKdeDockOnEdge", "") !== "true") {
+        try { have[0].floating = false; } catch (e) {}
+        have[0].writeConfig("myKdeDockOnEdge", "true");
+    }
+    tellLaunchers(have[0].height);
     print("present " + have[0].id);
 } else {
     var dock = new Panel("org.kde.panel");
     dock.location = "left";
     dock.height = {{dock_height}};      // the bar's width: the least that gives the apps 32 px icons
     dock.hiding = "none";               // always there: windows open beside it, not under it
-    try { dock.floating = true; } catch (e) {}
+    try { dock.floating = false; } catch (e) {}   // on the edge, like the bar
+    dock.currentConfigGroup = ["General"];
+    dock.writeConfig("myKdeDockOnEdge", "true");
     try { dock.lengthMode = "fill"; } catch (e) {}
     dock.currentConfigGroup = ["General"];
     dock.writeConfig("myKdeDock", "true");
@@ -77,5 +98,6 @@ if (have.length) {
     // widgets, so they take the same tile as the apps
     dock.addWidget("org.mykde.stack");
     dock.addWidget("org.mykde.trash");
+    tellLaunchers(dock.height);
     print("added " + dock.id);
 }

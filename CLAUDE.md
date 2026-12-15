@@ -182,7 +182,10 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
 - **No compiled plugins, for longevity** (2026-12-11). The theme must survive Fedora upgrades for years
   without rebuilding: no C++ Qt style, no KDecoration plugin. Applications are styled with Union CSS,
   windows with Aurorae; Aurorae gets rounded bottom corners from a 4 px frame in the window colour.
-- **The bar floats** (2026-12-11): a gap on the left, right and top, 12 px corners; no shadow since
+- **The bar sits on the top edge** (2026-12-15, the user: "no floating", for the bar and the dock
+  alike; the floating dock beside the floating bar looked bad). Its window colour stays, and it turns
+  opaque under a maximised window as before. From 2026-12-11 to 2026-12-15 it floated, as follows.
+- **The bar floated** (2026-12-11, superseded above): a gap on the left, right and top, 12 px corners; no shadow since
   2026-12-14 (docked under a maximised window it lay on the title bar as a band; the user asked for none).
   The gap is Plasma's own (8 px) and is not ours to change from data. When a window is maximised
   Plasma docks the bar flush to the edge and makes it opaque (`AdaptiveTransparency`); the user saw
@@ -325,7 +328,9 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   2026-12-12, the user asked: the IDE's own title bar looks like ours, from the theme alone. Its
   window buttons are swapped by icon path for our Aurorae buttons (Yaru's glyphs, the one hover) and the per-project colour gradient is flattened to the window colour.
 - **README screenshots double as the Global Theme previews** (2026-12-12): one scene per variant
-  (PyCharm and Dolphin side by side), shot in the VM, scaled on Windows into `docs/screenshots/`;
+  (PyCharm and Dolphin side by side), shot in the VM, scaled on Windows into `docs/screenshots/`
+  (since 2026-12-15 shot on the Fedora machine itself, on an empty desktop with the tray's own
+  apps hidden for the shot, and scaled with ImageMagick to 1920 and 640 px wide);
   the look-and-feel packages copy them, so System Settings no longer shows Breeze's preview.
   Since 2026-12-14 the Dock editions have their own pair (`*-dock.jpg`): the same scene with the
   windows ending above the dock, which would otherwise hide under them.
@@ -364,9 +369,11 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   stand 8 px apart (the user asked for them closer): the task manager runs at `iconSpacing` -1, and
   Downloads and the trash take the same 52 px slot. **Since 2026-12-15 the dock is on the left**
   (the user: "very hard without the dock", asked for it fixed and, like Ubuntu's, at the left): a
-  floating bar as long as the screen, never hiding, apps at the top and Downloads and the trash at
-  the foot, no sound speaker beside the icons. The user asked for it identical to the top bar; it is,
-  but for its width: 36 px gave 16 px icons ("I can't see them"), so 52 px and 32 px icons. No launch spinner over an icon (2026-12-14:
+  bar as long as the screen on the edge (not floating, like the top bar), never hiding, apps at the
+  top and Downloads and the trash at the foot, no sound speaker beside the icons. The user asked for
+  it identical to the top bar; it is, but for its width: 36 px gave 16 px icons ("I can't see
+  them"), so 52 px and 32 px icons. The launcher lines up with it ("very important"): its icon over
+  the dock's middle, and the separator after it on the dock's edge. No launch spinner over an icon (2026-12-14:
   Breeze's circle looked odd on Yaru's rectangles; `klaunchrc TaskbarButton=false`, the pointer
   still waits; the spinner elsewhere stays Plasma's, the user's pick).
 - **Status colours differ in lightness** (2026-12-12, option B of the status canvas): the three sat at

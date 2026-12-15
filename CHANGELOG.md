@@ -6,6 +6,17 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-15
+
+### Changed
+- The top bar and the dock sit on the screen's edge instead of floating: the floating dock beside
+  the floating bar looked like two loose pieces. The bar's previous setting still comes back with
+  `--uninstall`; a dock from 2.1.0 moves onto the edge once, after which its floating is yours to set.
+- With the dock, the launcher lines up with it: its icon stands over the dock's middle and the line
+  after it continues the dock's edge. Without the dock it keeps its square button.
+- New screenshots for the README and the System Settings previews, dark and light, with and
+  without the dock: the bar and the dock on the edge, the dock at the left.
+
 ## [2.1.0] - 2026-12-15
 
 ### Changed

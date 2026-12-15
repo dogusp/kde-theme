@@ -10,7 +10,7 @@
 #   ./install.sh --accent=blue      switch to one of Ubuntu's accent colours (orange, blue, magenta,
 #                                   olive, prussiangreen, purple, red, sage, wartybrown, yellow); remembered
 #   ./install.sh --layout           also replace the panel layout (backs up the old one)
-#   ./install.sh --dock             the Dock edition (as in System Settings): a floating bar of apps, Downloads and the trash down
+#   ./install.sh --dock             the Dock edition (as in System Settings): a bar of apps, Downloads and the trash down
 #                                   the left edge, next to your panels (--no-dock takes it away)
 #   ./install.sh --system           also theme the login screen (asks for sudo once)
 #   ./install.sh --uninstall        remove what was installed, restore previous settings
@@ -301,7 +301,7 @@ c_plasma() {
         run plasma-apply-desktoptheme "$PKG" >/dev/null
         ok "applied"
     fi
-    panel_float
+    panel_edge
     desktop_markers
 }
 
@@ -318,18 +318,19 @@ desktop_markers() {
     ok "no selection marker on desktop icons"
 }
 
-# The my-kde bar floats: a gap on the left, right and top, rounded, with a soft shadow. Applies to
-# any panel holding our clock drawer (the panels --layout made, or one the user built with it).
-# The previous value is saved once, so --uninstall can put it back.
-panel_float() {
+# The my-kde bar sits on the top edge, not floating (2026-12-15, the user: no floating, for the bar
+# and the dock alike; it floated from 2026-12-11). Applies to any panel holding our clock drawer
+# (the panels --layout made, or one the user built with it). The previous value is saved once, so
+# --uninstall can put it back.
+panel_edge() {
     (( APPLY )) || return 0
     local js out
-    js='var o=[];panels().forEach(function(p){if(p.widgets("org.mykde.clockdrawer").length){o.push(p.id+"="+(p.floating?1:0));p.floating=true;}});print(o.join(" "));'
-    if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<float the my-kde bar>"; return 0; fi
+    js='var o=[];panels().forEach(function(p){if(p.widgets("org.mykde.clockdrawer").length){o.push(p.id+"="+(p.floating?1:0));p.floating=false;}});print(o.join(" "));'
+    if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<fix the my-kde bar to the edge>"; return 0; fi
     out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" 2>/dev/null || true)"
     [[ -n "$out" ]] || return 0
     [[ -e "$STATE/panel-floating.orig" ]] || printf '%s\n' "$out" > "$STATE/panel-floating.orig"
-    [[ "$out" == *"=0"* ]] && ok "the bar floats now"
+    [[ "$out" == *"=1"* ]] && ok "the bar sits on the top edge now"
     return 0
 }
 

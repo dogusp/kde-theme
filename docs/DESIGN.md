@@ -84,7 +84,7 @@ Rules that follow from the table:
   tall. The same rule reaches the small buttons that stand for them: tab close buttons (Union,
   Konsole), dock and sub-window title bars, JetBrains' title bar, the launcher's lock, sleep and power.
 - Pills (fully round ends) only for the current desktop dot and things that read as one token.
-- Surfaces: windows 10 px, popups 14 px, tooltips 10 px, the floating bar 12 px.
+- Surfaces: windows 10 px, popups 14 px, tooltips 10 px, the bar 12 px when it floated (on the edge since 2026-12-15).
 
 ## 5. Colour use
 
@@ -97,16 +97,17 @@ Rules that follow from the table:
 
 ## 6. Layout and the bar
 
-- The bar floats (Plasma's own 8 px gap on three sides, `radius.panel` corners, a hairline edge and no shadow: Plasma keeps a bar's shadow when it docks, and it lay on a maximised window's title bar as a band, 2026-12-14) and docks flush when a window is
-  maximised. Groups: launcher | desktop dots, active app ... clock drawer (centred) ... usage | tray.
+- The bar sits on the top edge, not floating (2026-12-15; from 2026-12-11 it floated in Plasma's
+  own 8 px gap with `radius.panel` corners), with a hairline edge and no shadow (Plasma kept a bar's
+  shadow when it docked, and it lay on a maximised window's title bar as a band, 2026-12-14). Groups: launcher | desktop dots, active app ... clock drawer (centred) ... usage | tray.
 - **Separators** (`org.mykde.separator`) are an 18 px line in `border`, the same as the line before
   the active app's name. Use them to close a group, not between every item.
 - Bar text is small; numbers in the monospace font with a fixed width (`TextMetrics` on the widest value) so
   the bar does not shift as values change.
-- **The dock** (optional: the Dock edition of a global theme, or `--dock`): a floating bar down the
-  left edge, as long as the screen, never hiding (windows open beside it), like Ubuntu's (2026-12-15;
-  before, a centred panel at the bottom that hid under windows). The top bar's sibling: the same
-  ground, opacity, corners, gap and flush docking under a maximised window; only wider, 52 px
+- **The dock** (optional: the Dock edition of a global theme, or `--dock`): a bar down the left
+  edge, as long as the screen, on the edge like the top bar, never hiding (windows open beside it),
+  like Ubuntu's (2026-12-15; before, a centred panel at the bottom that hid under windows). The top
+  bar's sibling: the same ground, opacity and hairline edge; only wider, 52 px
   (`panel.dock_height`), because Plasma's task manager sizes its icons from the width: 36 px, the top
   bar's height, gives 16 px icons (tried, too small), 44 gives 22, 52 the 32 that is its most on a
   vertical panel. Apps at the top | spacer | separator, Downloads, trash at the foot. Each item is
@@ -117,6 +118,12 @@ Rules that follow from the table:
   asking for attention in `neutral`). Our Downloads and trash draw the same frame and stop their icon
   at the same size (`DockTile.qml`, which also stands on its side on a vertical panel; so does the
   separator).
+  **The launcher lines up with the dock** (2026-12-15, the user: "very important"): with a dock, the
+  launcher's button widens so its icon stands over the dock's middle and the separator after it falls
+  on the dock's edge (`dockWidth` in the launcher's config, written by the dock's script, 0 without
+  one). It works from the bar window's own geometry, so it holds if the bar is set floating again:
+  Plasma keeps a bar's contents still when it floats but moves a left dock in by the gap, and the
+  launcher follows the bar's floating state (`ContainmentPrefersFloatingApplets`).
 - No graphs, meters or animation in the bar itself (mini graphs were tried for usage and dropped as
   clutter, 2026-12-12); detail goes in the click popup.
 

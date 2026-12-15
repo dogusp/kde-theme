@@ -44,7 +44,7 @@ cd my-kde
 | `./install.sh --accent=blue` | switch accent (one of the ten above); remembered like the variant |
 | `./install.sh --light` / `--dark` | switch variant; remembered, so a plain `./install.sh` keeps it. Every variant is installed, so System Settings › Global Theme (or Plasma's light/dark switch) switches everything too: the follower applies what that page cannot (application style, Konsole, Kate, VS Code); JetBrains IDEs follow by themselves |
 | `./install.sh --layout` | also apply the top bar layout |
-| `./install.sh --dock` / `--no-dock` | switch to the Dock edition of the theme or back (each colour has one in System Settings › Global Theme, "My KDE Dark Blue Dock"; picking it there does the same). The dock is a floating bar down the left edge, like Ubuntu's, as long as the screen and always there (windows open beside it): pinned and open apps at the top (Dolphin, Konsole, VS Code if installed, System Settings at first), then a separator, Downloads and the trash at the foot, next to your panels (none of them is touched; a dock from an earlier version, at the bottom, moves to the left with its pinned apps). Right-click it, *Show Panel Configuration*, for its size, hiding and position. Downloads opens newest first as a grid with previews or as a list (the two buttons in its header); the trash opens in Dolphin and empties from its right-click menu |
+| `./install.sh --dock` / `--no-dock` | switch to the Dock edition of the theme or back (each colour has one in System Settings › Global Theme, "My KDE Dark Blue Dock"; picking it there does the same). The dock is a bar down the left edge, like Ubuntu's, as long as the screen and always there (windows open beside it): pinned and open apps at the top (Dolphin, Konsole, VS Code if installed, System Settings at first), then a separator, Downloads and the trash at the foot, next to your panels (none of them is touched; a dock from an earlier version, at the bottom, moves to the left with its pinned apps). Right-click it, *Show Panel Configuration*, for its size, hiding and position. Downloads opens newest first as a grid with previews or as a list (the two buttons in its header); the trash opens in Dolphin and empties from its right-click menu |
 | `./install.sh --system` | also theme the login screen (asks for `sudo`; see below) |
 | `./install.sh --doctor` | after a Fedora or Plasma update: what of the theme still holds, and what to run; changes nothing |
 | `./install.sh --uninstall` | remove everything installed, restore previous settings and panels |
@@ -67,8 +67,8 @@ Requirements: what Fedora KDE ships (`python3`, `kwriteconfig6`, `kpackagetool6`
 
 ## The top bar
 
-One bar at the top, floating: a small gap on the left, right and top, rounded corners and a hairline edge.
-When a window is maximised the bar docks flush to the edge.
+One bar on the top edge, with a hairline edge under it. With the dock, the launcher's icon stands
+over the dock's middle and the line after it continues the dock's edge.
 
 - **left**: launcher, a separator, desktop dots (current desktop is the long blue pill; scroll to switch), the app you are in
   - to pin an app to the launcher, right-click it in *All apps* or in the search results (or press the

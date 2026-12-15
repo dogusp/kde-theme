@@ -10,7 +10,7 @@ var panel = new Panel("org.kde.panel");
 panel.location = "top";
 panel.height = {{panel_height}};
 panel.hiding = "none";
-try { panel.floating = true; } catch (e) {}   // a gap on the left, right and top
+try { panel.floating = false; } catch (e) {}  // on the edge (2026-12-15; it floated before)
 try { panel.lengthMode = "fill"; } catch (e) {}
 
 panel.addWidget("org.mykde.launcher");          // opens on Meta too (it provides the launcher menu)
