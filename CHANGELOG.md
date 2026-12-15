@@ -6,6 +6,13 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.1.5] - 2026-12-15
+
+### Changed
+- Windows move like macOS: they grow in and shrink out, and minimise into their dock icon as a
+  genie (KWin's Magic Lamp instead of Squash). `--uninstall` puts the old effects back.
+- The splash shows the launcher's icon, Yaru's app grid, instead of the old 2x2 mark.
+
 ## [2.1.4] - 2026-12-15
 
 ### Changed

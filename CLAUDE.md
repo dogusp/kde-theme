@@ -217,6 +217,11 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   The lock and login screens follow the time format, so only `LC_TIME` is set to `en_GB.UTF-8` in
   `plasma-localerc` (language, numbers and money untouched); takes effect at the next login.
 - **Motion: Plasma's defaults** (2026-12-11), only slightly quicker (`AnimationDurationFactor 0.8`).
+  **Windows move like macOS** (2026-12-15, the user asked): they grow in and shrink out (KWin's
+  Scale) and minimise into their dock icon as a genie (KWin's Magic Lamp instead of Squash); Glide
+  off. All KWin's own effects, set in `c_settings`.
+- **Splash: the launcher's icon** (2026-12-15, the user agreed): Yaru's app grid in the text colour
+  on the panel colour, the progress line under it; it had kept the duotone 2x2 mark of the old icons.
 - **Selection: a dark tint of the accent** (2026-12-11 the dark blue tint; since 2026-12-14 the
   chosen accent's), not the full accent, not grey.
 - **Sounds: Plasma's own** (2026-12-11). The theme ships no sound theme.

@@ -808,6 +808,13 @@ c_settings() {
     setcfg klaunchrc FeedbackStyle TaskbarButton "false" "true"
     setcfg kwinrc Plugins blurEnabled "true"
     setcfg kwinrc Plugins contrastEnabled "true"
+    # windows move like macOS (2026-12-15, the user asked): they grow in and shrink out (Scale,
+    # Plasma's default, set in case it was changed) and minimise into their dock icon as a genie
+    # (Magic Lamp, KWin's own) instead of Squash
+    setcfg kwinrc Plugins scaleEnabled "true" "true"
+    setcfg kwinrc Plugins glideEnabled "false" "false"
+    setcfg kwinrc Plugins magiclampEnabled "true" "false"
+    setcfg kwinrc Plugins squashEnabled "false" "true"
     setcfg kwinrc Effect-blur BlurStrength "10"
     setcfg kwinrc Effect-blur NoiseStrength "2"
     # The launcher sits in the top-left corner, so that corner must not also open Overview:

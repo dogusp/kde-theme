@@ -1,5 +1,5 @@
 /*
-    my-kde splash: the launcher mark on the panel colour, and a thin line that fills as the session
+    my-kde splash: the launcher's icon on the panel colour, and a thin line that fills as the session
     starts. No spinner: the line is the progress, nothing moves for attention.
 */
 
@@ -13,9 +13,7 @@ Rectangle {
     // set by ksplashqml: 1 (shown) ... 6 (desktop ready); the session ends the splash itself
     property int stage
 
-    readonly property real markSize: Kirigami.Units.gridUnit * 6
-    readonly property real s: markSize / 24          // the mark is drawn on the icon's 24px grid
-    readonly property real stroke: 1.0               // lighter than the icon's 1.75: it is drawn large
+    readonly property real markSize: Kirigami.Units.gridUnit * 4
 
     onStageChanged: {
         if (stage == 2) {
@@ -28,38 +26,17 @@ Rectangle {
         anchors.fill: parent
         opacity: 0
 
-        // the launcher icon's 2x2 mark: four outlined squares, the diagonal pair tinted
-        Item {
+        // the launcher's own icon, Yaru's app grid (2026-12-15: it was the old duotone 2x2 mark,
+        // left behind when the icons became Yaru's), in the text colour like on the bar
+        Kirigami.Icon {
             id: mark
             width: root.markSize
             height: root.markSize
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -root.markSize / 4
-
-            Repeater {
-                model: [[4, 4, true], [13.5, 4, false], [4, 13.5, false], [13.5, 13.5, true]]
-                Rectangle {
-                    // centred on the icon's path like an SVG stroke (a QML border is drawn inside)
-                    x: (modelData[0] - root.stroke / 2) * root.s
-                    y: (modelData[1] - root.stroke / 2) * root.s
-                    width: (6.5 + root.stroke) * root.s
-                    height: (6.5 + root.stroke) * root.s
-                    radius: (0.5 + root.stroke / 2) * root.s
-                    color: "transparent"
-                    border.color: "{{fg}}"
-                    border.width: Math.max(1, Math.round(root.stroke * root.s))
-                    antialiasing: true
-
-                    Rectangle {                     // duotone fill, under the outline
-                        anchors.fill: parent
-                        z: -1
-                        visible: modelData[2]
-                        radius: parent.radius
-                        color: "{{accent}}"
-                        opacity: 0.30
-                    }
-                }
-            }
+            source: "view-app-grid-symbolic"
+            isMask: true
+            color: "{{fg}}"
         }
 
         // progress: a 2px line under the mark, accent over a quiet track

@@ -164,6 +164,8 @@ section 8.
 | Window frame | Aurorae SVG (`decoration_svg`) | Yaru's window glyphs (`src/yaru/glyphs.json`) in the one hover (close alike), centred title, 4 px frame for round bottom corners |
 | Terminal | Konsole scheme + tab CSS | hover from `state.hover`, the open tab in the `selection` tint |
 | Alt+Tab | `src/switcher` QML | same hover and selection as the launcher |
+| Splash | `src/look-and-feel/contents/splash/Splash.qml` | the launcher's icon (Yaru's `view-app-grid-symbolic`, a mask in `fg`) on `bg0`, a 2 px progress line in the accent; no spinner |
+| Window motion | KWin's own effects (`c_settings`) | macOS-like: Scale opens and closes, Magic Lamp minimises into the dock icon (2026-12-15) |
 | Editors | Kate theme, VS Code extension | token colours shared |
 | Icons | Ubuntu's Yaru 26.04 (`src/yaru/`, the package as Ubuntu ships it) | nothing drawn by us. Each variant's icon theme is an `index.theme`: `my-kde-symbolic` (made at install by `yaru.py`: Yaru's monochrome icons with `ColorScheme-Text`, so they take the text colour as GTK gives them on Ubuntu, also under the plain names KDE apps ask for and a short map of KDE-only names), the accent's Yaru themes (Yaru-blue-dark, Yaru-blue, Yaru-dark, Yaru), then Breeze and hicolor for names Yaru has nothing for. KDE looks a name up theme by theme and shortens a missing one inside each, so a short name in the layer could answer for a longer one in Yaru; `yaru.py` leaves such names out. Apps Yaru does not draw keep their own logo (hicolor) |
 
