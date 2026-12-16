@@ -229,18 +229,21 @@ def color_scheme(p):
         ]),
         ("Colors:Button", group(c["bg3"], c["bg2"])),
         ("Colors:Complementary", complementary),
-        ("Colors:Header", group(c["bg1"], c["bg0"])),
-        ("Colors:Header][Inactive", group(c["bg1"], c["bg0"], fg=c["muted"], inactive=c["faint"])),
+        # the header (title bar, toolbars, sidebar headings) a step lighter than the window, as
+        # Breeze does it (2026-12-16, the user: a maximised window's top could not be told from the
+        # bar and the dock, which are bg0, a tone under the window); the window, view and panels stay
+        ("Colors:Header", group(c["header"], c["bg1"])),
+        ("Colors:Header][Inactive", group(c["header"], c["bg1"], fg=c["muted"], inactive=c["faint"])),
         ("Colors:Selection", selection),
         ("Colors:Selection][Inactive", group(c["selection_inactive"], c["bg3"], fg=c["fg"], inactive=c["muted"])),
         ("Colors:Tooltip", group(c["bg1"], c["bg2"])),
         ("Colors:View", group(c["bg2"], mix(c["bg2"], c["bg3"], 0.5))),
         ("Colors:Window", group(c["bg1"], c["bg2"])),
         ("WM", [
-            ("activeBackground", csv(c["bg1"])),
+            ("activeBackground", csv(c["header"])),
             ("activeBlend", csv(c["fg"])),
             ("activeForeground", csv(c["fg"])),
-            ("inactiveBackground", csv(c["bg1"])),
+            ("inactiveBackground", csv(c["header"])),
             ("inactiveBlend", csv(c["muted"])),
             ("inactiveForeground", csv(c["muted"])),
         ]),
@@ -416,7 +419,7 @@ def build_kate(p):
         "SavedLines": c["positive"],
         "SearchHighlight": mix(c["accent"], c["editor"], 0.55),
         "TextSelection": c["selection"],
-        "Separator": c["border"],
+        "Separator": c["editor"],          # the line beside the line numbers: none (2026-12-16, the user)
         "SpellChecking": c["negative"],
         "TabMarker": c["border"],
         "TemplateBackground": c["bg2"],
@@ -655,12 +658,17 @@ def tabbar_svg(r, press):
     the margins are the tab button's padding (TabButton.qml), tall enough to hold the inset.
     """
     I, E = 4, 4
-    fill = 'class="ColorScheme-Text" fill="currentColor" fill-opacity="%.2f"' % press
+    lit = 'class="ColorScheme-Text" fill="currentColor" fill-opacity="%.2f"' % press
     h = r + I                                   # corner and edge pieces: inset band, then the curve
     parts = []
+    clear = 'fill="#000" fill-opacity="0"'
     for pi, prefix in enumerate(("north", "south", "west", "east")):
         oy = pi * (2 * h + E + 16)
         pid = prefix + "-active-tab"
+        # on a vertical panel (the dock) the marker spanned the dock's whole width round an open
+        # widget's icon; it draws nothing there and our dock widgets ring only their icon
+        # (2026-12-16, the user: "only the icon should be selected")
+        fill = clear if prefix in ("west", "east") else lit
         cells = {"topleft": (0, oy, r, h), "top": (r + 2, oy, E, h), "topright": (r + E + 4, oy, r, h),
                  "left": (0, oy + h + 2, r, E), "center": (r + 2, oy + h + 2, E, E), "right": (r + E + 4, oy + h + 2, r, E),
                  "bottomleft": (0, oy + h + E + 4, r, h), "bottom": (r + 2, oy + h + E + 4, E, h),
@@ -677,6 +685,23 @@ def tabbar_svg(r, press):
         parts += _hints(pid, "margin", oy, (("top", 1, I + 3), ("left", 10, 1), ("right", 10, 1), ("bottom", 1, I + 3)))
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="340" height="%d">\n%s\n%s\n</svg>\n'
             % (4 * (2 * h + E + 16), STYLESHEET % _SHEET, "\n".join(parts)))
+
+
+def line_svg(panel):
+    """widgets/line: Plasma's 1 px line. It stands between a panel and the popup it opened
+    (CompactApplet.qml, "a line between the applet dialog and the panel") and between groups in a
+    few lists (KRunner's sections, the tray's expandable rows, list section headers).
+
+    In the panel colour (2026-12-16, the user: a light line at the dock's edge beside every popup
+    and under the bar beside the calendar, "weren't we removing these everywhere"). Without this
+    file Plasma fell back to Breeze's line in the frame colour. Beside a panel it is the panel's own
+    tone, so it reads as the panel's edge and the step in tone alone parts the two, as it does for
+    windows; inside a list it is a quiet groove a step darker than the popup.
+    """
+    rect = '<rect x="%d" y="0" width="1" height="1" fill="%s"/>'
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="3" height="1">\n'
+            '<g id="vertical-line">%s</g>\n<g id="horizontal-line">%s</g>\n</svg>\n'
+            % (rect % (0, panel), rect % (2, panel)))
 
 
 def _track_parts(rest, filled):
@@ -726,12 +751,11 @@ def switch_svg(c, focus):
     W, H, D = 32, 18, 6                     # pill, knob radius
     r = H / 2
     parts = []
-    for row, (prefix, fill, edge) in enumerate((("inactive", c["bg3"], c["border_strong"]),
-                                                ("active", c["control_fill"], c["control_fill"]))):
+    # no edge line (2026-12-16, the user: "no lines anywhere"): the off pill is a fill of its own,
+    # in the tone its edge had
+    for row, (prefix, fill) in enumerate((("inactive", mix(c["border"], c["border_strong"], 0.5)), ("active", c["control_fill"]))):
         y = row * 30
-        pill = ('<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="%s"/>'
-                '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="none" stroke="%s" stroke-width="1"/>'
-                % (0, y, W, H, r, fill, 0.5, y + 0.5, W - 1, H - 1, r - 0.5, edge))
+        pill = '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="%s"/>' % (0, y, W, H, r, fill)
         parts.append('<g id="%s-center">%s%s</g>' % (prefix, _pin(0, y, W, H), pill))
     parts.append('<rect id="hint-bar-size" x="0" y="60" width="%d" height="%d" fill="#000" fill-opacity="0"/>' % (W, H))
     knobs = {"handle": '<circle cx="%%g" cy="%%g" r="%g" fill="%s"/>' % (D, c["fg_soft"]),
@@ -843,8 +867,9 @@ def radiobutton_svg(c, focus):
         cx = x + size / 2
         items.append('<g id="%s">%s%s</g>' % (name, _pin(x, 0, size, size), body.replace("CX", "%g" % cx).replace("CY", "%g" % (size / 2))))
         x += size + 4
-    add("normal", S, '<circle cx="CX" cy="CY" r="7.5" fill="%s" stroke="%s" stroke-width="1"/>' % (c["bg0"], c["border_strong"]))
-    add("hover", S, '<circle cx="CX" cy="CY" r="7.5" fill="none" stroke="%s" stroke-width="1"/>' % mix(c["border_strong"], c["fg"], 0.3))
+    # a filled well, no edge line (2026-12-16, the user: "no lines anywhere"); lighter under the pointer
+    add("normal", S, '<circle cx="CX" cy="CY" r="8" fill="%s"/>' % mix(c["border"], c["border_strong"], 0.5))
+    add("hover", S, '<circle cx="CX" cy="CY" r="8" fill="%s"/>' % c["border_strong"])
     add("checked", S, '<circle cx="CX" cy="CY" r="8" fill="%s"/>' % c["control_fill"])
     add("symbol", S, '<circle cx="CX" cy="CY" r="3" fill="%s"/>' % c["fg"])
     add("focus", F, '<circle cx="CX" cy="CY" r="9.75" fill="none" stroke="%s" stroke-opacity="%g" stroke-width="1.5"/>' % (c["accent"], focus))
@@ -861,13 +886,14 @@ def slider_svg():
     """
     parts = _track_parts("groove", "groove-highlight")
     D = 20                                  # handle diameter
-    handle = ('<circle cx="%%g" cy="%%g" r="%g" class="ColorScheme-ButtonBackground" fill="currentColor"/>'
-              '<circle cx="%%g" cy="%%g" r="%g" class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-opacity="0.30" stroke-width="1"/>'
-              % (D / 2 - 1, D / 2 - 1.5))
+    # the handle in the text's soft tone, no edge line (2026-12-16, the user: "no lines anywhere");
+    # under the pointer it lightens, and only keyboard focus keeps the accent ring
+    handle = '<circle cx="%%g" cy="%%g" r="%g" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.78"/>' % (D / 2 - 1)
+    lift = '<circle cx="%%g" cy="%%g" r="%g" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.22"/>' % (D / 2 - 1)
     ring = '<circle cx="%%g" cy="%%g" r="%g" class="ColorScheme-ButtonFocus" fill="none" stroke="currentColor" stroke-width="1.5"/>' % (D / 2 - 1.75)
     shadow = '<circle cx="%%g" cy="%%g" r="%g" fill="#000" fill-opacity="0.35"/>' % (D / 2 - 0.5)
     for col, orient in enumerate(("horizontal", "vertical")):
-        for row, (kind, body) in enumerate((("handle", handle), ("hover", ring), ("focus", ring), ("shadow", shadow))):
+        for row, (kind, body) in enumerate((("handle", handle), ("hover", lift), ("focus", ring), ("shadow", shadow))):
             x, y = 60 + col * 30, row * 30
             c = (x + D / 2, y + D / 2)
             parts.append('<g id="%s-slider-%s">%s%s</g>' % (orient, kind, _pin(x, y, D, D), body % (c * body.count("cx="))))
@@ -1028,8 +1054,10 @@ def tasks_svg(r, hover):
                          if name in ("topleft", "topright", "bottomleft", "bottomright")
                          else '<rect x="%g" y="%g" width="%g" height="%g" %s/>' % (fx, fy, fw, fh, style))
             if line and name == "bottom":
-                # 2 px in the bottom inset, under the tile, 1 px clear of the task's edge
-                body += '<rect x="%g" y="%g" width="%g" height="2" rx="1" %s/>' % (x + E / 4, y + h - 2, E / 2, line)
+                # right under its own icon, touching the tile's edge (2026-12-16, the user: at the
+                # task's edge it stood nearer the next app than its own, and 2 px under the tile
+                # still read far, the tile's foot being as dark as the dock)
+                body += '<rect x="%g" y="%g" width="%g" height="2" rx="1" %s/>' % (x + E / 4, y + h - 6, E / 2, line)
             parts.append('<g id="%s%s">%s</g>' % (pid, name, body))
         # the same content margins in every state, so the icon does not move under the pointer:
         # inside the tile, with room round the icon
@@ -1085,11 +1113,14 @@ def build_plasma_style(p):
         # parts them instead). Until then it was the window colour with a hairline all round.
         ("widgets/panel-background.svg", rad["panel"], op["panel"], 0, (pm, pm, pm, pm), set(), 0,
          p["colors"]["bg0"]),
-        # popups, menus, tooltips and desktop widgets: no shadow either (2026-12-16, the user, after
-        # the windows lost theirs), only the hairline; 28, 18 and 20 px with opacity.shadow before
-        ("dialogs/background.svg", rad["popup"], op["popup"], 0.08, (12, 12, 12, 12), "all", 0, None),
-        ("widgets/tooltip.svg", rad["tooltip"], op["popup"], 0.08, (8, 10, 10, 8), "all", 0, None),
-        ("widgets/background.svg", rad["popup"], op["popup"], 0.08, (14, 14, 14, 14), "all", 0, None),
+        # popups, menus, tooltips and desktop widgets: no shadow (2026-12-16, the user, after the
+        # windows lost theirs; 28, 18 and 20 px with opacity.shadow before) and no edge line (the
+        # same day, the user: "no lines anywhere"; a 0.08 hairline before). The raised tone instead,
+        # as Union's menus, lighter than both the window and the view (bg2 matched Dolphin's file
+        # list, the user could not tell a menu from it), so a popup has an edge over either
+        ("dialogs/background.svg", rad["popup"], op["popup"], 0, (12, 12, 12, 12), "all", 0, p["colors"]["raised"]),
+        ("widgets/tooltip.svg", rad["tooltip"], op["popup"], 0, (8, 10, 10, 8), "all", 0, p["colors"]["raised"]),
+        ("widgets/background.svg", rad["popup"], op["popup"], 0, (14, 14, 14, 14), "all", 0, p["colors"]["raised"]),
     ]
     write(os.path.join(out, "widgets", "tabbar.svg"), tabbar_svg(rad["control"], p["state"]["press"]))
     write(os.path.join(out, "widgets", "slider.svg"), slider_svg())
@@ -1103,6 +1134,7 @@ def build_plasma_style(p):
     write(os.path.join(out, "widgets", "button.svg"),
           button_frames_svg(rad["control"], p["state"]["hover"], p["state"]["press"]))
     write(os.path.join(out, "widgets", "viewitem.svg"), viewitem_svg(rad["control"]))
+    write(os.path.join(out, "widgets", "line.svg"), line_svg(p["colors"]["bg0"]))
     write(os.path.join(out, "widgets", "tasks.svg"), tasks_svg(rad["control"], p["state"]["hover"]))
 
     for rel, r, alpha, border, margins, borders, shadow, fc in frames:
@@ -1169,22 +1201,37 @@ def build_wallpaper(p):
 
 
 # --------------------------------------------------------------------------
-# icons: Ubuntu's Yaru, nothing drawn by us. Each variant's theme is an index.theme only: the
-# symbolic layer (Yaru's monochrome icons in the text colour, made at install by src/yaru/yaru.py
+# icons: Ion, the theme's own set (src/ion, built by tools/ion.py into my-kde-ion and
+# my-kde-ion-light), first; then, for every name Ion does not draw yet, Ubuntu's Yaru. Each variant's
+# theme is an index.theme only: Ion in its material, the symbolic layer (Yaru's monochrome icons in the text colour, made at install by src/yaru/yaru.py
 # from Ubuntu's own package kept in src/yaru), then the variant's Yaru themes, then Breeze for the
 # KDE-only names Yaru has nothing for.
 
+_ION_BUILT = []
+
+
 def build_icons(p):
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import ion
+    if not _ION_BUILT:
+        ion.build(os.path.join(BUILD, "icons"))
+        _ION_BUILT.append(True)
     out = os.path.join(BUILD, "icons", p["name"])
     if os.path.isdir(out):
         shutil.rmtree(out)
     breeze = ["breeze-dark", "breeze"] if p["variant"] == "dark" else ["breeze"]
     write(os.path.join(out, "index.theme"), ini([("Icon Theme", [
         ("Name", p["display_name"]), ("Comment", p["description"]),
-        ("Inherits", ",".join(["my-kde-symbolic"] + p["yaru"] + breeze + ["hicolor"])),
-        ("Directories", "scalable/apps"), ("FollowsColorScheme", "true"), ("DesktopDefault", "48"), ("PanelDefault", "22"),
+        ("Inherits", ",".join(["my-kde-ion" if p["variant"] == "dark" else "my-kde-ion-light", "my-kde-symbolic"] + p["yaru"] + breeze + ["hicolor"])),
+        ("Directories", "symbolic/22,symbolic/22@2x,symbolic/22@3x,scalable/apps,symbolic"), ("FollowsColorScheme", "true"), ("DesktopDefault", "48"), ("PanelDefault", "22"),
     ]), ("scalable/apps", [("Size", "48"), ("MinSize", "8"), ("MaxSize", "512"), ("Type", "Scalable"),
-                           ("Context", "Applications")])]))
+                           ("Context", "Applications")]),
+        ("symbolic", [("Size", "16"), ("MinSize", "8"), ("MaxSize", "512"), ("Type", "Scalable"), ("Context", "Status")]),
+        ("symbolic/22", [("Size", "22"), ("Scale", "1"), ("MinSize", "22"), ("MaxSize", "22"), ("Type", "Scalable"), ("Context", "Status")]),
+        ("symbolic/22@2x", [("Size", "22"), ("Scale", "2"), ("MinSize", "22"), ("MaxSize", "22"), ("Type", "Scalable"), ("Context", "Status")]),
+        ("symbolic/22@3x", [("Size", "22"), ("Scale", "3"), ("MinSize", "22"), ("MaxSize", "22"), ("Type", "Scalable"), ("Context", "Status")])]))
+    # Ion's glyphs that carry the accent (Wi-Fi strength, Bluetooth on), with this variant's accent in
+    ion.build_accent(out, p["colors"]["accent"])
     # KIconTheme takes a theme with no directory on disk for an invalid one and never reads its
     # Inherits (every icon went blank): one empty folder keeps it valid
     os.makedirs(os.path.join(out, "scalable", "apps"), exist_ok=True)
@@ -1248,6 +1295,8 @@ def palette_js():
         lines.append("var %s = %s;" % (v, json.dumps(c, sort_keys=True)))
     lines.append("var state = %s;" % json.dumps({k: v for k, v in load_palette()["state"].items() if k != "comment"},
                                                   sort_keys=True))
+    lines.append("var radius = %s;" % json.dumps({k: v for k, v in load_palette()["radius"].items() if k != "comment"},
+                                                    sort_keys=True))
     lines += ["", "function c(name, background) {",
               "    return (background && background.hslLightness > 0.5 ? light : dark)[name];", "}", ""]
     return "\n".join(lines)
@@ -1443,20 +1492,28 @@ def decoration_svg(p):
     S = 4                       # length of the stretchable middle of each edge piece
     defs, parts = [], []
     # the shadow's darkest point, active and inactive; DECO["shadow"] scales both (0 = none)
-    variants = [("decoration", c["border_strong"], 0.8 * DECO["shadow"]),
-                ("decoration-inactive", c["border"], 0.45 * DECO["shadow"])]
+    # no outline either (2026-12-16, the user: the line round a window that is not maximised, on
+    # top of the "no shadows" decision): None draws none; bringing it back is these two colours
+    # (border_strong focused, border unfocused)
+    variants = [("decoration", None, 0.8 * DECO["shadow"]),
+                ("decoration-inactive", None, 0.45 * DECO["shadow"])]
+    # The title bar in the header tone (2026-12-16, the user: a maximised window's top could not be
+    # told from the bar and the dock). The top row of pieces holds the whole title bar (TB, the title
+    # height rounded up to the 4 px rule; the client covers the rest), so it can take its own colour
+    # while the centre, which Aurorae stretches over the side and bottom frame, keeps the window's.
+    TB = DECO["title"] + (-DECO["title"]) % 4
     # piece boxes in one shared coordinate system: the window body spans
     # x in [PL, PL + 2R + S], y in [PT, PT + 2R + 2*drop + S]
     bx0, by0 = PL, PT
     bx1 = PL + 2 * R + S
-    by1 = PT + 2 * R + 2 * drop + S
+    by1 = by0 + TB + S
     # the shadow rectangle is the body moved down by `drop`
     sx0, sy0, sx1, sy1 = bx0, by0 + drop, bx1, by1 + drop
     W = bx1 + PR
     H = by1 + PB
     # where each piece is cut: corners hold the whole rounded corner of body and shadow
     xs = [0, bx0 + R, bx1 - R, W]
-    ys = [0, sy0 + R, by1 - R, H]
+    ys = [0, by0 + TB, by1 - R, H]
     # the outer rows and columns are drawn at their own size; the middle ones are stretched anyway
     for edges in (xs, ys):
         if (edges[1] - edges[0]) % 4 or (edges[3] - edges[2]) % 4 or drop % 4 or R % 4 or PT % 4:
@@ -1538,20 +1595,22 @@ def decoration_svg(p):
                         sweep = 1 if (sxs * sys_) > 0 else 0   # convex: clockwise on screen when both signs agree
                         ey = y1 if row == 0 else y0            # where the straight part ends
                         el.append('<path fill="%s" d="M%g %gL%g %gA%g %g 0 0 %d %g %gL%g %gZ"/>'
-                                  % (c["bg1"], ox, ey, ox, cy, R, R, sweep, cx, oyy, cx, ey))
+                                  % (c["header"] if row == 0 else c["bg1"], ox, ey, ox, cy, R, R, sweep, cx, oyy, cx, ey))
                         ri = R - 1
                         ix, iy = cx + sxs * ri, cy + sys_ * ri
-                        el.append('<path fill="%s" d="M%g %gL%g %gA%g %g 0 0 %d %g %gL%g %gA%g %g 0 0 %d %g %gL%g %gZ"/>'
-                                  % (outline, ox, ey, ox, cy, R, R, sweep, cx, oyy, cx, iy, ri, ri, 1 - sweep, ix, cy, ix, ey))
+                        if outline:
+                            el.append('<path fill="%s" d="M%g %gL%g %gA%g %g 0 0 %d %g %gL%g %gA%g %g 0 0 %d %g %gL%g %gZ"/>'
+                                      % (outline, ox, ey, ox, cy, R, R, sweep, cx, oyy, cx, iy, ri, ri, 1 - sweep, ix, cy, ix, ey))
                     else:
-                        el.append('<rect x="%g" y="%g" width="%g" height="%g" fill="%s"/>' % (bxa, bya, bxb - bxa, byb - bya, c["bg1"]))
-                        if row == 0:
+                        el.append('<rect x="%g" y="%g" width="%g" height="%g" fill="%s"/>'
+                                  % (bxa, bya, bxb - bxa, byb - bya, c["header"] if row == 0 else c["bg1"]))
+                        if outline and row == 0:
                             el.append('<rect x="%g" y="%g" width="%g" height="1" fill="%s"/>' % (bxa, by0, bxb - bxa, outline))
-                        if row == 2:
+                        if outline and row == 2:
                             el.append('<rect x="%g" y="%g" width="%g" height="1" fill="%s"/>' % (bxa, by1 - 1, bxb - bxa, outline))
-                        if col == 0:
+                        if outline and col == 0:
                             el.append('<rect x="%g" y="%g" width="1" height="%g" fill="%s"/>' % (bx0, bya, byb - bya, outline))
-                        if col == 2:
+                        if outline and col == 2:
                             el.append('<rect x="%g" y="%g" width="1" height="%g" fill="%s"/>' % (bx1 - 1, bya, byb - bya, outline))
                 parts.append('<g id="%s-%s" transform="translate(%d %d)"><rect x="%d" y="%d" width="%d" height="%d" fill="none"/>%s</g>'
                              % (prefix, names[row][col], dx, dy, x0, y0, x1 - x0, y1 - y0, "".join(el)))
@@ -1561,7 +1620,7 @@ def decoration_svg(p):
         for row in range(3):
             for col in range(3):
                 parts.append('<g id="%s-%s"><rect x="%d" y="%d" width="4" height="4" fill="%s"/></g>'
-                             % (prefix, names[row][col], col * 6, oy + row * 6, c["bg1"]))
+                             % (prefix, names[row][col], col * 6, oy + row * 6, c["header"]))
     total_h = 2 * (H + 3 * gap + 10) + 80
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">\n<defs>%s</defs>\n%s\n</svg>\n'
            % (W + 3 * gap, total_h, "".join(defs), "\n".join(parts)))
@@ -1837,6 +1896,22 @@ def vscode_theme(p):
         "variable": c["fg"], "parameter": c["fg"], "property": c["fg"], "keyword": a[5],
         "variable.readonly": a[3], "*.deprecated": {"strikethrough": True},
     }
+    # No lines anywhere (2026-12-16, the user): every frame and separator is clear. Kept: what marks a
+    # state or a place rather than an edge (focus, the active tab and panel title, input options,
+    # validation, the sash while dragged, peek view) and the editor's own guides and rulers.
+    keep = ("focusBorder", "activeBorder", "inputOption", "inputValidation", "sash.hoverBorder",
+            "peekView", "contrastActiveBorder", "IndentGuide", "Ruler", "Whitespace", "BracketMatch",
+            "tab.activeBorder", "tab.unfocusedActiveBorder")
+    for k in list(colors):
+        low = k.lower()
+        if ("border" in low or "separator" in low) and not any(x.lower() in low for x in keep):
+            colors[k] = clear
+    for k in ("editorWidget.background", "editorSuggestWidget.background", "editorHoverWidget.background",
+              "menu.background", "quickInput.background", "quickInputTitle.background",
+              "notifications.background", "notificationCenterHeader.background", "breadcrumbPicker.background",
+              "debugToolBar.background"):
+        if k in colors:
+            colors[k] = c["raised"]             # the raised tone, as the theme's menus
     return {
         "$schema": "vscode://schemas/color-theme",
         "name": p["display_name"],
@@ -2154,6 +2229,13 @@ def jetbrains_theme(p):
         "got-it-text-step": c["muted"], "got-it-shortcut-bg": soft(c["accent"], 0.78),
         "got-it-contrast-button-bg": c["control_fill"],
     }
+    # No lines anywhere (2026-12-16, the user): the islands' frames, the window's and the controls'
+    # edges take the colour they stand on (the island's, the window's, the control's own fill), so
+    # they draw nothing; the accent and status edges (focus, errors, warnings) stay
+    for k in list(colors):
+        if "border" in k and not k.startswith("accent-") and "error" not in k and "warning" not in k:
+            bg = k.replace("-border-inline", "-bg").replace("-border", "-bg")
+            colors[k] = colors.get(bg) or (c["bg3"] if k.startswith("control") else c["bg1"])
     r = p["radius"]
     return {
         "name": p["display_name"],

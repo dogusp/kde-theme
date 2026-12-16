@@ -2,7 +2,7 @@
   "name": "my-kde",
   "display_name": "My KDE",
   "description": "Cool graphite with Ubuntu's icons, font and accent colours. Built for long days.",
-  "version": "2.1.15",
+  "version": "2.2.0",
   "author": "Dogus Peynirci",
   "license": "GPL-3.0-or-later",
 
@@ -37,6 +37,8 @@
     "bg1": "#14171c",
     "bg2": "#1a1e24",
     "bg3": "#232830",
+    "raised": "#272c35",
+    "header": "#1f232a",
     "border": "#2c323b",
     "border_strong": "#4a5361",
     "fg": "#e6e9ef",
@@ -67,6 +69,8 @@
         "bg1": "#e1e4ea",
         "bg2": "#e9ecf0",
         "bg3": "#d3d8df",
+        "raised": "#f3f5f8",
+        "header": "#eceef2",
         "border": "#c5ccd6",
         "border_strong": "#a3adba",
         "fg": "#232831",
@@ -140,6 +144,54 @@
     "dock_height": 52
   },
 
+  "icons": {
+    "comment": "Ion, the theme's own icon set (2026-12-16, the user: our own icons, end to end, every app in one frame, only its inside changes). src/ion draws every icon from these tokens. graphite: the app frame and its parts in the dark variant; porcelain: the same in the light one. ions: the one lit part of an icon, by name; they are the terminal's colours. white and black only mix light and shade.",
+    "white": "#ffffff", "black": "#000000",
+    "ions": {"blue": "#4c9aff", "green": "#3fcf8e", "violet": "#c58cff", "cyan": "#45d0e0", "red": "#ff6b6b", "amber": "#f2b84b"},
+    "graphite": {
+      "frame_top": "#2b3139", "frame_bottom": "#14171c", "frame_glow": "#66707e", "frame_line": "#040506",
+      "ink": "#0b0d10", "well_line": "#39404a", "silver_top": "#f6f8fa", "silver_bottom": "#a7afbc",
+      "paper_top": "#f4f6f8", "paper_bottom": "#d0d6de", "paper_edge": "#aeb6c2", "key_top": "#5a626f", "key_bottom": "#3a414b",
+      "screen_top": "#12151a", "screen_bottom": "#07080a", "screen_line": "#3f4651", "stone": "#8f98a6", "fold": "#aab2be",
+      "text_line": "#9aa2ae", "muted_ink": "#7d8594", "metal_top": "#d5dae2", "metal_bottom": "#828b99", "rib": "#5f6774",
+      "knob_dot": "#8a93a2", "night": "#0b1117", "dusk": "#14202a"
+    },
+    "porcelain": {
+      "frame_top": "#f7f8fa", "frame_bottom": "#d6dbe2", "frame_glow": "#ffffff", "frame_line": "#8c95a3",
+      "ink": "#2a2f37", "well_line": "#b8bfca", "silver_top": "#8e97a5", "silver_bottom": "#5b6371",
+      "paper_top": "#ffffff", "paper_bottom": "#dfe3e9", "paper_edge": "#aeb6c2", "key_top": "#5a626f", "key_bottom": "#3a414b",
+      "screen_top": "#12151a", "screen_bottom": "#07080a", "screen_line": "#2a2f37", "stone": "#aab2be", "fold": "#aab2be",
+      "text_line": "#9aa2ae", "muted_ink": "#7d8594", "metal_top": "#a9b1bd", "metal_bottom": "#6d7583", "rib": "#5f6774",
+      "knob_dot": "#8a93a2", "night": "#0b1117", "dusk": "#14202a"
+    },
+    "brands": {
+      "comment": "The makers' own colours for the apps Ion redraws (src/ion/apps_third_*.py): the only colours in Ion that are not the theme's. A brand colour stands in for the ion: it is the icon's lit part. A list is a gradient, in order.",
+      "firefox_yellow": "#ffbd4f", "firefox_orange": "#ff7139", "firefox_red": "#f5355d", "firefox_globe": "#7542e5",
+      "chrome_red": "#ea4335", "chrome_yellow": "#fbbc04", "chrome_green": "#34a853", "chrome_blue": "#1a73e8",
+      "chromium_1": "#5a9cf8", "chromium_2": "#2f6fdc", "chromium_3": "#8cbcff", "chromium_core": "#1c5cc8",
+      "brave": "#fb542b", "vivaldi": "#ef3939", "thunderbird": "#1f7ef0", "edge_blue": "#1f8ad8",
+      "edge_green": "#3bc26f", "lo_impress": "#e5662c", "lo_green": "#2fa84f", "vscode": "#1f8ad2",
+      "vscode_insiders": "#1fb894", "vscodium": "#3c7fe0", "jb_pycharm": ["#21d789", "#fcf84a"],
+      "jb_rustrover": ["#ffb000", "#f2552c", "#e3347e"], "jb_idea": ["#087cfa", "#fe315d", "#f97a12"],
+      "jb_goland": ["#0d7bf7", "#7b5cf7", "#3bea62"], "jb_webstorm": ["#07c3f2", "#087cfa", "#fcf84a"],
+      "jb_clion": ["#21d789", "#009ae5", "#ed358c"], "jb_datagrip": ["#22d88f", "#9775f8", "#ff59e6"],
+      "jb_rider": ["#dd1265", "#f97a12", "#fcf84a"], "jb_toolbox": ["#ff8100", "#ff318c", "#af1df5"],
+      "sublime": "#ff9a1a", "docker": "#1d63ed", "podman": "#892ca0", "lens": "#3d90ce", "postman": "#ff6c37",
+      "dbeaver": "#8b5a3c", "github": "#8250df", "discord": "#5865f2", "slack_blue": "#36c5f0",
+      "slack_green": "#2eb67d", "slack_yellow": "#ecb22e", "slack_red": "#e01e5a", "telegram": "#2aabee",
+      "signal": "#3a76f0", "element": "#0dbd8b", "zoom": "#0b5cff", "teams": "#5b5fc7", "whatsapp": "#25d366",
+      "obsidian": "#7c3aed", "bitwarden": "#175ddc", "keepassxc": "#6cac4d", "onepassword": "#1a8cff",
+      "vlc": "#ff8800", "mpv": "#7d3c98", "spotify": "#1ed760", "steam": "#1a9fff", "steam_deep": "#16283c",
+      "blender_orange": "#f5792a", "blender_blue": "#265787", "audacity": "#ff7a1a", "audacity_blue": "#2b55d6",
+      "wine": "#a3123a", "bottles": "#3584e4", "gimp": "#7d6d5c", "gimp_brush": "#e8a33c", "qbittorrent": "#2f6db5"
+    },
+    "panel_glyph": 16,
+    "panel_glyph_comment": "The size a symbolic glyph is drawn at in the 22 px slot the bar's tray and applets ask for (2026-12-16, the user found them large at the full 22); elsewhere a glyph fills its whole box.",
+    "symbolic": {
+      "comment": "Default colours in a symbolic icon's style sheet; KDE replaces them with the colour scheme's when it draws (ColorScheme-Text, -Highlight, -PositiveText, -NeutralText, -NegativeText, -Background), so one file serves both variants and a selected row.",
+      "text": "#e6e9ef", "highlight": "#4c9aff", "positive": "#36c888", "neutral": "#feca6e", "negative": "#f15e5f", "background": "#0d0f12"
+    }
+  },
   "wallpaper": {
     "comment": "Obsidian: a near-black ground with two faint graphite glows, top left and bottom right, no colour, so it sits under every accent; one image for both variants and the lock screen. Coordinates on a 3840x2160 frame; tools/render-wallpaper.sh turns it into src/wallpaper/obsidian.jpg.",
     "ground": "#0a0b0d",

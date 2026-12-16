@@ -376,7 +376,7 @@ if(n&&n.type==="org.mykde.separator"){n.remove();o.push("removed:"+p.id);}else o
 }
 
 c_decoration() {
-    # Our own Aurorae (SVG) decoration, generated from the palette: square window, 1 px outline,
+    # Our own Aurorae (SVG) decoration, generated from the palette: square window, no outline, no frame,
     # no shadow (2026-12-16), Yaru's glyph buttons. Aurorae ships with Plasma (Fedora: package aurorae).
     local v
     for v in "${PKGS[@]}"; do install_tree "$BUILD/aurorae/$v" "$DATA/aurorae/themes/$v"; done
@@ -385,7 +385,10 @@ c_decoration() {
     setcfg kwinrc org.kde.kdecoration2 theme "__aurorae__svg__$PKG" Breeze
     setcfg kwinrc org.kde.kdecoration2 ButtonsOnLeft ""
     setcfg kwinrc org.kde.kdecoration2 ButtonsOnRight "IAX"
-    setcfg kwinrc org.kde.kdecoration2 BorderSize "Normal"
+    # no side or bottom frame (2026-12-16, the user: beside the lighter toolbar the window-coloured
+    # side frame left a step under the title bar); KWin keeps invisible resize borders outside the
+    # window when the size is None
+    setcfg kwinrc org.kde.kdecoration2 BorderSize "None"
     setcfg kwinrc org.kde.kdecoration2 BorderSizeAuto "false"
     if (( CHANGED )); then
         # KWin keeps rendered SVG pieces in memory and in ~/.cache/ksvg-elements: drop the file
@@ -502,19 +505,18 @@ c_icons() {
     if (( DRY_RUN )); then
         printf '%s      would unpack: %s%s\n' "$C_DIM" "${deb##*/}" "$C_OFF" >&2
         for v in "${PKGS[@]}"; do install_tree "$BUILD/icons/$v" "$DATA/icons/$v"; done
+        for t in my-kde-ion my-kde-ion-light; do install_tree "$BUILD/icons/$t" "$DATA/icons/$t"; done
     else
+        # Ion, our own icons: every variant's theme looks there first
+        for t in my-kde-ion my-kde-ion-light; do install_tree "$BUILD/icons/$t" "$DATA/icons/$t"; done
         yaru="$(python3 "$BUILD/icons/yaru.py" unpack "$deb" "$CACHE/$NAME")" || die "could not unpack ${deb##*/}"
         for t in "$yaru"/Yaru*; do install_tree "$t" "$DATA/icons/${t##*/}"; done
         local layer; layer="$(mktemp -d)"
         python3 "$BUILD/icons/yaru.py" layer "$yaru" "$layer/my-kde-symbolic" >/dev/null || die "yaru.py layer failed"
         install_tree "$layer/my-kde-symbolic" "$DATA/icons/my-kde-symbolic"
-        # each variant's theme: Ubuntu's drawing for KDE's own apps (Files for Dolphin, Settings),
-        # from that variant's Yaru, so it is in its accent
-        for v in "${PKGS[@]}"; do
-            cp -r "$BUILD/icons/$v" "$layer/$v"
-            python3 "$BUILD/icons/yaru.py" apps "$yaru" "$layer/$v" >/dev/null || die "yaru.py apps failed for $v"
-            install_tree "$layer/$v" "$DATA/icons/$v"
-        done
+        # each variant's theme is its index.theme alone: Ion draws KDE's own apps (it used to take
+        # Ubuntu's Files and Settings here, which would win over Ion)
+        for v in "${PKGS[@]}"; do install_tree "$BUILD/icons/$v" "$DATA/icons/$v"; done
         rm -rf "$layer"
     fi
     (( APPLY )) || return 0
@@ -807,6 +809,7 @@ c_follow() {
     # a Dock edition chosen in System Settings adds the dock, a plain one removes it
     cp "$BUILD/dock/add.js" "$stage/follow/dock-add.js"
     cp "$BUILD/dock/remove.js" "$stage/follow/dock-remove.js"
+    cp "$BUILD/dock/order.sh" "$stage/follow/dock-order.sh"
     install_tree "$stage/follow" "$DATA/$NAME/follow"
     rm -rf "$stage"
     install_tree "$BUILD/follow/my-kde-follow.path" "$UNITS/my-kde-follow.path"
@@ -887,6 +890,9 @@ apply_dock() {
     if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<$1 the my-kde dock>"; return 0; fi
     out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat "$js")" 2>&1)" \
         || die "Plasma refused the dock script: $out"
+    # the launcher moves between the bar and the dock's top: the order is written with the shell
+    # stopped (src/dock/order.sh; nothing happens when no panel asks)
+    bash "$BUILD/dock/order.sh" || warn "could not put the launcher in its place; ./install.sh --dock again"
     case "$out" in
         added*)   ok "the dock is at the left; right-click it, Show Panel Configuration, for its size and hiding" ;;
         present*) step "the dock is already there" ;;

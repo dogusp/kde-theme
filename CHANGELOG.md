@@ -6,6 +6,37 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-16
+
+### Added
+- Ion, the theme's own icon set, in both variants: 218 app icons in one frame (KDE's apps, System
+  Settings' pages, the launcher's categories and popular apps), 353 symbols answering for over a
+  thousand names (the tray, toolbars, status), and 117 folder, drive and file type drawings for
+  some 1,200 names. Drawn in code from the palette (`src/ion/`, `tools/ion.py`, checked by
+  `tools/check.py`); Yaru stays underneath for names not drawn yet. The tray draws its glyphs at
+  16 px in its 22 px slot.
+- The launcher stands at the top of the dock, like Ubuntu's, in an Ion icon of its own; the desktop
+  dots move to the bar's far left. Existing docks are rearranged once (`src/dock/order.sh`).
+
+### Changed
+- Windows that are not maximised draw no outline (KWin's frame and GTK's client-side windows), on
+  top of having no shadow.
+- A panel's popup no longer shows a light line on the side it shares with the panel: Plasma's
+  separator there (`widgets/line`) fell back to Breeze's; ours is the panel colour.
+- The title bar and toolbars are a step lighter than the window (KDE's header colour, also GTK's
+  header bars), so a maximised window's top stands apart from the bar and the dock.
+- Windows have no side or bottom frame (KWin's border size None): the lighter title bar and toolbar
+  meet the window's edge without a step. Windows still resize from their edges.
+- No lines anywhere: popups, menus, tooltips, dialogs, tab frames, list headers, separators, split
+  buttons, chips, messages, the launcher's footer, Kate's gutter and VS Code's and JetBrains'
+  panels draw no edge. Menus, popups and tooltips take a new raised tone, lighter than the window
+  and the file views, instead; check boxes, radios and switches are filled wells. The focus ring stays.
+- The launcher's pinned apps have room between their rows.
+- An open widget in the dock (the launcher, Downloads, the trash) is marked by a rounded square just
+  round its icon, not by Plasma's box across the dock's width.
+- The open app's line in the dock sits right under its own icon, and the app icons' frame shows its
+  foot in the dark variant.
+
 ## [2.1.15] - 2026-12-16
 
 ### Changed

@@ -1,0 +1,3179 @@
+{
+ "app-grid": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "9c7fe68fca514a22"
+ },
+ "archive-extract": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "03c362a11ee587d8"
+ },
+ "archive-insert": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "d76f86e96bd8b6dd"
+ },
+ "archive-remove": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "1126350bb4408f3a"
+ },
+ "arrow-down": {
+  "box": [
+   0.0,
+   4.0,
+   16.0,
+   8.0
+  ],
+  "digest": "c24de46feebdceb4"
+ },
+ "arrow-down-double": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "3cc26648d4a5e673"
+ },
+ "arrow-left": {
+  "box": [
+   4.0,
+   0.0,
+   8.0,
+   16.0
+  ],
+  "digest": "1e2c31c93b78262a"
+ },
+ "arrow-left-double": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "3da32747b99f13c5"
+ },
+ "arrow-right": {
+  "box": [
+   4.0,
+   0.0,
+   8.0,
+   16.0
+  ],
+  "digest": "13a4558d5d992967"
+ },
+ "arrow-right-double": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "f39fecef41335e62"
+ },
+ "arrow-up": {
+  "box": [
+   0.0,
+   4.0,
+   16.0,
+   8.0
+  ],
+  "digest": "cdc86c7325d3ffeb"
+ },
+ "arrow-up-double": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "853eb36033e3cc17"
+ },
+ "audio-headphones": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "571eca9641169aa1"
+ },
+ "audio-headset": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "883fafcf41637608"
+ },
+ "audio-volume-high": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "c0cfb348c30d83da"
+ },
+ "audio-volume-high-danger": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "51c1d84bbbdd1d27"
+ },
+ "audio-volume-high-warning": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "6bb02f6d51bbbba2"
+ },
+ "audio-volume-low": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "b568f42be9d3aa6a"
+ },
+ "audio-volume-medium": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "c03715bfb1e07c32"
+ },
+ "audio-volume-muted": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "dc8cb7baa430b0c8"
+ },
+ "battery-000": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "6f64d3075a3b4c4e"
+ },
+ "battery-000-charging": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "15211034d58de4ee"
+ },
+ "battery-010": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "81fb82dfebddd095"
+ },
+ "battery-010-charging": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "a9a376890368939e"
+ },
+ "battery-020": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "973cd89c4a286ed2"
+ },
+ "battery-020-charging": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "02a516efb06eb5bc"
+ },
+ "battery-030": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "96e5ba340b4ad9e4"
+ },
+ "battery-030-charging": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "a7835b351eb06215"
+ },
+ "battery-040": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "4b89a9b6e086db83"
+ },
+ "battery-040-charging": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "5d3e22c46d42bfe8"
+ },
+ "battery-050": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "ee5823db36f77692"
+ },
+ "battery-050-charging": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "357596806a848587"
+ },
+ "battery-060": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "a7450bed4892e41b"
+ },
+ "battery-060-charging": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "bc9bbc7cd17039ad"
+ },
+ "battery-070": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "0683ee673cacccd4"
+ },
+ "battery-070-charging": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "d97a467d91d72ac1"
+ },
+ "battery-080": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "c76e22bdcebe3238"
+ },
+ "battery-080-charging": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "f2449196398ff51e"
+ },
+ "battery-090": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "ca9fac1fc4938ad5"
+ },
+ "battery-090-charging": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "a1ab56ad1775d23f"
+ },
+ "battery-100": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "95c8566cf4ed2e6c"
+ },
+ "battery-100-charging": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "6b3538392f1d298b"
+ },
+ "battery-missing": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "b68c52ef9584ec5a"
+ },
+ "battery-profile-balanced": {
+  "box": [
+   0.0,
+   3.2,
+   16.0,
+   9.6
+  ],
+  "digest": "7e46ee2c7b9728c6"
+ },
+ "battery-profile-performance": {
+  "box": [
+   0.0,
+   3.2,
+   16.0,
+   9.6
+  ],
+  "digest": "83751b2750a6307b"
+ },
+ "battery-profile-powersave": {
+  "box": [
+   0.0,
+   3.2,
+   16.0,
+   9.6
+  ],
+  "digest": "26d48342b7b1ce96"
+ },
+ "bluetooth-active": {
+  "box": [
+   3.0,
+   0.0,
+   10.0,
+   16.0
+  ],
+  "digest": "d2c8db185d66b5b1"
+ },
+ "bluetooth-inactive": {
+  "box": [
+   3.0,
+   0.0,
+   10.0,
+   16.0
+  ],
+  "digest": "6e071f7c482eeea6"
+ },
+ "bluetooth-online": {
+  "box": [
+   3.0,
+   0.0,
+   10.0,
+   16.0
+  ],
+  "digest": "88ea3ca6229c4bfa"
+ },
+ "bookmark": {
+  "box": [
+   2.0,
+   0.0,
+   12.0,
+   16.0
+  ],
+  "digest": "74634284cc0a08c6"
+ },
+ "bookmark-new": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "90bdd3a227edf761"
+ },
+ "bookmark-remove": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "3691181c94b128ab"
+ },
+ "brightness": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "bd0554f4a3c85253"
+ },
+ "brightness-low": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "a0d0c024354ac606"
+ },
+ "camera-off": {
+  "box": [
+   1.6,
+   0.0,
+   12.8,
+   16.0
+  ],
+  "digest": "f024d64346bbb4cc"
+ },
+ "camera-on": {
+  "box": [
+   1.6,
+   0.0,
+   12.8,
+   16.0
+  ],
+  "digest": "c05971cc51c5e148"
+ },
+ "camera-photo": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "18b6285331b6791c"
+ },
+ "camera-web": {
+  "box": [
+   1.6,
+   0.0,
+   12.8,
+   16.0
+  ],
+  "digest": "8d9a8365b1c3198a"
+ },
+ "checkbox": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "c615ce0abdf26173"
+ },
+ "clock": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "d3fe290af7b19bf7"
+ },
+ "cloud-download": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "8faf9c4ec435ed6e"
+ },
+ "cloud-upload": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "ae0412ac3109a1d6"
+ },
+ "code-class": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "d6ae439075dee40b"
+ },
+ "code-function": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "9174d1dea04993f1"
+ },
+ "code-variable": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "5271b1ec095171a7"
+ },
+ "color-picker": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "a067fb5351962846"
+ },
+ "computer": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "05410beb06bef824"
+ },
+ "computer-laptop": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "cfc6c3a58f38f6ad"
+ },
+ "configure": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "e638e52f0a007d02"
+ },
+ "debug-run": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "7d2b25feaaec0f08"
+ },
+ "debug-step-into": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "db76df8a4c0e89bb"
+ },
+ "debug-step-out": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "62b41f486857af7a"
+ },
+ "debug-step-over": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "6b7774849263c6a0"
+ },
+ "dialog-error": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "a62a1f335d918229"
+ },
+ "dialog-information": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "0ecfcd1ae191bd5b"
+ },
+ "dialog-positive": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "45cae2a525422ed2"
+ },
+ "dialog-question": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "10c9d78b9313edef"
+ },
+ "dialog-scripts": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "a2ffe3519e7ce774"
+ },
+ "dialog-text-and-font": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "d6b397b6659ba156"
+ },
+ "dialog-warning": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "9710f9edb3765ef8"
+ },
+ "display": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "6b39724ec5d17622"
+ },
+ "document-close": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "f3c65e8ca4b6221a"
+ },
+ "document-decrypt": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "097018b73743f6a1"
+ },
+ "document-edit": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "f70663477748b88c"
+ },
+ "document-encrypt": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "75fa8e2f4fd9aeae"
+ },
+ "document-export": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "6923680974ea5c69"
+ },
+ "document-import": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "fe41436ed763a74c"
+ },
+ "document-multiple": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "6c62720528156315"
+ },
+ "document-new": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "22f68d20929e60d1"
+ },
+ "document-open": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "45e9f8391de5cefb"
+ },
+ "document-open-recent": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "0994cd60591ced09"
+ },
+ "document-preview": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "4e04655b959c6c86"
+ },
+ "document-properties": {
+  "box": [
+   2.0,
+   0.0,
+   12.0,
+   16.0
+  ],
+  "digest": "2f5c9e9eccf965b6"
+ },
+ "document-revert": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "35b12e8cd1a4eedd"
+ },
+ "document-save": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "a2e6ce69c71981ed"
+ },
+ "document-save-all": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "2d27a3dd5fc35fc6"
+ },
+ "document-save-as": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "04c9211ebad2b190"
+ },
+ "document-scan": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "daa88eeb0bb682b0"
+ },
+ "document-share": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "dd77a86a6329a0fc"
+ },
+ "document-single": {
+  "box": [
+   2.0,
+   0.0,
+   12.0,
+   16.0
+  ],
+  "digest": "ffa465ccd9d3a18b"
+ },
+ "download": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "e2271372c42aad79"
+ },
+ "draw-arrow": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "07d24774f28639cf"
+ },
+ "draw-ellipse": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "d81679630503b57e"
+ },
+ "draw-eraser": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "3b033712b9beb582"
+ },
+ "draw-freehand": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "ced46fdb0a8e0632"
+ },
+ "draw-highlight": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "9cac6262ae08d11d"
+ },
+ "draw-line": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "669e0a5770cb71aa"
+ },
+ "draw-polygon": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "33f96a2931672413"
+ },
+ "draw-polyline": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "a95c701ce88ebc3b"
+ },
+ "draw-rectangle": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "5936284ae83dc082"
+ },
+ "draw-star": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "eb90b477a08a818f"
+ },
+ "draw-text": {
+  "box": [
+   1.0,
+   0.0,
+   14.0,
+   16.0
+  ],
+  "digest": "9fdfc1e67af11f91"
+ },
+ "draw-triangle": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "76c333bad7b0e4fa"
+ },
+ "drive-harddisk": {
+  "box": [
+   0.0,
+   3.0,
+   16.0,
+   10.0
+  ],
+  "digest": "e57f520ef24e8eb8"
+ },
+ "drive-removable-media": {
+  "box": [
+   3.0,
+   0.0,
+   10.0,
+   16.0
+  ],
+  "digest": "74cb1bb9338b4b0d"
+ },
+ "edit-clear": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "0223f865234a0994"
+ },
+ "edit-clear-all": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "4e07d7d11a27e8d8"
+ },
+ "edit-clear-history": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "b3c430cfcbe3d704"
+ },
+ "edit-comment": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "f6eb16ee9ce1be97"
+ },
+ "edit-copy": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "4b2b0450b035c666"
+ },
+ "edit-cut": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "3d4ec0e852e4b219"
+ },
+ "edit-delete": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "13102838f073e99e"
+ },
+ "edit-find": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "23122e4f6477f172"
+ },
+ "edit-image": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   14.0
+  ],
+  "digest": "cbb9dea2734bbd5c"
+ },
+ "edit-line-width": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "d3a4b6bdfb40adf8"
+ },
+ "edit-move": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "7594a4b867253427"
+ },
+ "edit-paste-style": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "4f06d7316a55ef2d"
+ },
+ "edit-redo": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "ad2dfee24e191140"
+ },
+ "edit-rename": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "b69db15a668d371f"
+ },
+ "edit-reset": {
+  "box": [
+   0.8,
+   0.0,
+   14.4,
+   16.0
+  ],
+  "digest": "60c440bb1df5d364"
+ },
+ "edit-select-all": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "397c631537189af4"
+ },
+ "edit-select-invert": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "6b0f1655b0bfed1b"
+ },
+ "edit-select-none": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "46a935792e81078a"
+ },
+ "edit-select-text": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "4c21461acd320107"
+ },
+ "edit-undo": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "f04f41985757585e"
+ },
+ "emblem-important": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "0b1d6bb530528da9"
+ },
+ "flag": {
+  "box": [
+   1.0,
+   0.0,
+   14.0,
+   16.0
+  ],
+  "digest": "93f5ff4fa94e0389"
+ },
+ "folder-new": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   14.0
+  ],
+  "digest": "d5582da8774bf10b"
+ },
+ "folder-open-recent": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   14.0
+  ],
+  "digest": "7e12ffea574022d2"
+ },
+ "format-font-size-less": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "4e9de3ffc63d3c00"
+ },
+ "format-font-size-more": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "df4cb2bbb998b184"
+ },
+ "format-indent-less": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "dd5286f4483b265a"
+ },
+ "format-indent-more": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "d007696252d5c561"
+ },
+ "format-justify-center": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "2bb90e25a0ab92cc"
+ },
+ "format-justify-fill": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "10c4c3243ae4abe2"
+ },
+ "format-justify-left": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "bf8495d3b95a4313"
+ },
+ "format-justify-right": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "823e1add793c9751"
+ },
+ "format-list-ordered": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "871c633659c1580f"
+ },
+ "format-list-unordered": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "eebc3aa2b2b0ac4c"
+ },
+ "format-text-blockquote": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "7b4d0a459d09a1dc"
+ },
+ "format-text-bold": {
+  "box": [
+   2.0,
+   0.0,
+   12.0,
+   16.0
+  ],
+  "digest": "748fb55c5385c1d4"
+ },
+ "format-text-code": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "b201cc93a370e18c"
+ },
+ "format-text-color": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "2e0bd8c6cb1a0a39"
+ },
+ "format-text-italic": {
+  "box": [
+   2.0,
+   0.0,
+   12.0,
+   16.0
+  ],
+  "digest": "c633a58109ebfd4d"
+ },
+ "format-text-lowercase": {
+  "box": [
+   0.0,
+   6.0,
+   16.0,
+   8.0
+  ],
+  "digest": "95f96b3df611f34a"
+ },
+ "format-text-strikethrough": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "0101a278eb532407"
+ },
+ "format-text-subscript": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "9c10b356757f8912"
+ },
+ "format-text-superscript": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "efe721057a79bf63"
+ },
+ "format-text-underline": {
+  "box": [
+   1.0,
+   0.0,
+   14.0,
+   16.0
+  ],
+  "digest": "b49a33efe83d0328"
+ },
+ "format-text-uppercase": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "64f80ab37e3be006"
+ },
+ "games-config-options": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "a89b9c95a5f79145"
+ },
+ "games-highscores": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "cd1a6257c0f68ae0"
+ },
+ "games-hint": {
+  "box": [
+   2.0,
+   0.0,
+   12.0,
+   16.0
+  ],
+  "digest": "5fcb62180d47191b"
+ },
+ "globe": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "a159d64b5f6468d9"
+ },
+ "go-down": {
+  "box": [
+   1.0,
+   0.0,
+   14.0,
+   16.0
+  ],
+  "digest": "f2d02668259475df"
+ },
+ "go-home": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "eaa094a29bbf1e9a"
+ },
+ "go-jump": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "1f5592e18c1c42ec"
+ },
+ "go-jump-today": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "9d4c0552d0359389"
+ },
+ "go-next": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "d5011ed9acc7b7ec"
+ },
+ "go-previous": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "63da1e20b4b47541"
+ },
+ "go-up": {
+  "box": [
+   1.0,
+   0.0,
+   14.0,
+   16.0
+  ],
+  "digest": "c9ad5e543ec92668"
+ },
+ "help-donate": {
+  "box": [
+   0.0,
+   0.7,
+   16.0,
+   14.6
+  ],
+  "digest": "4fb5080ca31610b1"
+ },
+ "input-keyboard": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "a8538417e22ce374"
+ },
+ "input-keyboard-brightness": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "51dde55b3d3389d7"
+ },
+ "input-mouse": {
+  "box": [
+   3.0,
+   0.0,
+   10.0,
+   16.0
+  ],
+  "digest": "119eda4135907f36"
+ },
+ "input-touchpad": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "3dcb26aec62f9ab2"
+ },
+ "input-touchpad-off": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "495688d29c172b93"
+ },
+ "insert-horizontal-rule": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "51cc383fa7bfcac3"
+ },
+ "insert-image": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   14.0
+  ],
+  "digest": "b21e9bf4cddbf2d0"
+ },
+ "insert-link": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "0b49662a3cb6001a"
+ },
+ "insert-table": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "37eb7037b658c8ae"
+ },
+ "kdeconnect-tray": {
+  "box": [
+   3.0,
+   0.0,
+   10.0,
+   16.0
+  ],
+  "digest": "8812d0b30c12a25c"
+ },
+ "klipper": {
+  "box": [
+   2.0,
+   0.0,
+   12.0,
+   16.0
+  ],
+  "digest": "472edbf843ab0778"
+ },
+ "list-add": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "6d1ebae809dea8f6"
+ },
+ "list-remove": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "d2d0328e2b4f6517"
+ },
+ "lock": {
+  "box": [
+   2.0,
+   0.0,
+   12.0,
+   16.0
+  ],
+  "digest": "bebb32d95a18821c"
+ },
+ "mail-attachment": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "4d2aacd48057c0b5"
+ },
+ "mail-forward": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "2ad64344e35d3ca7"
+ },
+ "mail-mark-junk": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "9614a4df3b185640"
+ },
+ "mail-mark-notjunk": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "fcf0db99b48d14fe"
+ },
+ "mail-mark-unread": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   14.0
+  ],
+  "digest": "389eaa7f670dc11d"
+ },
+ "mail-message": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "16169a7ad8655a1f"
+ },
+ "mail-message-new": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "4d64d78c0e1ed7f8"
+ },
+ "mail-reply-all": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "b3b6bfe2cd320d5d"
+ },
+ "mail-reply-sender": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "20e53995557ff57f"
+ },
+ "mail-send": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "dee874f9266b2d31"
+ },
+ "media-eject": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "03c27d2e8aba305d"
+ },
+ "media-optical": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "c93d0161e80b04cd"
+ },
+ "media-playback-pause": {
+  "box": [
+   1.0,
+   0.0,
+   14.0,
+   16.0
+  ],
+  "digest": "339705b523a2880e"
+ },
+ "media-playback-start": {
+  "box": [
+   1.0,
+   0.0,
+   14.0,
+   16.0
+  ],
+  "digest": "02b9a13aa59fc9a1"
+ },
+ "media-playback-stop": {
+  "box": [
+   1.0,
+   0.0,
+   14.0,
+   16.0
+  ],
+  "digest": "25fc1309a02771d4"
+ },
+ "media-playlist-append": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "587d88c0457a353a"
+ },
+ "media-playlist-normal": {
+  "box": [
+   0.0,
+   0.6,
+   16.0,
+   14.8
+  ],
+  "digest": "f050f0c36ed80fd4"
+ },
+ "media-playlist-play": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "cbc4848f515c6511"
+ },
+ "media-playlist-repeat": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "be805071ceff77cb"
+ },
+ "media-playlist-repeat-song": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "ad93890e01abfb8d"
+ },
+ "media-playlist-shuffle": {
+  "box": [
+   0.0,
+   0.6,
+   16.0,
+   14.8
+  ],
+  "digest": "dd3b7bf0d09897a9"
+ },
+ "media-record": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "1a432bfaf70873a9"
+ },
+ "media-repeat-none": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "3a4448fef095f934"
+ },
+ "media-seek-backward": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "035bcbd8f58dcf21"
+ },
+ "media-seek-forward": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "a3a15e703313c934"
+ },
+ "media-skip-backward": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "ac463e763767a197"
+ },
+ "media-skip-forward": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "d9be190fca3403d7"
+ },
+ "microphone": {
+  "box": [
+   2.0,
+   0.0,
+   12.0,
+   16.0
+  ],
+  "digest": "7fd7afab7e7ef80e"
+ },
+ "microphone-sensitivity-high": {
+  "box": [
+   2.0,
+   0.0,
+   12.0,
+   16.0
+  ],
+  "digest": "ae712c8d04ce0cf5"
+ },
+ "microphone-sensitivity-low": {
+  "box": [
+   2.0,
+   0.0,
+   12.0,
+   16.0
+  ],
+  "digest": "d3fff642984b7dbd"
+ },
+ "microphone-sensitivity-medium": {
+  "box": [
+   2.0,
+   0.0,
+   12.0,
+   16.0
+  ],
+  "digest": "c43576307d11e579"
+ },
+ "microphone-sensitivity-muted": {
+  "box": [
+   1.2,
+   0.0,
+   13.6,
+   16.0
+  ],
+  "digest": "2ffd6f592b917b04"
+ },
+ "network-flightmode-off": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "3984f622d427fcb2"
+ },
+ "network-flightmode-on": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "1eddc2d37f48bb96"
+ },
+ "network-mobile-0": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "ced9c5cdc05701b1"
+ },
+ "network-mobile-0-locked": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "b61bf81728fff119"
+ },
+ "network-mobile-100": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "98154741015ef854"
+ },
+ "network-mobile-100-locked": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "8b17ff8dcaa46995"
+ },
+ "network-mobile-20": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "f98877a43c0834e0"
+ },
+ "network-mobile-20-locked": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "c75c2fa59a1a236f"
+ },
+ "network-mobile-40": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "200495bf7aa54699"
+ },
+ "network-mobile-40-locked": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "3e4d4de36d230957"
+ },
+ "network-mobile-60": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "2df93230faab7c7b"
+ },
+ "network-mobile-60-locked": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "eac869c160bcd999"
+ },
+ "network-mobile-80": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "daf4065bf931b25e"
+ },
+ "network-mobile-80-locked": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "b37869b2f3022554"
+ },
+ "network-mobile-off": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "ced9c5cdc05701b1"
+ },
+ "network-vpn": {
+  "box": [
+   1.0,
+   0.0,
+   14.0,
+   16.0
+  ],
+  "digest": "96338e74f514f819"
+ },
+ "network-wired": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "1f68a3d81c5a1a2f"
+ },
+ "network-wired-activated": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "ee6b7d8af97387b8"
+ },
+ "network-wired-activated-limited": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "ab9616fa6fbb56d2"
+ },
+ "network-wired-disconnected": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "7e646140ec1226ba"
+ },
+ "network-wireless-0": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "bcf099fb4757c655"
+ },
+ "network-wireless-0-locked": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "112edfe70b2fb0d8"
+ },
+ "network-wireless-100": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "2ee48c33ca3b98d1"
+ },
+ "network-wireless-100-locked": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "793871b9d9f2517d"
+ },
+ "network-wireless-20": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "056b7f5541bf3249"
+ },
+ "network-wireless-20-locked": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "a09ba496b545d856"
+ },
+ "network-wireless-40": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "250e22cc911803e4"
+ },
+ "network-wireless-40-locked": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "ebafdb841dd101bd"
+ },
+ "network-wireless-60": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "3e88c640fd70bd4d"
+ },
+ "network-wireless-60-locked": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "82ab5a0c9a3d28bd"
+ },
+ "network-wireless-80": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "5e76c3f20cf06bd6"
+ },
+ "network-wireless-80-locked": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "821f22cf18ff48f3"
+ },
+ "network-wireless-acquiring": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "8624c1c81b0a3557"
+ },
+ "network-wireless-disconnected": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "835f34257ba0bd06"
+ },
+ "non-starred": {
+  "box": [
+   0.0,
+   0.3,
+   16.0,
+   15.1
+  ],
+  "digest": "b4c25d2eaa4ae02f"
+ },
+ "notification-active": {
+  "box": [
+   0.8,
+   0.0,
+   14.4,
+   16.0
+  ],
+  "digest": "38ca88956d338e63"
+ },
+ "notification-disabled": {
+  "box": [
+   0.8,
+   0.0,
+   14.4,
+   16.0
+  ],
+  "digest": "dc9b5736354cbd5a"
+ },
+ "notification-inactive": {
+  "box": [
+   0.8,
+   0.0,
+   14.4,
+   16.0
+  ],
+  "digest": "b76c620d9dfe78a5"
+ },
+ "notification-progress-active": {
+  "box": [
+   0.8,
+   0.0,
+   14.4,
+   16.0
+  ],
+  "digest": "29647e80700664a8"
+ },
+ "object-flip-horizontal": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "80feeca9005df3bb"
+ },
+ "object-flip-vertical": {
+  "box": [
+   1.0,
+   0.0,
+   14.0,
+   16.0
+  ],
+  "digest": "d6814fc28348be67"
+ },
+ "object-rotate-left": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "0a741b59a65c812e"
+ },
+ "object-rotate-right": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "10a690e477c3176f"
+ },
+ "object-unlocked": {
+  "box": [
+   2.0,
+   0.0,
+   12.0,
+   16.0
+  ],
+  "digest": "8a89748dac2f783f"
+ },
+ "open-menu": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "fdd28724654f60b4"
+ },
+ "password-generate": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "5cda7f5ad93a669a"
+ },
+ "phone": {
+  "box": [
+   3.0,
+   0.0,
+   10.0,
+   16.0
+  ],
+  "digest": "125fd3b10a2fbd77"
+ },
+ "printer": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "1aab4b5e30a8520a"
+ },
+ "printer-error": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "46fba44e116d0d07"
+ },
+ "process-stop": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "5fc00d27390f3c56"
+ },
+ "redshift-status-off": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "5493fc78bcb45594"
+ },
+ "redshift-status-on": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "45f15353eff6b269"
+ },
+ "remove-link": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "5d17cb831a15b1f5"
+ },
+ "run-build": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "93519aa03784a829"
+ },
+ "run-build-clean": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "963f3853375b1a7d"
+ },
+ "sidebar-collapse-left": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "0bf758d4c204e0b0"
+ },
+ "sidebar-collapse-right": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "535f5d498d33f469"
+ },
+ "sidebar-expand-left": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "027cf171d48af63b"
+ },
+ "sidebar-expand-right": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "aedcf8c7096ba744"
+ },
+ "starred": {
+  "box": [
+   0.0,
+   0.2,
+   16.0,
+   15.2
+  ],
+  "digest": "69d2307f971782a8"
+ },
+ "system-hibernate": {
+  "box": [
+   0.9,
+   0.0,
+   14.2,
+   16.0
+  ],
+  "digest": "06d309bc38ba4241"
+ },
+ "system-log-out": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "9c2eb02ab77415d4"
+ },
+ "system-reboot": {
+  "box": [
+   0.8,
+   0.0,
+   14.4,
+   16.0
+  ],
+  "digest": "f01ed5e46d2e8892"
+ },
+ "system-reboot-update": {
+  "box": [
+   0.8,
+   0.0,
+   15.2,
+   16.0
+  ],
+  "digest": "741ebf224d61f017"
+ },
+ "system-run": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "59557fac09458d89"
+ },
+ "system-shutdown": {
+  "box": [
+   0.8,
+   0.0,
+   14.4,
+   16.0
+  ],
+  "digest": "56ab10d1be87842c"
+ },
+ "system-software-update": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "add72040ff294b73"
+ },
+ "system-suspend": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "7fcf99c6d0837c23"
+ },
+ "system-switch-user": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "9f8d0b40dd753ad2"
+ },
+ "tab-close-other": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   14.0
+  ],
+  "digest": "297641a3d44929b5"
+ },
+ "tab-detach": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   14.0
+  ],
+  "digest": "00921ce513842eac"
+ },
+ "tab-new": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   14.0
+  ],
+  "digest": "24277b6d2169b91b"
+ },
+ "tag": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "df098d1c00d09945"
+ },
+ "text-wrap": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "077587469a3e3337"
+ },
+ "tools-check-spelling": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "48fd6bde60343372"
+ },
+ "tools-report-bug": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "1aa08b891cc9dbbc"
+ },
+ "tools-wizard": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "729bf988eeb77470"
+ },
+ "transform-crop": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "cc96704b9971662f"
+ },
+ "transform-move": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "a2cfbe1d47f4b1a0"
+ },
+ "transform-scale": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "bd687495baf8fdbc"
+ },
+ "trash-empty": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "988a09b4359c563a"
+ },
+ "update-high": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "6daf24fee97a3aae"
+ },
+ "update-medium": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "6dd2389965734bf5"
+ },
+ "update-none": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "d516e563ff36dfb0"
+ },
+ "upload": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "3960a416663d92fa"
+ },
+ "user-available": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "4f434050dc9e33d9"
+ },
+ "user-away": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "ef9b1d2fd2f0915f"
+ },
+ "user-busy": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "1c20c90ec55c776c"
+ },
+ "user-identity": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "f95e5f10d900d8a7"
+ },
+ "user-offline": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "6761c1177c5e8865"
+ },
+ "view-barcode-qr": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "d14cee627e10416f"
+ },
+ "view-calendar": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "4381be293663402e"
+ },
+ "view-certificate": {
+  "box": [
+   1.0,
+   0.0,
+   14.0,
+   16.0
+  ],
+  "digest": "f7dd97ad756e93cb"
+ },
+ "view-file-columns": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "d79e47c0e5c06e64"
+ },
+ "view-filter": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "1dae5c6987570d54"
+ },
+ "view-hidden": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "47a50a078fcedcf4"
+ },
+ "view-history": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "57949b804a083b39"
+ },
+ "view-left-close": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "78c8398da65de25a"
+ },
+ "view-list-details": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "b708cfe1ea73b12c"
+ },
+ "view-list-icons": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "40e6d7375fec281d"
+ },
+ "view-list-text": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "15c015d5cd4f552d"
+ },
+ "view-list-tree": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "d8c02e06286bf4c5"
+ },
+ "view-more": {
+  "box": [
+   0.0,
+   6.0,
+   16.0,
+   4.0
+  ],
+  "digest": "814712f5959fc3cc"
+ },
+ "view-pages-continuous": {
+  "box": [
+   3.0,
+   0.0,
+   10.0,
+   16.0
+  ],
+  "digest": "7f5a6d179306fce0"
+ },
+ "view-pages-facing": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "dc34a92e5def91de"
+ },
+ "view-pages-overview": {
+  "box": [
+   1.0,
+   0.0,
+   14.0,
+   16.0
+  ],
+  "digest": "d650a4901c74aa8d"
+ },
+ "view-pages-single": {
+  "box": [
+   2.0,
+   0.0,
+   12.0,
+   16.0
+  ],
+  "digest": "d54d45cde6cff237"
+ },
+ "view-presentation": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "a0ee7082aef0ced7"
+ },
+ "view-preview": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "0ef9b654c8d3276e"
+ },
+ "view-right-close": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "057dfa4284bf1b43"
+ },
+ "view-right-new": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   14.0
+  ],
+  "digest": "c7271902c4fc415d"
+ },
+ "view-sidetree": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "a67b5e8987293cd9"
+ },
+ "view-sort-ascending": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "c4fed437cd8aabfa"
+ },
+ "view-sort-descending": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "620e562eab1e6e52"
+ },
+ "view-split-left-right": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "915a535f4c9526b4"
+ },
+ "view-split-top-bottom": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "5419dfd908586862"
+ },
+ "view-visible": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   12.0
+  ],
+  "digest": "2c550056df956f08"
+ },
+ "virtual-desktops": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "98841d98e3cc07df"
+ },
+ "window": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "51f65ca909e253b9"
+ },
+ "window-close": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "2b2a424c9f61f2fb"
+ },
+ "window-duplicate": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "0913c0e9425ca10b"
+ },
+ "window-keep-above": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   14.0
+  ],
+  "digest": "9f7c3c5dbf3da28e"
+ },
+ "window-keep-below": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   14.0
+  ],
+  "digest": "5a9c5f132a158475"
+ },
+ "window-maximize": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "db5aff83d6dd2a1c"
+ },
+ "window-minimize": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "c7294e8688cab9e2"
+ },
+ "window-new": {
+  "box": [
+   0.0,
+   2.0,
+   16.0,
+   14.0
+  ],
+  "digest": "0c21950fc0de00bd"
+ },
+ "window-pin": {
+  "box": [
+   1.0,
+   0.0,
+   14.0,
+   16.0
+  ],
+  "digest": "ef36c37a594dd0d2"
+ },
+ "window-restore": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "3b69112bee6e33ec"
+ },
+ "window-unpin": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "477f1e81a4e84c3e"
+ },
+ "zoom-fit-best": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "4d920eee0e21fe1b"
+ },
+ "zoom-fit-height": {
+  "box": [
+   1.0,
+   0.0,
+   14.0,
+   16.0
+  ],
+  "digest": "7681297add27e358"
+ },
+ "zoom-fit-width": {
+  "box": [
+   0.0,
+   1.0,
+   16.0,
+   14.0
+  ],
+  "digest": "2c5c2d1e7980936e"
+ },
+ "zoom-in": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "596a2092e7a8c6c6"
+ },
+ "zoom-original": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "ccdc4e047785cefe"
+ },
+ "zoom-out": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "e40a3cc9f9719515"
+ }
+}

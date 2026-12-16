@@ -1,7 +1,11 @@
 // my-kde dock: a bar down the left edge, as long as the screen and always there (2026-12-15, the
 // user: like Ubuntu's, a sibling of the top bar; on the edge like it, not floating), added next to
 // the panels you have.
-//   pinned and open apps (Plasma's task manager) ... | Downloads and the trash (our tiles), at the foot
+//   the launcher, pinned and open apps (Plasma's task manager) ... | Downloads and the trash (our
+//   tiles), at the foot
+// The launcher moves from the top bar to the top of the dock, like Ubuntu's app grid (2026-12-16, the
+// user), and the bar's desktop dots move into the corner it leaves. The bar remembers the launcher's
+// place (myKdeLauncherAt), so src/dock/remove.js puts it back there.
 // It touches no other panel. Marked in its own config, so --no-dock and --uninstall find it and a
 // second --dock does not add another. A dock from before (at the bottom) is replaced by this one,
 // keeping its pinned apps. Size and visibility change in Plasma's own panel settings (right-click
@@ -34,6 +38,38 @@ function tellLaunchers(width) {
     });
 }
 
+function setOrder(p, ids) {
+    p.currentConfigGroup = ["General"];
+    p.writeConfig("myKdeOrder", ids.join(";"));   // src/dock/order.sh makes it the AppletOrder
+}
+
+function orderOf(p) {
+    p.currentConfigGroup = ["General"];
+    var o = String(p.readConfig("AppletOrder", "")).split(";").filter(function (x) { return x !== ""; });
+    p.widgets().forEach(function (w) { if (o.indexOf(String(w.id)) < 0) o.push(String(w.id)); });
+    return o;
+}
+
+// the bar's launcher leaves it; the bar keeps where it stood
+function launcherOffBars() {
+    panels().forEach(function (p) {
+        if (isDock(p)) return;
+        p.widgets("org.mykde.launcher").forEach(function (w) {
+            var at = orderOf(p).indexOf(String(w.id));
+            w.remove();
+            p.currentConfigGroup = ["General"];
+            p.writeConfig("myKdeLauncherAt", at < 0 ? 0 : at);
+        });
+    });
+}
+
+// the dock's launcher, its first tile
+function launcherOnDock(dock) {
+    if (dock.widgets("org.mykde.launcher").length) return;
+    var l = dock.addWidget("org.mykde.launcher");
+    setOrder(dock, [String(l.id)].concat(orderOf(dock).filter(function (x) { return x !== String(l.id); })));
+}
+
 var have = panels().filter(isDock);
 var keep = null;                        // the pinned apps of a bottom dock being replaced
 if (have.length && have[0].location !== "left") {
@@ -53,6 +89,8 @@ if (have.length) {
         try { have[0].floating = false; } catch (e) {}
         have[0].writeConfig("myKdeDockOnEdge", "true");
     }
+    launcherOffBars();
+    launcherOnDock(have[0]);
     tellLaunchers(have[0].height);
     print("present " + have[0].id);
 } else {
@@ -82,6 +120,8 @@ if (have.length) {
             }
         });
     }
+    launcherOffBars();
+    dock.addWidget("org.mykde.launcher");     // the first tile, like Ubuntu's app grid
     var tasks = dock.addWidget("org.kde.plasma.icontasks");
     tasks.currentConfigGroup = ["General"];
     tasks.writeConfig("launchers", launchers);   // a list: a joined string reads as one broken launcher

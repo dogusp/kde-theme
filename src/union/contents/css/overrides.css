@@ -15,22 +15,22 @@ roundbutton,
 delaybutton,
 toolbutton.raised {
     background-color: var(--mk-bg3);
-    border: 1px solid var(--mk-border);
+    border: 1px solid transparent;
     box-shadow: none;
 
     &:hovered {
         background-color: mix(var(--mk-bg3), var(--mk-fg), 0.06);
-        border-color: var(--mk-border-strong);
+        border-color: transparent;
     }
 
     &:pressed {
         background-color: var(--mk-selection);
-        border-color: var(--mk-selection);
+        border-color: transparent;
     }
 
     &:checked {
         background-color: var(--mk-selection);
-        border-color: var(--mk-selection);
+        border-color: transparent;
     }
 
     &:visual-focus {
@@ -40,12 +40,12 @@ toolbutton.raised {
 
     &:disabled {
         background-color: var(--mk-bg2);
-        border-color: var(--mk-bg3);
+        border-color: transparent;
         color: var(--mk-faint);
     }
 
     &.menu-open {
-        border: 1px solid var(--mk-border-strong);
+        border: 1px solid transparent;
 
         & > indicator {
             border: none;
@@ -117,10 +117,10 @@ searchfield,
 combobox.editable,
 combobox.flat.editable {
     background-color: var(--mk-bg0);
-    border: 1px solid var(--mk-border);
+    border: 1px solid transparent;
 
     &:hovered {
-        border: 1px solid var(--mk-border-strong);
+        border: 1px solid transparent;
     }
 
     &:active-focus {
@@ -133,7 +133,7 @@ combobox.flat.editable {
 
     &:disabled {
         background-color: var(--mk-bg1);
-        border: 1px solid var(--mk-bg3);
+        border: 1px solid transparent;
         color: var(--mk-faint);
     }
 }
@@ -144,10 +144,10 @@ combobox.flat.editable {
    Focus still rings it in the accent. */
 combobox.editable,
 combobox.flat.editable {
-    border: 1px solid var(--mk-bg0);
+    border: 1px solid transparent;
 
     &:hovered {
-        border: 1px solid var(--mk-bg0);
+        border: 1px solid transparent;
     }
 }
 
@@ -198,12 +198,27 @@ graphicsview itemviewitem {
     }
 }
 
+/* Dolphin's current item: Breeze rings it in the highlight colour (its own rule for the file view,
+   which outranks the plain focusframe one), so the first row of every folder showed a blue frame.
+   No line (2026-12-16, the user): nothing at all, the selection tint and the hover carry it. */
+graphicsview focusframe {
+    background-color: transparent;
+    border: none;
+
+    &:highlighted {
+        border: none;
+    }
+}
+
 /* the keyboard focus frame inside views: barely there, the selection carries the meaning. None on a
    selected item: the tint already marks it, and an accent ring on top drew the one current row of
    a selection differently from the others (the user's report, 2026-12-14). It stays on a current
-   item that is not selected (Ctrl+arrows). */
+   item that is not selected (Ctrl+arrows). Since 2026-12-16 none at all (the user: no lines
+   anywhere; Dolphin showed it round the first row of every folder it opened): nothing; the
+   selection tint and the hover carry it. */
 focusframe {
-    border: 1px solid modify-color({{accent}} set-alpha 0.45);
+    border: 1px solid transparent;
+    background-color: transparent;
     border-radius: var(--mk-radius-small);
 
     &:highlighted {
@@ -259,8 +274,8 @@ tabbutton {
     &[direction="left"],
     &[direction="right"] {
         border: none;
-        border-top: 2px solid transparent;
-        border-bottom: 2px solid transparent;
+        border-top: none;
+        border-bottom: none;
         border-radius: var(--mk-radius-control);
 
         &.first,
@@ -329,7 +344,7 @@ helpbutton {
 }
 
 tabwidget {
-    border: 1px solid var(--mk-border);
+    border: 1px solid transparent;
     border-radius: var(--corner-radius);
 }
 
@@ -435,10 +450,10 @@ rangeslider > handle:pressed {
 
 menu,
 popup {
-    background-color: var(--mk-bg2);
-    border: 1px solid var(--mk-border);
+    background-color: var(--mk-raised);
+    border: 1px solid transparent;
     border-radius: var(--mk-radius-popup);
-    box-shadow: none;   /* no shadow on menus and popups (2026-12-16, the user): only the hairline */
+    box-shadow: none;   /* no shadow and no edge line on menus and popups (2026-12-16, the user): a step lighter than the window */
 }
 
 menu {
@@ -471,8 +486,9 @@ menuitem {
     }
 }
 
+/* separators keep their room and draw nothing (2026-12-16, the user: no lines anywhere) */
 menuseparator {
-    background-color: var(--mk-border);
+    background-color: transparent;
     inset: 4px;
 
     &.with-title {
@@ -498,8 +514,8 @@ menubaritem {
 }
 
 tooltip {
-    background-color: var(--mk-bg3);
-    border: 1px solid var(--mk-border);
+    background-color: var(--mk-raised);
+    border: 1px solid transparent;
     border-radius: var(--mk-radius-tooltip);
     color: var(--mk-fg-soft);
     box-shadow: none;
@@ -507,7 +523,7 @@ tooltip {
 
 dialog {
     border-radius: var(--mk-radius-popup);
-    border: 1px solid var(--mk-border);
+    border: 1px solid transparent;
 }
 
 /* ---- frames ----------------------------------------------------------- */
@@ -526,24 +542,25 @@ radiodelegate {
     & > indicator {
         width: 16px;
         height: 16px;
-        background-color: var(--mk-bg0);
-        border: 1px solid var(--mk-border-strong);
+        background-color: mix({{border}}, {{border_strong}}, 0.5);
+        border: 1px solid transparent;
         border-radius: var(--mk-radius-tiny);
     }
 
     &:hovered > indicator {
-        border-color: mix({{border_strong}}, {{fg}}, 0.3);
+        border-color: transparent;
+        background-color: var(--mk-border-strong);
     }
 
     &:checked > indicator,
     &.indeterminate > indicator {
         background-color: {{control_fill}};
-        border-color: {{control_fill}};
+        border-color: transparent;
     }
 
     &:checked:hovered > indicator {
         background-color: mix({{control_fill}}, {{fg}}, 0.1);
-        border-color: mix({{control_fill}}, {{fg}}, 0.1);
+        border-color: transparent;
     }
 
     &:visual-focus > indicator {
@@ -555,13 +572,13 @@ radiodelegate {
 
         & > indicator {
             background-color: var(--mk-bg1);
-            border: 1px solid var(--mk-bg3);
+            border: 1px solid transparent;
         }
     }
 
     &:checked:disabled > indicator {
         background-color: var(--mk-bg3);
-        border-color: var(--mk-bg3);
+        border-color: transparent;
         background-image-mask-color: var(--mk-faint);
     }
 }
@@ -618,8 +635,8 @@ switchdelegate {
         width: 32px;
         height: 18px;
         border-radius: 9px;
-        background-color: var(--mk-bg3);
-        border: 1px solid var(--mk-border-strong);
+        background-color: mix({{border}}, {{border_strong}}, 0.5);
+        border: 1px solid transparent;
 
         & > handle {
             width: 12px;
@@ -633,7 +650,8 @@ switchdelegate {
     }
 
     &:hovered > indicator {
-        border-color: mix({{border_strong}}, {{fg}}, 0.3);
+        border-color: transparent;
+        background-color: var(--mk-border-strong);
 
         & > handle {
             border: none;
@@ -643,7 +661,7 @@ switchdelegate {
 
     &:checked > indicator {
         background-color: {{control_fill}};
-        border-color: {{control_fill}};
+        border-color: transparent;
 
         & > handle {
             background-color: var(--mk-fg);
@@ -663,7 +681,7 @@ switchdelegate {
 
         & > indicator {
             background-color: var(--mk-bg1);
-            border-color: var(--mk-bg3);
+            border-color: transparent;
 
             & > handle {
                 background-color: var(--mk-faint);
@@ -746,11 +764,11 @@ popup.combobox {
 toolbutton.with-menu-button > indicator,
 button.with-menu-button > indicator {
     border: none;
-    border-left: 1px solid var(--mk-border);
+    border-left: none;
 
     &:hovered {
         border: none;
-        border-left: 1px solid var(--mk-border);
+        border-left: none;
         background-color: var(--mk-hover);
     }
 }
@@ -804,8 +822,8 @@ headerviewdelegate {
     background-color: var(--view-background-color);
     color: var(--mk-muted);
     border: none;
-    border-bottom: 1px solid var(--mk-border);
-    border-right: 1px solid modify-color({{fg}} set-alpha 0.06);
+    border-bottom: none;
+    border-right: none;
 
     &:hovered {
         background-color: var(--mk-hover);
@@ -818,7 +836,7 @@ headerviewdelegate {
 
     &:disabled {
         border: none;
-        border-bottom: 1px solid var(--mk-bg3);
+        border-bottom: none;
         background-color: var(--view-background-color);
         color: var(--mk-faint);
     }
@@ -899,7 +917,7 @@ menubar {
 
 toolseparator,
 toolbar > separator {
-    background-color: var(--mk-border);
+    background-color: transparent;
 }
 
 progressbar:disabled {
@@ -942,11 +960,11 @@ rangeslider {
 
 dial {
     background-color: var(--mk-bg3);
-    border: 1px solid var(--mk-border);
+    border: 1px solid transparent;
 
     &:hovered {
         background-color: mix({{bg3}}, {{fg}}, 0.06);
-        border-color: var(--mk-border-strong);
+        border-color: transparent;
     }
 
     &:pressed {
@@ -978,15 +996,16 @@ card {
 
 chip {
     border-radius: var(--mk-radius-small);
-    border: 1px solid var(--mk-border);
+    background-color: var(--mk-bg3);
+    border: 1px solid transparent;
     color: var(--mk-fg-soft);
 
     &:hovered {
-        border-color: var(--mk-border-strong);
+        border-color: transparent;
     }
 
     &:pressed {
-        border-color: var(--mk-selection);
+        border-color: transparent;
         background-color: var(--mk-selection);
     }
 }
@@ -994,22 +1013,22 @@ chip {
 /* messages: a tint of their meaning, never a loud frame */
 inlinemessage {
     border-radius: var(--mk-radius-control);
-    background-color: mix({{bg2}}, {{accent}}, 0.08);
-    border: 1px solid mix({{bg2}}, {{accent}}, 0.28);
+    background-color: mix({{bg2}}, {{accent}}, 0.14);
+    border: 1px solid transparent;
 
     &[type="positive"] {
-        background-color: mix({{bg2}}, {{positive}}, 0.07);
-        border: 1px solid mix({{bg2}}, {{positive}}, 0.25);
+        background-color: mix({{bg2}}, {{positive}}, 0.13);
+        border: 1px solid transparent;
     }
 
     &[type="warning"] {
-        background-color: mix({{bg2}}, {{neutral}}, 0.07);
-        border: 1px solid mix({{bg2}}, {{neutral}}, 0.25);
+        background-color: mix({{bg2}}, {{neutral}}, 0.13);
+        border: 1px solid transparent;
     }
 
     &[type="error"] {
-        background-color: mix({{bg2}}, {{negative}}, 0.07);
-        border: 1px solid mix({{bg2}}, {{negative}}, 0.25);
+        background-color: mix({{bg2}}, {{negative}}, 0.13);
+        border: 1px solid transparent;
     }
 }
 

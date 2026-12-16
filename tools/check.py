@@ -14,6 +14,7 @@ What it checks:
   6. every variant's text colours read on the grounds they are drawn on, and none glares
      (WCAG contrast ratios, see CONTRAST)
   7. the committed wallpaper (src/wallpaper/obsidian.jpg) was rendered from the palette as it is now
+  8. Ion's icon rules (tools/ion.py check)
 
 It cannot check how the theme looks: that needs Plasma (see README, "Development").
 """
@@ -107,9 +108,9 @@ def check_wallpaper():
 # AAA, 3 for large text and status glyphs. The maximum keeps the 10-hour-day rule: text a little
 # softer than pure white on black (that would be about 18.5 on bg0) or pure black on pure white.
 CONTRAST = [
-    ("fg", ("bg0", "bg1", "bg2", "bg3", "selection"), 7.0, 16.0),
-    ("fg_soft", ("bg0", "bg1", "bg2", "bg3"), 7.0, None),
-    ("muted", ("bg0", "bg1", "bg2", "bg3"), 4.5, None),
+    ("fg", ("bg0", "bg1", "bg2", "bg3", "raised", "header", "selection"), 7.0, 16.0),
+    ("fg_soft", ("bg0", "bg1", "bg2", "bg3", "raised", "header"), 7.0, None),
+    ("muted", ("bg0", "bg1", "bg2", "bg3", "raised", "header"), 4.5, None),
     ("accent", ("bg1", "bg2"), 4.5, None),
     ("accent_soft", ("bg1", "bg2"), 4.5, None),
     ("link_visited", ("bg1", "bg2"), 4.5, None),
@@ -298,11 +299,21 @@ def check_output():
             fail("%s: does not parse: %s" % (name, e))
 
 
+def check_ion():
+    # Ion's own rules (tools/ion.py check): names drawn once, only what QtSvg draws, symbolic icons
+    # coloured only through the colour scheme, every glyph measured into its box
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "ion.py"), "check"], capture_output=True, text=True)
+    if r.returncode:
+        for line in (r.stdout + r.stderr).strip().splitlines():
+            fail(line)
+
+
 def main():
     check_palette()
     check_contrast()
     check_sources()
     check_wallpaper()
+    check_ion()
     first = build()
     if first is not None:
         second = build()

@@ -33,7 +33,7 @@ PlasmoidItem {
     Plasmoid.constraintHints: Plasmoid.CanFillArea   // the whole height of the dock, as the apps get
     // nothing to set in a dialog (Downloads' grid or list is in its popup): no empty Configure entry
     Component.onCompleted: Plasmoid.removeInternalAction("configure")
-    Plasmoid.icon: "folder-download"
+    Plasmoid.icon: "folder-download-stack"
     toolTipMainText: folderName
     toolTipSubText: files.count === 0 ? i18n("Empty") : i18np("%1 item", "%1 items", files.count)
 
@@ -59,7 +59,7 @@ PlasmoidItem {
     }
 
     compactRepresentation: DockTile {
-        source: "folder-download"   // Yaru's Downloads folder, in the accent of the variant
+        source: "folder-download-stack"   // Ion's Downloads (KDE falls back to folder-download where a theme has no stack)
         lit: root.expanded
         onClicked: mouse => {
             if (mouse.button === Qt.MiddleButton) root.open(root.folder);
@@ -260,7 +260,7 @@ PlasmoidItem {
         PlasmaExtras.PlaceholderMessage {
             visible: files.count === 0
             Layout.alignment: Qt.AlignCenter
-            iconName: "folder-download"
+            iconName: "folder-download-stack"
             text: i18n("Nothing here yet")
         }
     }

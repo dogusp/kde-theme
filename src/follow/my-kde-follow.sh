@@ -38,6 +38,8 @@ if [[ "$(cat "$STATE/edition" 2>/dev/null)" != "$edition" ]]; then
     js="$HERE/dock-remove.js"; [[ "$edition" == dock ]] && js="$HERE/dock-add.js"
     [[ -n "$qdbus" && -f "$js" ]] && "$qdbus" org.kde.plasmashell /PlasmaShell \
         org.kde.PlasmaShell.evaluateScript "$(cat "$js")" >/dev/null 2>&1
+    # the launcher between the bar and the dock's top: its place is written with the shell stopped
+    [[ -f "$HERE/dock-order.sh" ]] && bash "$HERE/dock-order.sh" >/dev/null 2>&1
 fi
 [[ "$(cat "$STATE/variant" 2>/dev/null)" == "$variant" && "$(cat "$STATE/accent" 2>/dev/null)" == "$accent" ]] && exit 0
 echo "$variant" > "$STATE/variant"   # first, so the writes below do not start a second run

@@ -69,7 +69,7 @@ Components and where they install (details in the skill):
 | Window decoration (Aurorae, SVG) | `~/.local/share/aurorae/themes/` |
 | Application style (CSS for Union, layered on its Breeze style; KDE Flatpaks get a copy) | `~/.local/share/union/styles/`, `~/.var/app/<id>/data/union/styles/` |
 | Global theme (L&F: splash, defaults, panel layout) | `~/.local/share/plasma/look-and-feel/` |
-| Icons (Ubuntu's Yaru 26.04 from `src/yaru/`, the `my-kde-symbolic` layer, one index theme per variant) | `~/.local/share/icons/` |
+| Icons (Ion, our own set from `src/ion/` via `tools/ion.py`, both variants; under it Ubuntu's Yaru 26.04 from `src/yaru/` and the `my-kde-symbolic` layer; one index theme per variant) | `~/.local/share/icons/` |
 | GTK layer (over Breeze GTK, both variants; libadwaita colours and corners in the GTK4 file only; the active one between markers; Flatpaks get a read-only grant) | `~/.local/share/my-kde/gtk/`, `~/.config/gtk-{3,4}.0/gtk.css`, `~/.local/share/flatpak/overrides/global` |
 | Konsole colors + profile | `~/.local/share/konsole/` |
 | Kate/KWrite color theme | `~/.local/share/org.kde.syntax-highlighting/themes/` |
@@ -154,7 +154,19 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
 - **Fonts: Ubuntu Sans and Ubuntu Sans Mono** (2026-12-14, the user asked for Ubuntu's official font
   everywhere; before that Inter and Geist Mono, 2026-12-10). Ubuntu 26.04's own files
   (`fonts-ubuntu` 0.869), bundled in `src/fonts/` with the Ubuntu Font Licence.
-- **Icons: Ubuntu's Yaru, nothing of our own** (2026-12-14, the user: "a mature operating system",
+- **Icons: Ion, our own set** (2026-12-16, the user: "our own icon sets, like macOS; this is the
+  heart of feeling like a separate operating system", end to end, "not a macOS copy"; supersedes
+  the Yaru decision below). Drawn in code (`src/ion/*.py`, `tools/ion.py`), colours only from the
+  palette's `icons` block. Every app sits in **one frame** (a 112 px rounded tile, zero margin to
+  the icon's edge: "no space around icons, zero to zero") and only its inside changes; symbols are
+  drawn on a 16 grid, fitted to 16 px live, in the text colour with the accent baked per variant;
+  folders, drives and file types share one folder and one page. The tray draws its glyphs at
+  `icons.panel_glyph` 16 in a 22 px slot (the user, after 18 and the full 22). The launcher is an
+  Ion icon too and stands at the dock's top, like Ubuntu's (the same day, the user); the desktop
+  dots took its place at the bar's far left. Everything KDE draws and the popular apps of the
+  market, not only this machine's, is the goal; the work goes in rounds of three agents. Yaru
+  stays underneath for names Ion has not drawn.
+- **Icons: Ubuntu's Yaru, nothing of our own** (2026-12-14 to 2026-12-16, superseded above; the user: "a mature operating system",
   "we will never use our own icons", plain Yaru from Ubuntu 26.04, no community sets, no Kubuntu or
   other flavours). `src/yaru/` holds Ubuntu 26.04's package `yaru-theme-icon_26.04.5.1ubuntu_all.deb`
   unchanged (sha256 checked); `install.sh icons` unpacks its themes and `yaru.py` makes the
@@ -374,9 +386,14 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   window's own frame (Aurorae, GTK's client-side windows) takes `radius.frame` 0; cards, Alt+Tab and
   the IDE's islands keep `window` 8.
   **Windows cast no shadow** (2026-12-16, the user: "I said I don't want shadows", on every side of
-  every window, dark and light): Aurorae's shadow pieces draw nothing (`DECO["shadow"]` 0) and GTK's
-  client-side windows keep only their hairline. **Nor do popups, menus and tooltips** (the same day,
-  the user): the Plasma style, Union, GTK and VS Code draw only their hairline; shadows inside a
+  every window, dark and light): Aurorae's shadow pieces draw nothing (`DECO["shadow"]` 0).
+  **Nor an outline** (the same day, the user: the line round a window that is not maximised): Aurorae
+  draws its outline in the window colour and GTK's client-side windows lost their hairline; a window
+  is told from the wallpaper and the panels by its tone, from another window by its title bar.
+  **Popups, menus and tooltips cast no shadow either** (the same day, the user): the Plasma style,
+  Union, GTK and VS Code draw only their hairline, which Plasma drops on the side a popup shares with
+  its panel; there Plasma's own separator (`widgets/line`) is drawn in the panel colour, so popup
+  and panel part by tone alone (it fell back to Breeze's light line before). Shadows inside a
   window (cards, a switch's knob) stay.
   **The bar and the dock are square** (2026-12-15, the user: the dock's foot showed the desktop
   through a rounded corner): `radius.panel` 0. Plasma squares a panel's corners only where it decides
@@ -430,6 +447,29 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   grid stands at the L's elbow, and the L is told from the windows by its darker tone alone. No launch spinner over an icon (2026-12-14:
   Breeze's circle looked odd on Yaru's rectangles; `klaunchrc TaskbarButton=false`, the pointer
   still waits; the spinner elsewhere stays Plasma's, the user's pick).
+- **The header is a step lighter** (2026-12-16, the user: a maximised window's top could not be
+  told from the bar and the dock; asked how Ubuntu does it, took the recommendation). KDE's Header
+  colours (title bar, toolbars, GTK header bars) take the palette's `header` tone (dark `#1f232a`,
+  light `#eceef2`), as Breeze Dark's header is lighter than its window; the bar and dock (`bg0`),
+  the window (`bg1`) and the view (`bg2`) are unchanged. Aurorae's top row of pieces holds the whole
+  title bar so it takes the tone. **No side or bottom frame** (the same day, the user saw a step
+  where the window-coloured 4 px side frame met the lighter toolbar): KWin's border size is `None`,
+  which keeps invisible resize borders outside the window. Making the bar
+  near black, Ubuntu's way, was offered and not taken: alone it parts them too little and makes the
+  darkest thing on screen darker.
+- **No lines anywhere** (2026-12-16, the user: "I don't want a line anywhere, remove them from the
+  whole theme"). No frame, hairline, outline or separator line on any surface or control: windows,
+  popups, menus, tooltips, dialogs, tab frames, list headers, menu and toolbar separators, the
+  launcher's footer, split buttons, chips, messages, Kate's gutter, VS Code's and JetBrains' panels.
+  What took their place: menus, popups, Plasma's popups and tooltips take the palette's `raised`
+  tone, lighter than both the window and the view (dark `#272c35`, light `#f3f5f8`; `bg2` was tried
+  first and matched Dolphin's file list, the user could not tell a menu from it); check boxes,
+  radios and switches are filled wells (half `border`, half `border_strong`; `border_strong` under
+  the pointer); separators keep their room and draw nothing; the
+  current item in a view is a soft fill. Kept, because they mark a state and not an edge: the
+  keyboard focus ring, a focused text field's accent edge, the rubber-band selection, the slider's
+  focus ring, and the editors' indent guides and rulers. Check boxes and radios in GTK keep Breeze
+  GTK's drawing.
 - **Status colours differ in lightness** (2026-12-12, option B of the status canvas): the three sat at
   nearly one lightness and merged for red-green colour blindness (light variant: 0.1 L* apart). Same
   hues, spread: dark `positive #36c888`, `neutral #feca6e`, `negative #f15e5f`; light `#20905c`,

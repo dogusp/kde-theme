@@ -6,8 +6,10 @@
 A developer-friendly KDE Plasma 6 theme, written end to end in this repo for long days at the screen:
 colours, Plasma style, window decoration, application style, icons, terminal, editors and IDEs (Kate,
 VS Code, JetBrains IDEs), wallpaper, fonts and the top bar widgets all come from one palette
-(`palette/my-kde.json`). Icons and fonts are Ubuntu's own: the Yaru icon theme and Ubuntu Sans from
-Ubuntu 26.04, kept in the repository as Ubuntu ships them. No store downloads, no Kvantum, no
+(`palette/my-kde.json`). The icons are the theme's own set, Ion, drawn in code from the same
+palette: one frame for every app, one grid for every symbol, folders and file types to match, with
+Ubuntu's Yaru beneath for names Ion has not drawn yet. The fonts are Ubuntu Sans from Ubuntu 26.04,
+kept in the repository as Ubuntu ships them. No store downloads, no Kvantum, no
 third-party widgets.
 
 Made for development work: syntax colours shared by Kate, VS Code and JetBrains IDEs, Dolphin set up
@@ -88,9 +90,9 @@ bar and the dock are one L: the launcher's icon stands over the dock's middle, a
 | fonts (Ubuntu Sans, Ubuntu Sans Mono; Ubuntu Font Licence) | `src/fonts/` | `~/.local/share/fonts/my-kde/` |
 | colors | generated | `~/.local/share/color-schemes/my-kde.colors` |
 | plasma (panel, popups, tooltips) | generated | `~/.local/share/plasma/desktoptheme/my-kde/` |
-| decoration (Aurorae: rounded outline, shadow, Yaru's window glyphs) | generated | `~/.local/share/aurorae/themes/my-kde/` |
+| decoration (Aurorae: square, no outline, frame or shadow, Yaru's window glyphs) | generated | `~/.local/share/aurorae/themes/my-kde/` |
 | appstyle (application style, CSS for Union) | `src/union/` | `~/.local/share/union/styles/my-kde/`, and `~/.var/app/<id>/data/union/styles/` for KDE Flatpaks |
-| icons (Ubuntu's Yaru 26.04, its accent themes, the `my-kde-symbolic` layer; one index theme per variant) | `src/yaru/` | `~/.local/share/icons/` |
+| icons (Ion, our own set, in both variants; under it Ubuntu's Yaru 26.04, its accent themes and the `my-kde-symbolic` layer; one index theme per variant) | `src/ion/`, `tools/ion.py`, `src/yaru/` | `~/.local/share/icons/` |
 | gtk (GTK apps: the theme's corners, hover, focus, tabs and title buttons over Breeze GTK) | `src/gtk/` | `~/.local/share/my-kde/gtk/`, a marked block in `~/.config/gtk-{3,4}.0/gtk.css`, a read-only grant of both folders in `~/.local/share/flatpak/overrides/global` |
 | konsole | generated | `~/.local/share/konsole/` |
 | kate | generated | `~/.local/share/org.kde.syntax-highlighting/themes/` |

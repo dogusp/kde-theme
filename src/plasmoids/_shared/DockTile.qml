@@ -10,6 +10,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.ksvg as KSvg
 import org.kde.kirigami as Kirigami
+import "Palette.js" as Pal
 
 MouseArea {
     id: tile
@@ -40,6 +41,17 @@ MouseArea {
         anchors.fill: parent
         imagePath: "widgets/tasks"
         prefix: [""]                  // no box round the icon: the icon stands alone, like the apps'
+    }
+    // while its popup is open, a rounded square just round the icon in the theme's press fill
+    // (2026-12-16, the user: Plasma's marker spanned the dock's width; "only the icon")
+    Rectangle {
+        anchors.centerIn: icon
+        width: icon.width + 8
+        height: width
+        radius: Pal.radius.control
+        color: Kirigami.Theme.textColor
+        opacity: tile.lit ? Pal.state.press : 0
+        Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
     }
     Kirigami.Icon {
         id: icon

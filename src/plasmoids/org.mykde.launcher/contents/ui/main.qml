@@ -1,5 +1,6 @@
 /*
- * Launcher: the grid button at the left of the my-kde top bar (also on Meta).
+ * Launcher: the app grid tile at the top of the my-kde dock, or at the left of the top bar
+ * when there is no dock (also on Meta).
  *
  * Search first: the field has focus the moment it opens, and typing searches
  * apps, files and settings through Plasma's runners. With the field empty it
@@ -191,6 +192,9 @@ PlasmoidItem {
     compactRepresentation: MouseArea {
         id: compact
         hoverEnabled: true
+        // in the dock (2026-12-16, the user: at the top of the dock, like Ubuntu): one of the dock's
+        // tiles, its slot as tall as the dock is wide, nothing drawn behind it, as the apps
+        readonly property bool inDock: Plasmoid.formFactor === PlasmaCore.Types.Vertical
         // The dock's width as it is now: the screen's free area starts where the left panel ends, so a
         // dock made wider or narrower in its panel settings moves the button with it. dockWidth (what
         // install wrote) says our dock is there, and stands in while the panels float, where that
@@ -235,12 +239,20 @@ PlasmoidItem {
         // With the dock the button reaches one spacing past the dock's edge, so the desktop dots
         // start where they did when a separator stood on that edge (2026-12-15 to 2026-12-16; the
         // user wanted the bar and the dock as one, and the line cut the grid off as a box)
-        property real slot: dock > 0 ? Math.max(height, dockLeft + dock + Kirigami.Units.smallSpacing - origin) : height
-        property real iconX: dock > 0 ? dockLeft + dock / 2 - origin : slot / 2
-        Layout.minimumWidth: slot
-        Layout.preferredWidth: slot
-        Layout.maximumWidth: slot
-        Layout.fillHeight: true
+        property real slot: inDock ? width : dock > 0 ? Math.max(height, dockLeft + dock + Kirigami.Units.smallSpacing - origin) : height
+        property real iconX: inDock ? width / 2 : dock > 0 ? dockLeft + dock / 2 - origin : slot / 2
+        Layout.minimumWidth: inDock ? -1 : slot
+        Layout.preferredWidth: inDock ? -1 : slot
+        Layout.maximumWidth: inDock ? -1 : slot
+        Layout.fillHeight: !inDock
+        Layout.fillWidth: inDock
+        // Plasma gives a dock widget a square slot (52) and the task manager's apps stand 44 apart
+        // (a 32 px icon at iconSpacing -1, measured 2026-12-16): the icon sits 4 px low in its slot,
+        // so it is as far from the first app as the apps are from each other
+        readonly property real dockDrop: 4
+        Layout.minimumHeight: inDock ? width : -1
+        Layout.preferredHeight: inDock ? width : -1
+        Layout.maximumHeight: inDock ? width : -1
         // in step with the dock, which Plasma slides in and out over the same time
         Behavior on slot { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
         Behavior on iconX { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
@@ -256,18 +268,35 @@ PlasmoidItem {
             anchors.verticalCenter: parent.verticalCenter
             radius: {{radius_control}}
             color: Kirigami.Theme.textColor
+            visible: !compact.inDock
             opacity: root.expanded ? Pal.state.press : (compact.containsMouse ? Pal.state.hover : 0)
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
         }
-        Kirigami.Icon {
-            anchors.verticalCenter: parent.verticalCenter
-            x: Math.round(compact.iconX - width / 2)
-            // Yaru draws the grid's dots 3 px in from each side of 16, so at 16 the dots were 10 px
-            // and read small; at 28 they are about 17, as tall as the tray's square glyphs
-            width: 28
+        // in the dock: while the launcher is open, a rounded square just round the icon, as the
+        // dock's other widgets show theirs (2026-12-16, the user: Plasma's marker spanned the dock)
+        Rectangle {
+            anchors.centerIn: dockIcon
+            width: dockIcon.width + 8
             height: width
-            roundToIconSize: false   // Kirigami would draw it at 22, the standard size below
-            source: "view-app-grid-symbolic"   // the icon theme's own app grid
+            radius: {{radius_control}}
+            color: Kirigami.Theme.textColor
+            visible: compact.inDock
+            opacity: root.expanded ? Pal.state.press : 0
+            Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+        }
+        Kirigami.Icon {
+            id: dockIcon
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: compact.inDock ? compact.dockDrop : 0
+            x: Math.round(compact.iconX - width / 2)
+            // Ion's own launcher icon, in the frame of the dock's icons and at their size, so the
+            // corner of the L is one of them (2026-12-16, the user: the plain grid did not sit with
+            // the framed dock icons); another icon theme gives its app grid
+            width: 32
+            height: width
+            roundToIconSize: false
+            source: "org.mykde.launcher"
+            fallback: "view-app-grid-symbolic"
             active: compact.containsMouse
         }
     }
@@ -387,7 +416,9 @@ PlasmoidItem {
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
                     cellWidth: Math.floor(width / 5)
-                    cellHeight: Kirigami.Units.gridUnit * 4
+                    // room between the rows (2026-12-16, the user: the icon of the row below stood
+                    // right under the name above); at 4 grid units the tile filled the cell
+                    cellHeight: Kirigami.Units.gridUnit * 5
                     currentIndex: -1
                     model: root.pins
                     delegate: AppTile {
@@ -490,11 +521,10 @@ PlasmoidItem {
             }
 
             // ------------------------------------------------ foot: user + power
-            Rectangle {
+            // no line above it (2026-12-16, the user: no lines anywhere); the room it stood in stays
+            Item {
                 Layout.fillWidth: true
                 implicitHeight: 1
-                color: Kirigami.Theme.textColor
-                opacity: 0.08
             }
             RowLayout {
                 Layout.fillWidth: true

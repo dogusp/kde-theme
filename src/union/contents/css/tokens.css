@@ -20,6 +20,7 @@
     --mk-bg2: {{bg2}};
     --mk-bg3: {{bg3}};
     --mk-border: {{border}};
+    --mk-raised: {{raised}};
     --mk-border-strong: {{border_strong}};
     --mk-fg: {{fg}};
     --mk-fg-soft: {{fg_soft}};
@@ -50,35 +51,29 @@
        of those knobs is pointed at our own quiet fills, so a rule written only upstream still
        draws in the my-kde language. */
     --button-active-highlight-color: mix({{bg3}}, {{fg}}, 0.06);
-    --button-active-border-highlight-color: var(--mk-border-strong);
     --button-active-checked-color: var(--mk-selection);
     --button-active-header-highlight-color: var(--mk-hover);
     --button-active-header-checked-color: var(--mk-checked);
     --button-active-focus-color: var(--mk-ring);
     --button-inactive-highlight-color: mix({{bg3}}, {{fg}}, 0.04);
     --button-inactive-checked-color: var(--mk-selection-inactive);
-    --button-border-highlight: 1px solid var(--mk-border-strong);
     --focus-highlight-color: var(--mk-selection);
     --window-highlight-color: var(--mk-selection);
     --view-highlight-color: var(--mk-selection);
-    --window-border-highlight-color: var(--mk-border-strong);
 
     --combobox-popup-background-color: var(--mk-bg2);
     --combobox-popup-highlight-color: var(--mk-selection);
     --combobox-popup-text-color: var(--mk-fg);
 
     --card-background-color: var(--mk-bg2);
-    --card-border-color: var(--mk-border);
     --card-hover-color: mix({{bg2}}, {{fg}}, 0.04);
     --card-pressed-color: mix({{bg2}}, {{fg}}, 0.08);
     --chip-background-color: var(--mk-bg3);
 
     --tooltip-background-color: var(--mk-bg3);
-    --tooltip-border-color: var(--mk-border);
     --tooltip-text-color: var(--mk-fg-soft);
 
     --bar-active-background-color: var(--mk-bg3);
-    --bar-active-border-color: var(--mk-bg3);
     --bar-track-active-background-color: var(--mk-accent);
     --bar-track-active-border-color: var(--mk-accent);
     --bar-handle-active-background-color: var(--mk-fg-soft);
@@ -100,4 +95,47 @@
 :root {
     --tab-highlight-size: 0px;
     --tab-default-height: 30px;
+
+    /* No lines anywhere (2026-12-16, the user): every edge Breeze's style draws is transparent; a
+       control is told by its fill, a menu or popup by its step in tone. Focus keeps its ring. */
+    --bar-disabled-border-color: transparent;
+    --button-active-border-color: transparent;
+    --button-active-border-highlight-color: transparent;
+    --button-active-header-border-color: transparent;
+    --button-disabled-border-color: transparent;
+    --button-inactive-border-color: transparent;
+    --card-border-color: transparent;
+    --card-disabled-border-color: transparent;
+    --checkable-indicator-active-border-color: transparent;
+    --checkable-indicator-active-highlight-border-color: transparent;
+    --checkable-indicator-disabled-border-color: transparent;
+    --complementary-active-border-color: transparent;
+    --complementary-inactive-border-color: transparent;
+    --dial-active-border-color: transparent;
+    --dial-disabled-border-color: transparent;
+    --dial-handle-active-border-color: transparent;
+    --dial-handle-disabled-border-color: transparent;
+    --dial-handle-inactive-border-color: transparent;
+    --dial-inactive-border-color: transparent;
+    --header-active-border-color: transparent;
+    --header-border-color: transparent;
+    --header-disabled-border-color: transparent;
+    --header-inactive-border-color: transparent;
+    --switch-handle-active-border-color: transparent;
+    --switch-handle-active-highlight-border-color: transparent;
+    --switch-handle-disabled-border-color: transparent;
+    --switch-indicator-active-border-color: transparent;
+    --switch-indicator-active-highlight-border-color: transparent;
+    --switch-indicator-disabled-border-color: transparent;
+    --tooltip-border-color: transparent;
+    --view-border-color: transparent;
+    --view-disabled-border-color: transparent;
+    --window-active-border-color: transparent;
+    --window-border-color: transparent;
+    --window-border-highlight-color: transparent;
+    --window-disabled-border-color: transparent;
+    --window-inactive-border-color: transparent;
+    --bar-active-border-color: transparent;
+    --button-border-highlight: 1px solid transparent;
+    --button-border: 1px solid transparent;
 }

@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""Ion, the theme's own icon set: build, measure, check and look (standard library only).
+
+    python3 tools/ion.py build OUT        write the icon themes (OUT/my-kde-ion, OUT/my-kde-ion-light)
+    python3 tools/ion.py check            the rules every icon must meet (also run by tools/check.py)
+    python3 tools/ion.py measure [KEY..]  development: measure symbolic glyphs with KDE's own renderer
+                                          (ksvgtopng) and store their bounds in src/ion/bounds.json
+    python3 tools/ion.py sheet OUT.png [GROUP|KEY..]
+                                          development: a contact sheet of icons, both variants, from
+                                          16 px up, rendered by ksvgtopng (needs ImageMagick's magick)
+
+The drawings are in src/ion/*.py; src/ion/core.py says how they are drawn and the rules.
+"""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import xml.dom.minidom
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "src", "ion"))
+import core  # noqa: E402
+
+core.load_all()
+
+THEMES = {"my-kde-ion": "graphite", "my-kde-ion-light": "porcelain"}
+FORBIDDEN = re.compile(r"<(filter|mask|clipPath|image|text|pattern|foreignObject|use|style(?! type=\"text/css\" id=\"current-color-scheme\"))\b")
+HEX = re.compile(r"#[0-9a-fA-F]{6}\b")
+
+
+def index_theme(name, material):
+    title = "My KDE Ion" + (" Light" if material == "porcelain" else "")
+    # the tray's 22 px slot first: KDE takes the first folder that fits a size
+    # (KDE looks for size x scale on a scaled screen: without the @2x/@3x folders a 22 at 1.5x found the
+    # full-box glyph at 44; they are links to the same folder, as in Breeze)
+    dirs = [("symbolic/22", 22, 22, 22, "Status", 1), ("symbolic/22@2x", 22, 22, 22, "Status", 2),
+            ("symbolic/22@3x", 22, 22, 22, "Status", 3), ("apps/32", 32, 8, 32, "Applications", 1),
+            ("apps/scalable", 128, 33, 512, "Applications", 1), ("symbolic", 16, 8, 512, "Status", 1)]
+    for ctx, title in (("places", "Places"), ("mimetypes", "MimeTypes"), ("devices", "Devices"), ("categories", "Categories")):
+        dirs[-1:-1] = [("%s/32" % ctx, 32, 8, 32, title, 1), ("%s/scalable" % ctx, 128, 33, 512, title, 1)]
+    out = ["[Icon Theme]", "Name=%s" % title, "Comment=Ion, the icons of My KDE", "Inherits=hicolor",
+           "Directories=%s" % ",".join(d[0] for d in dirs), ""]
+    for d, size, lo, hi, ctx, scale in dirs:
+        out += ["[%s]" % d, "Size=%d" % size, "Scale=%d" % scale, "MinSize=%d" % lo, "MaxSize=%d" % hi, "Type=Scalable",
+                "Context=%s" % ctx, ""]
+    return "\n".join(out)
+
+
+def build(out):
+    for name, material in THEMES.items():
+        base = os.path.join(out, name)
+        if os.path.isdir(base):
+            shutil.rmtree(base)
+        for d in ("apps/32", "apps/scalable", "symbolic"):
+            os.makedirs(os.path.join(base, d))
+        for ctx in ("places", "mimetypes", "devices", "categories"):
+            for d in ("32", "scalable"):
+                os.makedirs(os.path.join(base, ctx, d))
+        with open(os.path.join(base, "index.theme"), "w") as f:
+            f.write(index_theme(name, material))
+        for key, a in sorted(core.APPS.items()):
+            big, small = core.app_svg(key, material), core.app_svg(key, material, small=True)
+            for n in a["names"]:
+                open(os.path.join(base, "apps/scalable", n + ".svg"), "w").write(big)
+                open(os.path.join(base, "apps/32", n + ".svg"), "w").write(small)
+        for key, it in sorted(core.ITEMS.items()):
+            big, small = core.item_svg(key, material), core.item_svg(key, material, small=True)
+            for n in it["names"]:
+                open(os.path.join(base, it["context"], "scalable", n + ".svg"), "w").write(big)
+                open(os.path.join(base, it["context"], "32", n + ".svg"), "w").write(small)
+        os.makedirs(os.path.join(base, "symbolic", "22"))
+        for x in ("22@2x", "22@3x"):
+            os.symlink("22", os.path.join(base, "symbolic", x))
+        for key, g in sorted(core.SYMBOLIC.items()):
+            svg, slot = core.sym_svg(key), core.sym_svg_slot(key)
+            for n in g["names"]:
+                for nn in (n, n + "-symbolic") if not n.endswith("-symbolic") else (n,):
+                    open(os.path.join(base, "symbolic", nn + ".svg"), "w").write(svg)
+                    open(os.path.join(base, "symbolic", "22", nn + ".svg"), "w").write(slot)
+    return out
+
+
+ACCENT_EL = re.compile(r'<(path|rect|circle|ellipse|polygon|polyline|line|g)\b([^>]*?)\bclass="ColorScheme-ActiveText"([^>]*?)(/?)>')
+
+
+def bake_accent(svg, accent):
+    """the accent role with the accent written in: Plasma gives an icon its selection colour as
+    Highlight (a dark tint in this theme) and no ActiveText at all, so a variant's own theme holds the
+    glyphs that use the accent, with it filled in"""
+    def one(m):
+        attrs = (m.group(2) + m.group(3)).replace('"currentColor"', '"%s"' % accent)
+        return "<%s%s%s>" % (m.group(1), attrs.rstrip(), m.group(4))
+    return ACCENT_EL.sub(one, svg)
+
+
+def build_accent(out, accent):
+    """write the glyphs that use the accent into OUT/symbolic, the accent filled in; returns the count"""
+    d = os.path.join(out, "symbolic")
+    os.makedirs(os.path.join(d, "22"), exist_ok=True)
+    for x in ("22@2x", "22@3x"):
+        if not os.path.lexists(os.path.join(d, x)):
+            os.symlink("22", os.path.join(d, x))
+    n = 0
+    for key, g in sorted(core.SYMBOLIC.items()):
+        svg = core.sym_svg(key)
+        if "ColorScheme-ActiveText" not in svg.split("</style>", 1)[1]:
+            continue
+        svg, slot = bake_accent(svg, accent), bake_accent(core.sym_svg_slot(key), accent)
+        for name in g["names"]:
+            for nn in (name, name + "-symbolic") if not name.endswith("-symbolic") else (name,):
+                with open(os.path.join(d, nn + ".svg"), "w") as f:
+                    f.write(svg)
+                with open(os.path.join(d, "22", nn + ".svg"), "w") as f:
+                    f.write(slot)
+        n += 1
+    return n
+
+
+def all_svgs():
+    for key in sorted(core.APPS):
+        for m in ("graphite", "porcelain"):
+            yield "app %s (%s)" % (key, m), core.app_svg(key, m)
+            yield "app %s (%s, small)" % (key, m), core.app_svg(key, m, small=True)
+    for key in sorted(core.SYMBOLIC):
+        yield "symbolic %s" % key, core.sym_svg(key)
+    for key in sorted(core.ITEMS):
+        for m in ("graphite", "porcelain"):
+            yield "item %s (%s)" % (key, m), core.item_svg(key, m)
+            yield "item %s (%s, small)" % (key, m), core.item_svg(key, m, small=True)
+
+
+def check():
+    errors = []
+    seen = {}
+    for table, kind in ((core.APPS, "app"), (core.SYMBOLIC, "symbolic"), (core.ITEMS, "item")):
+        for key, v in table.items():
+            if not v["names"]:
+                errors.append("%s %s: answers for no icon name" % (kind, key))
+            for n in v["names"]:
+                tag = {"app": "apps", "symbolic": "symbolic", "item": "item"}[kind]
+                if (tag, n) in seen:
+                    errors.append("%s: icon name %s drawn twice (%s and %s)" % (kind, n, seen[(tag, n)], key))
+                seen[(tag, n)] = key
+                if not re.fullmatch(r"[a-z0-9][a-z0-9._+-]*", n, re.I):
+                    errors.append("%s %s: odd icon name %r" % (kind, key, n))
+    for what, svg in all_svgs():
+        try:
+            xml.dom.minidom.parseString(svg)
+        except Exception as e:  # noqa: BLE001
+            errors.append("%s: does not parse: %s" % (what, e))
+            continue
+        m = FORBIDDEN.search(svg)
+        if m:
+            errors.append("%s: <%s> is not drawn by QtSvg or not allowed in Ion" % (what, m.group(1)))
+        if what.startswith("symbolic"):
+            body = svg.split("</style>", 1)[1]
+            defs, _, body = body.partition("</defs>")
+            shade = {x for x in HEX.findall(defs)} - {core.WHITE, core.BLACK}
+            if shade:
+                errors.append("%s: a gradient in %s; symbolic gradients only shade with white and black" % (what, ", ".join(sorted(shade))))
+            h = HEX.search(body)
+            if h:
+                errors.append("%s: fixed colour %s; use a colour scheme role (s.fill(d, 'highlight'))" % (what, h.group()))
+    for f in sorted(os.listdir(core.HERE)):
+        if f.endswith(".py"):
+            for n, line in enumerate(open(os.path.join(core.HERE, f), encoding="utf-8"), 1):
+                h = HEX.search(line)
+                if h:
+                    errors.append("src/ion/%s:%d: colour written by hand (%s); it belongs in the palette (icons)" % (f, n, h.group()))
+    b = core.bounds()
+    for key in sorted(core.SYMBOLIC):
+        if key not in b:
+            errors.append("symbolic %s: not measured; run python3 tools/ion.py measure %s" % (key, key))
+        elif b[key]["digest"] != core.sym_digest(key):
+            errors.append("symbolic %s: changed since it was measured; run python3 tools/ion.py measure %s" % (key, key))
+    for key in sorted(set(b) - set(core.SYMBOLIC)) if not os.environ.get("ION_FILES") else ():
+        errors.append("bounds.json: %s has no drawing any more; run python3 tools/ion.py measure" % key)
+    return errors
+
+
+def render(svg, px, path):
+    with tempfile.NamedTemporaryFile("w", suffix=".svg", delete=False) as f:
+        f.write(svg)
+    try:
+        subprocess.run(["ksvgtopng", str(px), str(px), f.name, path], check=True, capture_output=True)
+    finally:
+        os.unlink(f.name)
+
+
+def measure(keys):
+    b = core.bounds()
+    keys = keys or sorted(core.SYMBOLIC)
+    with tempfile.TemporaryDirectory() as t:
+        for key in keys:
+            p = os.path.join(t, "g.png")
+            render(core.sym_svg(key, size=160, fitted=False), 160, p)
+            r = subprocess.run(["magick", p, "-alpha", "extract", "-threshold", "8%", "-format", "%@", "info:"],
+                               capture_output=True, text=True, check=True).stdout
+            wh, x, y = r.split("+")
+            w, h = wh.split("x")
+            b[key] = {"box": [int(x) / 10, int(y) / 10, int(w) / 10, int(h) / 10], "digest": core.sym_digest(key)}
+    if not os.environ.get("ION_FILES"):
+        for k in [k for k in b if k not in core.SYMBOLIC]:
+            del b[k]
+    with open(core.BOUNDS_FILE, "w") as f:
+        json.dump(dict(sorted(b.items())), f, indent=1)
+        f.write("\n")
+    print("measured %d" % len(keys))
+
+
+def sheet(out, sel):
+    pal = core.PALETTE
+    grounds = {"graphite": pal["colors"]["bg1"], "porcelain": pal["variants"]["light"]["colors"]["bg1"]}
+    sym_fg = {"graphite": pal["colors"], "porcelain": pal["variants"]["light"]["colors"]}
+
+    def pick(table):
+        if not sel:
+            return sorted(table)
+        return sorted(k for k, v in table.items() if k in sel or v["group"] in sel)
+
+    apps, syms, items = pick(core.APPS), pick(core.SYMBOLIC), pick(core.ITEMS)
+    rows = []
+    with tempfile.TemporaryDirectory() as t:
+        for m in ("graphite", "porcelain"):
+            bg = grounds[m]
+            for key in apps + items:
+                cells = []
+                for px, small in ((16, True), (24, True), (32, True), (48, False), (96, False)):
+                    p = os.path.join(t, "%s-%s-%d.png" % (m, key, px))
+                    render((core.app_svg if key in core.APPS else core.item_svg)(key, m, small=small), px, p)
+                    cells.append(p)
+                r = os.path.join(t, "row-%s-%s.png" % (m, key))
+                subprocess.run(["magick", "montage"] + cells + ["-tile", "x1", "-geometry", "+8+6", "-gravity", "center",
+                                "-background", bg, "-label", "", r], check=True)
+                rows.append(r)
+            if syms:
+                c = sym_fg[m]
+                cells = []
+                for key in syms:
+                    svg = core.sym_svg(key, size=16)
+                    for role, tok in (("text", "fg"), ("highlight", None), ("positive", "positive"), ("neutral", "neutral"),
+                                      ("negative", "negative"), ("background", "bg0")):
+                        cls = core.SYM_CLASSES[role]
+                        col = c[tok] if tok else (pal["accents"]["colors"]["blue"] if False else core.TOK["symbolic"]["highlight"])
+                        if m == "porcelain" and role == "highlight":
+                            col = pal["variants"]["light"]["colors"].get("accent", col)
+                        if role == "background":
+                            col = bg
+                        svg = re.sub(r"\.%s \{ color: #[0-9a-f]{6}; \}" % cls, ".%s { color: %s; }" % (cls, col), svg)
+                    for px in (16, 48):
+                        p = os.path.join(t, "s-%s-%s-%d.png" % (m, key, px))
+                        render(svg, px, p)
+                        cells.append(p)
+                r = os.path.join(t, "srow-%s.png" % m)
+                subprocess.run(["magick", "montage"] + cells + ["-tile", "%dx" % min(len(cells), 24), "-geometry", "+6+6",
+                                "-gravity", "center", "-background", bg, r], check=True)
+                rows.append(r)
+        subprocess.run(["magick"] + rows + ["-gravity", "west", "-background", "#808080", "-append", out], check=True)
+    print(out)
+
+
+def main():
+    a = sys.argv[1:]
+    if not a:
+        print(__doc__)
+        return 2
+    if a[0] == "build":
+        print(build(a[1]))
+    elif a[0] == "check":
+        errs = check()
+        for e in errs:
+            print("ion: " + e)
+        print("ion: %d app icons, %d symbolic, %s" % (len(core.APPS), len(core.SYMBOLIC), "ok" if not errs else "%d problems" % len(errs)))
+        return 1 if errs else 0
+    elif a[0] == "measure":
+        measure(a[1:])
+    elif a[0] == "sheet":
+        sheet(a[1], a[2:])
+    else:
+        print(__doc__)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

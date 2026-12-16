@@ -1,14 +1,38 @@
 /* GTK apps, layered over Breeze GTK: the theme's corners, hover, focus and tabs (docs/DESIGN.md
    sections 3 and 4). Generated from the palette; KDE's colors.css still gives every other colour. */
 
-/* raised buttons and fields: the control corner; hover lightens the edge, never the accent */
+/* No lines anywhere (2026-12-16, the user): every edge Breeze GTK draws is transparent and its
+   separators keep their room but draw nothing; a control is told by its fill, a menu or popover by
+   its step in tone. Check boxes and radios keep theirs (Breeze GTK draws them as one piece), and
+   keyboard focus keeps its accent. */
+*:not(check):not(radio) {
+    border-color: transparent;
+}
+separator {
+    background: transparent;
+}
+headerbar, .titlebar {
+    box-shadow: none;
+}
+/* the title bar in the header tone, as KDE's own windows (2026-12-16, the user: a maximised
+   window's top could not be told from the bar) */
+headerbar, .titlebar, headerbar:backdrop, .titlebar:backdrop {
+    background-color: {{header}};
+    background-image: none;
+}
+entry:focus-within, spinbutton:focus-within {
+    border-color: alpha({{accent}}, {{state_focus}});
+}
+
+/* raised buttons and fields: the control corner; hover lightens the fill, never the accent */
 button, entry, spinbutton, combobox button, dropdown > button, menubutton > button,
 colorbutton > button, fontbutton > button, filechooserbutton > button, appchooserbutton > button {
     border-radius: {{radius_control}}px;
 }
 button:not(.flat):not(.titlebutton):not(.image-button):hover,
 combobox button:hover {
-    border-color: {{border_strong}};
+    background-image: none;
+    background-color: mix({{bg3}}, {{fg}}, 0.06);
 }
 button:not(.flat):not(.titlebutton):checked,
 button:not(.flat):not(.titlebutton):active {
@@ -117,17 +141,23 @@ tooltip, tooltip.background {
     border-radius: {{radius_tooltip}}px;
 }
 
-/* No window shadow (2026-12-16, the user, as for KWin's frame): a client-side window keeps only its
-   hairline. The transparent spread is not drawn; GTK takes the shadow's reach as the window's resize
-   border, so without it the edges would be hard to grab. GTK3 draws it on the decoration node,
-   GTK4 on the window itself. */
+/* No window shadow and no outline (2026-12-16, the user, as for KWin's frame). Only a transparent
+   spread is left: it is not drawn, but GTK takes the shadow's reach as the window's resize border,
+   so without it the edges would be hard to grab. GTK3 draws it on the decoration node, GTK4 on the
+   window itself. */
 .csd decoration, .csd decoration:backdrop,
 window.csd, window.csd:backdrop {
-    box-shadow: 0 0 0 1px {{border}}, 0 0 0 12px transparent;
+    box-shadow: 0 0 0 12px transparent;
 }
-/* menus and popovers likewise (2026-12-16): only their own border */
+/* menus and popovers likewise (2026-12-16): no shadow, no edge, a step lighter than the window */
 popover > contents, popover.menu > contents, menu, .menu, .context-menu, tooltip {
     box-shadow: none;
+}
+popover > contents, popover.menu > contents, menu, .menu, .context-menu {
+    background-color: {{raised}};
+}
+popover > arrow {
+    background-color: {{raised}};
 }
 window.csd.maximized, window.csd.tiled, window.csd.fullscreen,
 window.csd.tiled-top, window.csd.tiled-left, window.csd.tiled-right, window.csd.tiled-bottom,
@@ -181,29 +211,29 @@ headerbar windowcontrols button.minimize:backdrop:active, .titlebar windowcontro
     --window-fg-color: {{fg}};
     --view-bg-color: {{bg2}};
     --view-fg-color: {{fg}};
-    --headerbar-bg-color: {{bg1}};
+    --headerbar-bg-color: {{header}};
     --headerbar-fg-color: {{fg}};
-    --headerbar-backdrop-color: {{bg1}};
-    --headerbar-border-color: {{border}};
+    --headerbar-backdrop-color: {{header}};
+    --headerbar-border-color: transparent;
     --sidebar-bg-color: {{bg1}};
     --sidebar-fg-color: {{fg}};
     --sidebar-backdrop-color: {{bg1}};
-    --sidebar-border-color: {{border}};
+    --sidebar-border-color: transparent;
     --secondary-sidebar-bg-color: {{bg1}};
     --secondary-sidebar-fg-color: {{fg}};
     --secondary-sidebar-backdrop-color: {{bg1}};
-    --secondary-sidebar-border-color: {{border}};
+    --secondary-sidebar-border-color: transparent;
     --card-bg-color: {{bg2}};
     --card-fg-color: {{fg}};
     --dialog-bg-color: {{bg1}};
     --dialog-fg-color: {{fg}};
-    --popover-bg-color: {{bg1}};
+    --popover-bg-color: {{raised}};
     --popover-fg-color: {{fg}};
     --thumbnail-bg-color: {{bg2}};
     --thumbnail-fg-color: {{fg}};
     --overview-bg-color: {{bg0}};
     --overview-fg-color: {{fg}};
-    --border-color: {{border}};
+    --border-color: transparent;
     --accent-color: {{accent}};
     --accent-bg-color: {{control_fill}};
     --accent-fg-color: {{editor}};
