@@ -6,6 +6,17 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.3.2] - 2026-12-16
+
+### Added
+- Gather's grapes in Ion, for the app and for Gather installed from Chrome or Edge.
+
+### Fixed
+- Apps that name their icon by file path show Ion's drawing: Slack (a copy of its entry in
+  `~/.local/share/applications`, ours), PyCharm's own entry and web apps installed from Chrome or
+  Edge (WhatsApp Web, Gather), changed in place and put back by `--uninstall`.
+- Virtual Machine Manager's red V no longer sinks into the dark frame.
+
 ## [2.3.1] - 2026-12-16
 
 ### Fixed

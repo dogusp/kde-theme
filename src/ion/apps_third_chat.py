@@ -1,7 +1,7 @@
 """Ion app icons for other makers' apps: chat and calls.
 
-Each mark is an Ion interpretation of the brand (its silhouette and colour, on the keylines, with
-Ion's light), not a copy of its logo. Colours that are not ions come from apps_third_base.BRAND.
+Each mark is the maker's real logo in its own colours, set in the one frame with Ion's light (the
+user's rule, 2026-12-16). Colours that are not ions come from apps_third_base.BRAND.
 """
 
 from core import app, rr
@@ -113,7 +113,9 @@ def teams(d, small):
 
 
 @app("whatsapp", ["whatsapp", "com.rtosta.zapzap", "zapzap", "whatsapp-for-linux", "com.github.eneshecan.WhatsAppForLinux",
-                  "whatsapp-desktop", "whatsie"], group="third")
+                  "whatsapp-desktop", "whatsie",
+                  # WhatsApp Web installed as an app from Chrome or Edge (the id is the site's, the same everywhere)
+                  "chrome-hnpfjngllnobngcgfapefoaidbinmjnm-Default", "msedge-hnpfjngllnobngcgfapefoaidbinmjnm-Default"], group="third")
 def whatsapp(d, small):
     """a round speech bubble with a handset"""
     c = B["whatsapp"]
@@ -126,3 +128,21 @@ def whatsapp(d, small):
              "c1.1-1.2 2.8-1.4 4.2-.6l6.4 3.6c1.8 1 2 3.2.6 4.6l-2.6 2.6c-2.2 2.2-5.4 3-8.4 2C59 82.4 48.6 72 44.6 61"
              "c-1-3 0-6.2 2-8.4z")
     d.path(phone, d.paper())
+
+
+@app("gather", ["gather", "gather-town", "town.gather.Gather",
+                # Gather installed as an app from Chrome or Edge (the id is the site's, the same everywhere)
+                "chrome-odfllpnblbooflbcapnoijdnnglhpmii-Default", "msedge-odfllpnblbooflbcapnoijdnnglhpmii-Default"],
+     group="third")
+def gather(d, small):
+    """Gather's own mark: a bunch of grapes in white rings on its black square, the stem a Y"""
+    sq = rr(20, 20, 88, 88, 18)
+    d.path(sq, d.screen())
+    d.vol(sq)
+    w = 3.6 if small else 2.7
+    d.add('<g transform="translate(64 64) scale(1.3) translate(-60.6 -64.5)">')
+    rings = ((74.5, 51), (60, 59.2), (45.5, 67.2), (75.7, 68.1), (61, 76.2), (75.7, 85.3))
+    for x, y in rings:
+        d.add('<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="%s"/>' % (f(x), f(y), f(6.9 - w / 2), d.m["paper_top"], f(w)))
+    d.stroke("M52.3 44.8L46.2 37M52.3 44.8L61 38.8M52.3 44.8L53.6 52.5", d.m["paper_top"], w)
+    d.add("</g>")

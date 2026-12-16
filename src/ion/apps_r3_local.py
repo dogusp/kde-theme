@@ -90,10 +90,10 @@ def abrt(d, small):
 
 @app("virt-manager", ["virt-manager"], group="third")
 def virt_manager(d, small):
-    """Virtual Machine Manager's mark: the slanted V and M"""
-    d.halo(42, 64, 36, VIRT_RED, .4)
+    """Virtual Machine Manager's mark: the slanted V and M; its wine red lifted, or it sinks into the dark frame"""
+    d.halo(42, 64, 36, VIRT_RED, .5)
     v = poly([(22, 36), (35, 36), (45, 72), (55, 36), (68, 36), (52, 92), (38, 92)], 2)
-    solid(d, v, d.lit(VIRT_RED))
+    solid(d, v, d.two(d.light(VIRT_RED, .38), VIRT_RED))
     m = poly([(62, 92), (72, 36), (84, 36), (88, 62), (98, 36), (110, 36), (100, 92), (89, 92), (94, 64), (84, 84), (78, 84),
               (76, 64), (73, 92)], 2)
     d.add('<g transform="translate(-6 0)">')

@@ -520,6 +520,7 @@ c_icons() {
         rm -rf "$layer"
     fi
     (( APPLY )) || return 0
+    app_icon_names
     # the desktop's folder view keeps icons it has drawn until the shell restarts (seen with the file
     # type icons): a changed icon set restarts it once, at the end
     if (( CHANGED )); then run rm -f "$CACHE"/icon-cache.kcache; RESTART_SHELL=1; fi
@@ -535,6 +536,58 @@ c_icons() {
     else
         setcfg kdeglobals Icons Theme "$PKG"
     fi
+}
+
+# Apps that name their icon by file path (Icon=/usr/share/pixmaps/slack.png, an IDE's own entry:
+# Icon=/opt/.../pycharm.svg, a web app installed from Chrome or Edge: Icon=~/.local/share/icons/hicolor/
+# .../chrome-<id>-Default.png) show that picture whatever the icon theme. Where Ion draws the app
+# (the file's base name is one of a drawing's names) the line becomes the bare name:
+# - an entry in ~/.local/share/applications is changed in place, its old line saved once in
+#   named-icons-user and put back by --uninstall; an app rewriting its entry undoes it until the
+#   next install.
+# - a system app gets a copy of its entry in ~/.local/share/applications, which KDE reads before the
+#   system's: ours (manifest), made again from the system's entry at every install, gone when the
+#   app is; a copy the user made is left alone.
+app_icon_names() {
+    local f icon base dst n=0 tmp own="$STATE/named-icons" new saved="$STATE/named-icons-user"
+    (( DRY_RUN )) || mkdir -p "$STATE"
+    for f in "$DATA"/applications/*.desktop; do
+        [[ -f "$f" ]] || continue
+        grep -qxF "$f" "$own" 2>/dev/null && continue
+        icon="$(sed -n 's/^Icon=//p' "$f" | head -1)"
+        [[ "$icon" == /* ]] || continue
+        base="${icon##*/}"; base="${base%.*}"
+        [[ -e "$DATA/icons/my-kde-ion/apps/scalable/$base.svg" ]] || continue
+        if (( DRY_RUN )); then step "would name the icon of ${f##*/}: $base"; continue; fi
+        grep -q "^${f}"$'\t' "$saved" 2>/dev/null || printf '%s\t%s\n' "$f" "$icon" >> "$saved"
+        sed -i "s|^Icon=$icon\$|Icon=$base|" "$f"
+        n=$((n + 1))
+    done
+    tmp="$(mktemp -d)"; new="$tmp/list"; : > "$new"
+    for f in /usr/share/applications/*.desktop /usr/local/share/applications/*.desktop; do
+        [[ -f "$f" ]] || continue
+        icon="$(sed -n 's/^Icon=//p' "$f" | head -1)"
+        [[ "$icon" == /* ]] || continue
+        base="${icon##*/}"; base="${base%.*}"
+        [[ -e "$DATA/icons/my-kde-ion/apps/scalable/$base.svg" ]] || continue
+        dst="$DATA/applications/${f##*/}"
+        if [[ -e "$dst" ]] && ! grep -qxF "$dst" "$own" 2>/dev/null; then continue; fi
+        sed "s|^Icon=$icon\$|Icon=$base|" "$f" > "$tmp/${f##*/}"
+        install_tree "$tmp/${f##*/}" "$dst"
+        printf '%s\n' "$dst" >> "$new"
+        n=$((n + 1))
+    done
+    if (( ! DRY_RUN )); then
+        # a copy whose app was removed would be a launcher to nothing
+        while IFS= read -r dst; do
+            grep -qxF "$dst" "$new" || { step "remove     ${dst/#$HOME/\~}"; rm -f "$dst"; }
+        done < <(cat "$own" 2>/dev/null || true)
+        mkdir -p "$STATE"; cp "$new" "$own"
+        (( n )) && run kbuildsycoca6 >/dev/null 2>&1
+    fi
+    rm -rf "$tmp"
+    (( n )) && ok "named the icons of $n app(s) that gave a file path, Ion draws them"
+    return 0
 }
 
 c_konsole() {
@@ -1007,6 +1060,12 @@ uninstall() {
             run kwriteconfig6 --notify --file "$file" "${args[@]}" --key "$key" "$old"
         fi
     done < "$BACKUP"
+    # app entries whose icon path app_icon_names named: their old line back
+    local entry icon
+    while IFS=$'\t' read -r entry icon; do
+        if [[ -f "$entry" && -n "$icon" ]]; then run sed -i "s|^Icon=$(basename "${icon%.*}")\$|Icon=$icon|" "$entry"; fi
+    done < <(cat "$STATE/named-icons-user" 2>/dev/null || true)
+    run rm -f "$STATE/named-icons-user" "$STATE/named-icons"
     # a settings file we created holds nothing once its keys are gone: an empty file is the same
     # as none, so it goes (a fresh account kept empty katerc, plasmarc, krunnerrc...)
     while IFS= read -r file; do

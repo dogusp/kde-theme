@@ -174,6 +174,8 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   app lets a theme reach them. Every round is checked by eye, icon by icon, in both variants and
   at 16 px, before it ships. The dark keys and metal parts are a step lighter (graphite `key_*`),
   so they no longer sink into the dark frame.
+  An app that names its icon by file path (Slack, an IDE's own entry, a web app from Chrome) never
+  reaches a theme; `install.sh icons` names it where Ion draws it (`app_icon_names`, 2026-12-16).
 - **Icons: Ubuntu's Yaru, nothing of our own** (2026-12-14 to 2026-12-16, superseded above; the user: "a mature operating system",
   "we will never use our own icons", plain Yaru from Ubuntu 26.04, no community sets, no Kubuntu or
   other flavours). `src/yaru/` holds Ubuntu 26.04's package `yaru-theme-icon_26.04.5.1ubuntu_all.deb`
