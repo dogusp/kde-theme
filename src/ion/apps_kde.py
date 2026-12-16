@@ -29,7 +29,7 @@ def terminal(d, small):
     d.path(rr(60, 72, 24 if small else 28, w, w / 2), d.light("green", .18))
 
 
-@app("systemsettings", ["preferences-system", "systemsettings", "org.kde.systemsettings"])
+@app("systemsettings", ["preferences-system", "systemsettings", "org.kde.systemsettings", "preferences"])
 def settings(d, small):
     rows = (44, 84) if small else (40, 64, 88)
     lit_row = 84 if small else 64
@@ -62,7 +62,7 @@ def editor(d, small):
     d.vol(page, top=False)
 
 
-@app("discover", ["plasmadiscover", "org.kde.discover", "system-software-install"])
+@app("discover", ["plasmadiscover", "org.kde.discover", "system-software-install", "muon", "muondiscover", "apper"])
 def store(d, small):
     d.halo(64, 76, 48, "cyan", .34)
     d.stroke("M48 48v-6a16 16 0 0 1 32 0v6", d.silver(), 7 if small else 6)
@@ -72,7 +72,7 @@ def store(d, small):
     d.stroke("M64 58v24M54 73l10 10 10-10", d.deep("cyan", .6), 8 if small else 6.5)
 
 
-@app("spectacle", ["org.kde.spectacle", "spectacle", "applets-screenshooter"])
+@app("spectacle", ["org.kde.spectacle", "spectacle", "applets-screenshooter", "accessories-screenshot-tool", "ksnapshot"])
 def screenshot(d, small):
     d.halo(64, 64, 34, "red", .45)
     d.stroke("M28 48V38a10 10 0 0 1 10-10h10M80 28h10a10 10 0 0 1 10 10v10M100 80v10a10 10 0 0 1-10 10H80M48 100H38a10 10 0 0 1-10-10V80",
@@ -83,7 +83,7 @@ def screenshot(d, small):
     d.stroke("M57 58.5a8.5 8.5 0 0 1 6-3.5", d.m["paper_top"], 2.5, ' stroke-opacity=".6"')
 
 
-@app("systemmonitor", ["org.kde.plasma-systemmonitor", "utilities-system-monitor", "ksysguard"])
+@app("systemmonitor", ["org.kde.plasma-systemmonitor", "utilities-system-monitor", "ksysguard", "ksysguardd"])
 def monitor(d, small):
     grid = d.m["ink"] if d.porc else d.m["paper_top"]
     for y in ((48, 72, 96) if small else (40, 56, 72, 88)):

@@ -103,7 +103,7 @@ def wallpaper(d, small):
     d.vol(glass)
 
 
-@app("pref-plasma", ["preferences-desktop-plasma-theme", "preferences-desktop-plasma", "preferences-desktop"], G)
+@app("pref-plasma", ["preferences-desktop-plasma-theme", "preferences-desktop-plasma", "preferences-desktop", "plasma", "plasmashell"], G)
 def plasma(d, small):
     """the desktop: a screen, the bar and the dock as one lit L, a window on it"""
     gx, gy, gw, gh = monitor(d, small=small)
@@ -183,7 +183,7 @@ def animations(d, small):
 
 # --- networking and accounts (blue) --------------------------------------------------------------
 
-@app("pref-network", ["preferences-system-network", "preferences-system-network-connection"], G)
+@app("pref-network", ["preferences-system-network", "preferences-system-network-connection", "network-manager"], G)
 def network(d, small):
     """Wi-Fi and internet: the fan"""
     d.halo(64, 86, 50, "blue", .4)
@@ -257,7 +257,7 @@ def web_shortcuts(d, small):
     d.path(rr(64, 60, 30 if small else 32, 8 if small else 7, 3.5), d.m["muted_ink"])
 
 
-@app("pref-accessibility", ["preferences-desktop-accessibility"], G)
+@app("pref-accessibility", ["preferences-desktop-accessibility", "kaccess"], G)
 def accessibility(d, small):
     """accessibility: the figure with open arms on a lit disc"""
     d.halo(64, 64, 52, "blue", .35)

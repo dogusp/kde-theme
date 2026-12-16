@@ -440,7 +440,7 @@ def clock(s):
     body(s, circle(8, 8, 8) + "M7 3.6h2v4l2.6 1.8-1.1 1.6L7 8.6z")
 
 
-@symbolic("object-unlocked", ["object-unlocked", "unlock", "changes-allow"], group="misc")
+@symbolic("object-unlocked", ["object-unlocked", "unlock", "changes-allow", "channel-insecure"], group="misc")
 def unlocked(s):
     box(s, 2, 0, 14, 16)
     line(s, "M5 7.4V4a3 3 0 0 1 5.8-1.1")

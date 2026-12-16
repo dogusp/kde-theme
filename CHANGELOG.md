@@ -6,6 +6,18 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-16
+
+### Added
+- Ion, round 3: 117 more app icons (the apps on a Fedora KDE machine that had none, KDE's games, tools
+  and education apps, popular apps of the market), System Settings pages, 21 devices, 7 folders and 131
+  more symbols (calls, mail, tasks and calendar, tables, borders, objects, tray states). Brand apps show
+  their maker's real logo in its own colours (JetBrains' letters, Chromium's blues, qBittorrent's "qb",
+  GitHub's cat), with the makers' colours in the palette.
+
+### Fixed
+- Dark parts of Ion's app icons (keys, blocks, atoms) no longer sink into the dark frame.
+
 ## [2.2.0] - 2026-12-16
 
 ### Added

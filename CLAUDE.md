@@ -167,6 +167,13 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   market, not only this machine's, is the goal; the work goes in rounds of three agents. Yaru
   stays underneath for names Ion has not drawn. The README shows every icon from `docs/ion/*.png`,
   drawn by `python3 tools/ion.py preview` (ksvgtopng, ImageMagick); redraw them after each round.
+  **A brand app shows its real logo** (2026-12-16, the user: "the goal is quality, it must be the
+  real logo"; GitHub Desktop as a branch glyph was unrecognisable): Chrome, GitHub, JetBrains' IDEs,
+  qBittorrent and the rest draw their maker's mark in their maker's colours (`icons.brands` in the
+  palette) inside the one frame; brand icons in the tray are the same mark in one colour where the
+  app lets a theme reach them. Every round is checked by eye, icon by icon, in both variants and
+  at 16 px, before it ships. The dark keys and metal parts are a step lighter (graphite `key_*`),
+  so they no longer sink into the dark frame.
 - **Icons: Ubuntu's Yaru, nothing of our own** (2026-12-14 to 2026-12-16, superseded above; the user: "a mature operating system",
   "we will never use our own icons", plain Yaru from Ubuntu 26.04, no community sets, no Kubuntu or
   other flavours). `src/yaru/` holds Ubuntu 26.04's package `yaru-theme-icon_26.04.5.1ubuntu_all.deb`

@@ -67,7 +67,7 @@ def kalzium(d, small):
             circle(d, 64 + x * math.cos(r) - y * math.sin(r), 64 + x * math.sin(r) + y * math.cos(r), 4, d.light("cyan", .2))
 
 
-@app("kalgebra", ["org.kde.kalgebra", "kalgebra"])
+@app("kalgebra", ["org.kde.kalgebra", "kalgebra", "kalgebrabackend"])
 def kalgebra(d, small):
     """mathematics: a drawn root sign over an x on a sheet"""
     page = rr(24, 28, 80, 72, 8)

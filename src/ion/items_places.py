@@ -5,8 +5,8 @@ flap lit in the ion with the one volume. A special folder is that folder with it
 the flap. It fills the canvas's width 0..128 and stands 16..112.
 """
 
-from core import item, rr
-from items_parts import folder, press
+from core import WHITE, item, mix, rr
+from items_parts import FOLDER_BACK, FOLDER_FRONT, folder, press, tint
 
 
 def _folder(key, names, sym=None, colour="blue", opened=False):
@@ -71,8 +71,24 @@ for key, sym, names in SPECIAL:
     _folder(key, names, sym)
 
 # Dolphin's "Assign folder colour": the plain folder in another colour
-for c in ("black", "brown", "cyan", "green", "grey", "magenta", "orange", "red", "violet", "yellow"):
+for c in ("brown", "cyan", "green", "grey", "magenta", "orange", "red", "violet", "yellow"):
     _folder("folder-" + c, ["folder-" + c], colour=c)
+
+
+@item("folder-black", ["folder-black"], "places")
+def folder_black(d, small):
+    """the black folder: on the light ground it is the folder in near-black; on the dark ground its near-black
+    sank into the ground (the back sheet and the tab vanished), so there it is lifted to charcoal, still the
+    darkest folder, with the back a clear step above the ground and the flap's light a little stronger"""
+    c = tint("black")
+    if not d.porc:
+        c = mix(c, WHITE, .14)
+    back = d.two(d.deep(c, .12), d.deep(c, .3)) if not d.porc else d.two(d.deep(c, .3), d.deep(c, .5))
+    d.path(FOLDER_BACK, back)
+    d.sheet(rr(8, 33, 112, 30, 4))
+    front = d.two(mix(c, WHITE, .26), d.deep(c, .06)) if not d.porc else d.lit(c)
+    d.path(FOLDER_FRONT, front)
+    d.vol(FOLDER_FRONT)
 
 
 @item("network-server", ["network-server", "network-server-database", "server-database"], "places")
@@ -121,7 +137,7 @@ def _disk(d, small, y=32, h=64, ion="blue"):
 
 @item("drive-harddisk", ["drive-harddisk", "drive-harddisk-root", "drive-harddisk-system", "drive-harddisk-encrypted",
                          "drive-harddisk-usb", "drive-harddisk-ieee1394", "drive-partition", "drive-virtual",
-                         "harddrive", "drive-harddisk-hdd"], "devices")
+                         "harddrive", "drive-harddisk-hdd", "drive"], "devices")
 def harddisk(d, small):
     _disk(d, small)
 
@@ -186,20 +202,30 @@ def _disc_paths(cx=64, cy=64, r=64, hole=10):
 @item("media-optical", ["media-optical", "media-optical-audio", "media-optical-blu-ray", "media-optical-data",
                         "media-optical-dvd", "media-optical-recordable", "media-optical-video", "media-optical-cd",
                         "media-optical-cd-audio", "media-optical-dvd-video", "media-write-cd", "media-write-dvd",
-                        "media-optical-mixed-cd"], "devices")
+                        "media-optical-mixed-cd", "media-optical-bd"], "devices")
 def optical(d, small):
-    """a disc: silver, with the faint colours its surface throws; the hub clear"""
+    """a disc: silver, with the faint colours its surface throws; the hub clear. In the light variant the
+    silver is a mid grey (it is the metal of dark objects there), which turned the disc grey: there it is
+    a bright pressed silver with stronger colours, and its rim takes the paper's edge so it holds on the
+    light ground"""
     from items_parts import cpath
     disc = _disc_paths()
-    d.path(disc, d.silver(), ' fill-rule="evenodd"')
-    sheen = d.lin([(0, d.light("cyan", .3), .0), (.3, d.light("cyan", .2), .55), (.5, d.light("violet", .2), .45),
-                   (.7, d.light("amber", .2), .5), (1, d.light("amber", .3), 0)], x2=1, y2=1)
+    base = d.two(d.m["paper_top"], d.m["metal_top"]) if d.porc else d.silver()
+    d.path(disc, base, ' fill-rule="evenodd"')
+    k = 1.35 if d.porc else 1
+    t = .1 if d.porc else .2
+    sheen = d.lin([(0, d.light("cyan", .3), .0), (.3, d.light("cyan", t), .55 * k), (.5, d.light("violet", t), .45 * k),
+                   (.7, d.light("amber", t), .5 * k), (1, d.light("amber", .3), 0)], x2=1, y2=1)
     d.path(disc, sheen, ' fill-rule="evenodd"')
-    d.path(cpath(64, 64, 24) + cpath(64, 64, 10), d.metal(), ' fill-rule="evenodd" fill-opacity=".55"')
+    d.path(cpath(64, 64, 24) + cpath(64, 64, 10), d.metal(), ' fill-rule="evenodd" fill-opacity="%s"' % (".4" if d.porc else ".55"))
     if not small:
         d.add('<circle cx="64" cy="64" r="24" fill="none" stroke="%s" stroke-opacity=".35" stroke-width="1"/>' % d.m["rib"])
-        d.add('<circle cx="64" cy="64" r="63.5" fill="none" stroke="%s" stroke-opacity=".4" stroke-width="1"/>' % d.m["rib"])
         d.add('<circle cx="64" cy="64" r="10.5" fill="none" stroke="%s" stroke-opacity=".5" stroke-width="1"/>' % d.m["rib"])
+    if d.porc:
+        d.add('<circle cx="64" cy="64" r="%g" fill="none" stroke="%s" stroke-width="%g"/>'
+              % (63 if small else 63.5, d.m["paper_edge"], 2 if small else 1))
+    elif not small:
+        d.add('<circle cx="64" cy="64" r="63.5" fill="none" stroke="%s" stroke-opacity=".4" stroke-width="1"/>' % d.m["rib"])
     d.vol(disc, top=False)
 
 

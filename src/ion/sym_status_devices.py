@@ -141,7 +141,7 @@ def webcam_on(s):
     _webcam(s, "highlight")
 
 
-@symbolic("camera-off", ["camera-off", "camera-disabled"], group="devices")
+@symbolic("camera-off", ["camera-off", "camera-disabled", "video-off"], group="devices")
 def webcam_off(s):
     _webcam(s, off=True)
 

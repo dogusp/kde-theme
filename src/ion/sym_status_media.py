@@ -41,12 +41,12 @@ def _skip(s, forward):
         body(s, hull([(16 - R, R), (5 + R, 8), (16 - R, 16 - R)], R) + rr(0, 0, 3, 16, 1.5))
 
 
-@symbolic("media-skip-forward", ["media-skip-forward", "go-last", "media-next", "player-next"], group="media")
+@symbolic("media-skip-forward", ["media-skip-forward", "go-last", "media-next", "player-next", "go-last-view-page"], group="media")
 def skip_forward(s):
     _skip(s, True)
 
 
-@symbolic("media-skip-backward", ["media-skip-backward", "go-first", "media-previous", "player-previous"], group="media")
+@symbolic("media-skip-backward", ["media-skip-backward", "go-first", "media-previous", "player-previous", "go-first-view-page"], group="media")
 def skip_backward(s):
     _skip(s, False)
 
@@ -117,7 +117,7 @@ def shuffle(s):
     line(s, SHUFFLE)
 
 
-@symbolic("media-playlist-normal", ["media-playlist-normal", "media-playlist-no-shuffle", "media-standard-track-progression-amarok"], group="media")
+@symbolic("media-playlist-normal", ["media-playlist-normal", "media-playlist-no-shuffle", "media-standard-track-progression-amarok", "media-playlist-consecutive"], group="media")
 def in_order(s):
     box(s, 0, .6, 16, 15.4)
     line(s, "M1 4h14M1 12h14M12.6 1.6 15 4l-2.4 2.4M12.6 9.6 15 12l-2.4 2.4")

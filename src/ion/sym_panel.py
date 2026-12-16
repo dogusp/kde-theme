@@ -23,7 +23,7 @@ def display(s):
     ev(s, "M7 12h2v1H7z" + rr(4, 13, 8, 2, 1))
 
 
-@symbolic("lock", ["system-lock-screen", "object-locked", "lock"], group="panel")
+@symbolic("lock", ["system-lock-screen", "object-locked", "lock", "changes-prevent", "channel-secure"], group="panel")
 def lock(s):
     box(s, 2, 0, 14, 16)
     line(s, "M5 7.4V4a3 3 0 0 1 6 0v3.4")

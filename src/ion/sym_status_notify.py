@@ -55,17 +55,17 @@ def _update(s, badge=None):
         dot(s, 13.2, 2.8, 2.4, badge)
 
 
-@symbolic("system-software-update", ["system-software-update", "update-low", "system-upgrade", "install"], group="notify")
+@symbolic("system-software-update", ["system-software-update", "update-low", "system-upgrade", "install", "software-updates-updates"], group="notify")
 def update(s):
     _update(s)
 
 
-@symbolic("update-medium", ["update-medium"], group="notify")
+@symbolic("update-medium", ["update-medium", "kpackagekit-updates"], group="notify")
 def update_medium(s):
     _update(s, "neutral")
 
 
-@symbolic("update-high", ["update-high", "kpackagekit-security", "kpackagekit-important"], group="notify")
+@symbolic("update-high", ["update-high", "kpackagekit-security", "kpackagekit-important", "software-updates-security", "software-updates-important"], group="notify")
 def update_high(s):
     _update(s, "negative")
 

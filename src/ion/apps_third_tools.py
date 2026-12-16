@@ -57,14 +57,13 @@ def rdm(d, small):
 
 @app("qbittorrent", ["qbittorrent", "org.qbittorrent.qBittorrent", "qbittorrent-nox"], group="third")
 def qbittorrent(d, small):
-    """a blue disc, a download arrow over the peers it comes from"""
+    """qBittorrent's own mark: the white "qb" in the blue disc"""
     c = B["qbittorrent"]
     d.halo(64, 64, 50, c, .32)
     disc(d, 64, 64, 40, d.lit(c))
-    w = 10 if small else 8
-    d.stroke("M64 38v32M50 58l14 14 14-14", d.paper(), w)
-    if small:
-        d.path(rr(44, 82, 40, 8, 4), d.paper())
-    else:
-        for x in (48, 64, 80):
-            dot(d, x, 88, 5, d.paper())
+    w = 8.5 if small else 7
+    r = 10.5
+    ink = d.paper()
+    d.add('<circle cx="49.5" cy="66" r="%s" fill="none" stroke="%s" stroke-width="%s"/>' % (r, ink, w))
+    d.add('<circle cx="78.5" cy="66" r="%s" fill="none" stroke="%s" stroke-width="%s"/>' % (r, ink, w))
+    d.stroke("M%g 56V90M%g 38V76" % (49.5 + r, 78.5 - r), ink, w)

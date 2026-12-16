@@ -14,7 +14,7 @@ from apps_third_base import BRAND as B, circle, disc, dot, grad, poly, pt, ring,
 def _ribbon(d, small, c):
     d.halo(70, 64, 48, c, .38)
     w = 15 if small else 13
-    back = d.deep(c, .35)
+    back = d.deep(c, .18)
     for a, b in (((86, 30), (32, 72)), ((86, 98), (32, 56))):
         d.add('<path d="M%d %dL%d %d" fill="none" stroke="%s" stroke-width="%s" stroke-linecap="butt"/>' % (a + b + (back, w)))
     panel = "M80 24.8a4 4 0 0 1 4.6-.4l13.3 7.6A4 4 0 0 1 100 35.5v57a4 4 0 0 1-2.1 3.5l-13.3 7.6a4 4 0 0 1-4.6-.4z"
@@ -57,53 +57,35 @@ def _jb(d, small, colours, mark):
         d.path(rr(x + 6, y + s - 14, 20, 7, 1), d.m["paper_top"])
     else:
         d.path(rr(46, 76, 20, 5, 1), d.m["paper_top"])
-        mark(d)
+        if isinstance(mark, str):
+            _letters(d, mark, 45.5, 45.5)
+        else:
+            mark(d)
 
 
-def _m_python(d):
-    # two interlocked rounded squares, each with an eye
-    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="3.5"/>' % (rr(48, 46, 16, 16, 5), d.m["paper_top"]))
-    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="3.5"/>' % (rr(58, 54, 16, 16, 5), d.m["paper_bottom"]))
+# The product's two letters, as JetBrains sets them on the black square: a bold geometric sans,
+# drawn as strokes on a 10 x 14 cell (W is 14 wide), cap height 14.
+_GLYPH = {
+    "P": (10, "M1.7 14V1.7H5.6a3.6 3.6 0 0 1 0 7.2H1.7"),
+    "R": (10, "M1.7 14V1.7H5.6a3.6 3.6 0 0 1 0 7.2H1.7M5.6 8.9L9.4 14"),
+    "C": (10, "M9.4 3.4C8.5 2.2 7.1 1.7 5.7 1.7 3.4 1.7 1.7 3.8 1.7 7s1.7 5.3 4 5.3c1.4 0 2.8-.5 3.7-1.7"),
+    "G": (10, "M9.4 3.4C8.5 2.2 7.1 1.7 5.7 1.7 3.4 1.7 1.7 3.8 1.7 7s1.7 5.3 4 5.3c1.5 0 3.7-.7 3.7-.7V7.2H6"),
+    "O": (11, "M5.5 1.7c2.3 0 3.8 2.2 3.8 5.3s-1.5 5.3-3.8 5.3S1.7 10.1 1.7 7 3.2 1.7 5.5 1.7z"),
+    "I": (4, "M1.7 0V14"),
+    "J": (10, "M8 0V9a3.3 3.3 0 0 1-6.5 .9"),
+    "W": (15, "M.8 0L4 14 7.5 2.6 11 14 14.2 0"),
+    "S": (10, "M9.2 3.2C8.4 2.2 7.1 1.7 5.6 1.7 3.5 1.7 2.1 2.8 2.1 4.4c0 3.9 7.4 2.1 7.4 6 0 1.4-1.6 1.9-3.8 1.9-1.7 0-3.2-.5-4.2-1.7"),
+    "L": (10, "M1.7 0V12.3H9.6"),
+    "D": (11, "M1.7 1.7H4.8c3 0 4.9 2.1 4.9 5.3s-1.9 5.3-4.9 5.3H1.7z"),
+}
 
 
-def _m_gear(d):
-    teeth = "".join("M%s %sL%s %s" % (f(pt(62, 58, 9, a)[0]), f(pt(62, 58, 9, a)[1]), f(pt(62, 58, 14, a)[0]), f(pt(62, 58, 14, a)[1]))
-                    for a in range(0, 360, 45))
-    d.stroke(teeth, d.m["paper_top"], 3.5)
-    d.path(ring(62, 58, 10, 5), d.m["paper_top"])
-
-
-def _m_bulb(d):
-    d.path("M62 44a11 11 0 0 1 6.5 19.9V66a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-2.1A11 11 0 0 1 62 44z", d.m["paper_top"])
-    d.path(rr(57, 69, 10, 3, 1.5), d.m["paper_bottom"])
-
-
-def _m_gopher(d):
-    # a round face with two ears and two eyes
-    dot(d, 52, 49, 4, d.m["paper_bottom"])
-    dot(d, 72, 49, 4, d.m["paper_bottom"])
-    dot(d, 62, 59, 12, d.m["paper_top"])
-    dot(d, 57, 57, 2.6, d.screen())
-    dot(d, 67, 57, 2.6, d.screen())
-
-
-def _m_brackets(d):
-    d.stroke("M56 48l-8 10 8 10M68 48l8 10-8 10", d.m["paper_top"], 4)
-
-
-def _m_hexagon(d):
-    d.path(poly([pt(62, 58, 13, a) for a in range(-90, 270, 60)]), d.m["paper_top"])
-    dot(d, 62, 58, 5, d.screen())
-
-
-def _m_cylinder(d):
-    d.path("M50 48v16c0 3 5.4 5 12 5s12-2 12-5V48", d.m["paper_top"])
-    d.add('<ellipse cx="62" cy="48" rx="12" ry="4.5" fill="%s"/>' % d.m["paper_bottom"])
-    d.stroke("M50 56c0 3 5.4 5 12 5s12-2 12-5", d.screen(), 2)
-
-
-def _m_diamond(d):
-    d.path("M62 44l13 14-13 14-13-14z", d.m["paper_top"])
+def _letters(d, text, x, y):
+    for ch in text:
+        w, path = _GLYPH[ch]
+        d.add('<path d="%s" fill="none" stroke="%s" stroke-width="3.2" stroke-linejoin="miter" stroke-linecap="butt" '
+              'transform="translate(%s %s) scale(1.22)"/>' % (path, d.m["paper_top"], f(x), f(y)))
+        x += (w + 1.4) * 1.22
 
 
 def _m_tiles(d):
@@ -113,18 +95,18 @@ def _m_tiles(d):
 
 
 JB = [
-    ("pycharm", "jb_pycharm", _m_python,
+    ("pycharm", "jb_pycharm", "PC",
      ["pycharm", "pycharm-community", "pycharm-professional", "jetbrains-pycharm", "jetbrains-pycharm-ce", "pycharm-ce",
       "com.jetbrains.PyCharm-Community", "com.jetbrains.PyCharm-Professional"]),
-    ("rustrover", "jb_rustrover", _m_gear, ["rustrover", "jetbrains-rustrover", "com.jetbrains.RustRover"]),
-    ("intellij-idea", "jb_idea", _m_bulb,
+    ("rustrover", "jb_rustrover", "RR", ["rustrover", "jetbrains-rustrover", "com.jetbrains.RustRover"]),
+    ("intellij-idea", "jb_idea", "IJ",
      ["intellij-idea", "idea", "intellij-idea-community", "intellij-idea-ultimate", "intellij-idea-ce", "jetbrains-idea",
       "jetbrains-idea-ce", "com.jetbrains.IntelliJ-IDEA-Community", "com.jetbrains.IntelliJ-IDEA-Ultimate"]),
-    ("goland", "jb_goland", _m_gopher, ["goland", "jetbrains-goland", "com.jetbrains.GoLand"]),
-    ("webstorm", "jb_webstorm", _m_brackets, ["webstorm", "jetbrains-webstorm", "com.jetbrains.WebStorm"]),
-    ("clion", "jb_clion", _m_hexagon, ["clion", "jetbrains-clion", "com.jetbrains.CLion"]),
-    ("datagrip", "jb_datagrip", _m_cylinder, ["datagrip", "jetbrains-datagrip", "com.jetbrains.DataGrip"]),
-    ("rider", "jb_rider", _m_diamond, ["rider", "jetbrains-rider", "com.jetbrains.Rider"]),
+    ("goland", "jb_goland", "GO", ["goland", "jetbrains-goland", "com.jetbrains.GoLand"]),
+    ("webstorm", "jb_webstorm", "WS", ["webstorm", "jetbrains-webstorm", "com.jetbrains.WebStorm"]),
+    ("clion", "jb_clion", "CL", ["clion", "jetbrains-clion", "com.jetbrains.CLion"]),
+    ("datagrip", "jb_datagrip", "DG", ["datagrip", "jetbrains-datagrip", "com.jetbrains.DataGrip"]),
+    ("rider", "jb_rider", "RD", ["rider", "jetbrains-rider", "com.jetbrains.Rider"]),
     ("jetbrains-toolbox", "jb_toolbox", _m_tiles, ["jetbrains-toolbox", "com.jetbrains.Toolbox"]),
 ]
 
@@ -234,15 +216,21 @@ def dbeaver(d, small):
     d.path("M53 80h10v16a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3zM65 80h10v16a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3z", d.paper())
 
 
+# GitHub's mark (the Invertocat), as GitHub draws it on a 16 grid: a disc with the cat cut out
+_GH_MARK = ("M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 "
+            "0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 "
+            "0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 "
+            "1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55"
+            "-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67"
+            ".01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z")
+
+
 @app("github-desktop", ["github-desktop", "io.github.shiftey.Desktop"], group="third")
 def github_desktop(d, small):
-    """a branch leaving the main line and merging back"""
+    """GitHub's own mark: the white cat in GitHub Desktop's purple disc"""
     c = B["github"]
-    d.halo(64, 64, 46, c, .42)
-    w = 9 if small else 7
-    d.stroke("M44 32v64", d.silver(), w)
-    d.stroke("M44 92c0-16 40-12 40-32", d.lit(c), w)
-    r = 10 if small else 9
-    for x, y, paint in ((44, 32, d.silver()), (44, 96, d.silver()), (84, 52, d.lit(c))):
-        dot(d, x, y, r, paint)
-    disc(d, 84, 52, r, d.lit(c))
+    r = 42 if small else 40
+    d.halo(64, 64, 50, c, .32)
+    d.add('<circle cx="64" cy="64" r="%s" fill="%s"/>' % (f(r - .5), d.paper()))
+    d.add('<path d="%s" fill="%s" transform="translate(%s %s) scale(%s)"/>' % (_GH_MARK, d.lit(c), f(64 - r), f(64 - r), f(r / 8)))
+    d.vol(circle(64, 64, r))

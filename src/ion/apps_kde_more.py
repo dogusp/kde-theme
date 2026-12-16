@@ -198,7 +198,7 @@ def plasmatube(d, small):
 
 # --- Calligra -------------------------------------------------------------------------------------
 
-@app("calligrawords", ["calligrawords", "org.kde.calligra.words", "calligra", "org.kde.calligra"], G)
+@app("calligrawords", ["calligrawords", "org.kde.calligra.words", "calligra", "org.kde.calligra", "kword", "words"], G)
 def calligrawords(d, small):
     """Calligra Words: a page, its heading lit"""
     page = rr(32, 24, 64, 80, 8)
@@ -212,7 +212,7 @@ def calligrawords(d, small):
         lines(d, 40, (52, 61, 70, 79, 88), (48, 44, 48, 36, 42), 4.5)
 
 
-@app("calligrasheets", ["calligrasheets", "org.kde.calligra.sheets"], G)
+@app("calligrasheets", ["calligrasheets", "org.kde.calligra.sheets", "kspread", "sheets"], G)
 def calligrasheets(d, small):
     """Calligra Sheets: a grid, one cell lit"""
     page = rr(24, 28, 80, 72, 8)
@@ -229,7 +229,7 @@ def calligrasheets(d, small):
     solid(d, rr(cols[1] - 1, rows[1] - 1, cw + 2, ch + 2, 3), d.lit("green"))
 
 
-@app("calligrastage", ["calligrastage", "org.kde.calligra.stage"], G)
+@app("calligrastage", ["calligrastage", "org.kde.calligra.stage", "kpresenter", "stage"], G)
 def calligrastage(d, small):
     """Calligra Stage: a slide on its easel, its chart lit"""
     d.stroke("M64 88v14M64 88l-18 16M64 88l18 16", d.silver(), 5 if small else 4)

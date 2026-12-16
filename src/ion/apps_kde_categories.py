@@ -12,7 +12,7 @@ from apps_kde_parts import circle, cpath, eo, gear, poly, ring, solid
 G = "categories"
 
 
-@app("cat-internet", ["applications-internet", "applications-webbrowsers"], G)
+@app("cat-internet", ["applications-internet", "applications-webbrowsers", "internet-web-browser"], G)
 def internet(d, small):
     """the internet: a lit globe, its meridians"""
     d.halo(64, 64, 52, "blue", .35)

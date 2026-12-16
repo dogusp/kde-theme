@@ -2,7 +2,7 @@
   "name": "my-kde",
   "display_name": "My KDE",
   "description": "Cool graphite with Ubuntu's icons, font and accent colours. Built for long days.",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "author": "Dogus Peynirci",
   "license": "GPL-3.0-or-later",
 
@@ -151,7 +151,7 @@
     "graphite": {
       "frame_top": "#2b3139", "frame_bottom": "#14171c", "frame_glow": "#66707e", "frame_line": "#040506",
       "ink": "#0b0d10", "well_line": "#39404a", "silver_top": "#f6f8fa", "silver_bottom": "#a7afbc",
-      "paper_top": "#f4f6f8", "paper_bottom": "#d0d6de", "paper_edge": "#aeb6c2", "key_top": "#5a626f", "key_bottom": "#3a414b",
+      "paper_top": "#f4f6f8", "paper_bottom": "#d0d6de", "paper_edge": "#aeb6c2", "key_top": "#6e7786", "key_bottom": "#4b535f",
       "screen_top": "#12151a", "screen_bottom": "#07080a", "screen_line": "#3f4651", "stone": "#8f98a6", "fold": "#aab2be",
       "text_line": "#9aa2ae", "muted_ink": "#7d8594", "metal_top": "#d5dae2", "metal_bottom": "#828b99", "rib": "#5f6774",
       "knob_dot": "#8a93a2", "night": "#0b1117", "dusk": "#14202a"
@@ -168,7 +168,7 @@
       "comment": "The makers' own colours for the apps Ion redraws (src/ion/apps_third_*.py): the only colours in Ion that are not the theme's. A brand colour stands in for the ion: it is the icon's lit part. A list is a gradient, in order.",
       "firefox_yellow": "#ffbd4f", "firefox_orange": "#ff7139", "firefox_red": "#f5355d", "firefox_globe": "#7542e5",
       "chrome_red": "#ea4335", "chrome_yellow": "#fbbc04", "chrome_green": "#34a853", "chrome_blue": "#1a73e8",
-      "chromium_1": "#5a9cf8", "chromium_2": "#2f6fdc", "chromium_3": "#8cbcff", "chromium_core": "#1c5cc8",
+      "chromium_1": "#4f8ef7", "chromium_2": "#aecbfa", "chromium_3": "#7aacf8", "chromium_core": "#1a73e8",
       "brave": "#fb542b", "vivaldi": "#ef3939", "thunderbird": "#1f7ef0", "edge_blue": "#1f8ad8",
       "edge_green": "#3bc26f", "lo_impress": "#e5662c", "lo_green": "#2fa84f", "vscode": "#1f8ad2",
       "vscode_insiders": "#1fb894", "vscodium": "#3c7fe0", "jb_pycharm": ["#21d789", "#fcf84a"],
@@ -183,7 +183,16 @@
       "obsidian": "#7c3aed", "bitwarden": "#175ddc", "keepassxc": "#6cac4d", "onepassword": "#1a8cff",
       "vlc": "#ff8800", "mpv": "#7d3c98", "spotify": "#1ed760", "steam": "#1a9fff", "steam_deep": "#16283c",
       "blender_orange": "#f5792a", "blender_blue": "#265787", "audacity": "#ff7a1a", "audacity_blue": "#2b55d6",
-      "wine": "#a3123a", "bottles": "#3584e4", "gimp": "#7d6d5c", "gimp_brush": "#e8a33c", "qbittorrent": "#2f6db5"
+      "wine": "#a3123a", "bottles": "#3584e4", "gimp": "#7d6d5c", "gimp_brush": "#e8a33c", "qbittorrent": "#2f6db5",
+      "qt": "#41cd52", "nvidia": "#76b900", "virt_manager": "#773243", "cloudflare": "#f38020",
+      "cloudflare_light": "#fbae40", "fedora": "#51a2da", "opera": "#ff1b2d", "tor": "#7d4698", "vim": "#019733",
+      "emacs": "#7f5ab6", "eclipse": "#2c2255", "eclipse_orange": "#f7941e", "wireshark": "#1679a7",
+      "mongodb": "#00ed64", "figma_red": "#f24e1e", "figma_salmon": "#ff7262", "figma_violet": "#a259ff",
+      "figma_blue": "#1abcfe", "figma_green": "#0acf83", "godot": "#478cbf", "joplin": "#1071d3",
+      "kodi": "#17b2e7", "jellyfin_violet": "#aa5cc3", "jellyfin_blue": "#00a4dc", "plex": "#e5a00d",
+      "stremio": "#8a5aab", "onlyoffice_red": "#ff6f3d", "onlyoffice_green": "#95c038", "onlyoffice_blue": "#5dc0e8",
+      "nextcloud": "#0082c9", "dropbox": "#0061ff", "syncthing": "#0891d1", "anydesk": "#ef443b",
+      "teamviewer": "#0e8ee9", "mega": "#d9272e", "mattermost": "#0058cc"
     },
     "panel_glyph": 16,
     "panel_glyph_comment": "The size a symbolic glyph is drawn at in the 22 px slot the bar's tray and applets ask for (2026-12-16, the user found them large at the full 22); elsewhere a glyph fills its whole box.",

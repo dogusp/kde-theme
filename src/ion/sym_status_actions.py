@@ -23,8 +23,8 @@ def _arrow(s, rot):
     s.add('</g>')
 
 
-for _key, _rot, _names in (("go-up", 0, ["go-up", "go-top"]), ("go-next", 90, ["go-next", "go-last-view"]),
-                           ("go-down", 180, ["go-down", "go-bottom"]), ("go-previous", 270, ["go-previous", "go-first-view"])):
+for _key, _rot, _names in (("go-up", 0, ["go-up", "go-top"]), ("go-next", 90, ["go-next", "go-last-view", "go-next-view", "go-next-view-page"]),
+                           ("go-down", 180, ["go-down", "go-bottom"]), ("go-previous", 270, ["go-previous", "go-first-view", "go-previous-view", "go-previous-view-page"])):
     symbolic(_key, _names, group="actions")(lambda s, r=_rot: _arrow(s, r))
 
 
@@ -40,8 +40,9 @@ def _chevron(s, rot):
     s.add('</g>')
 
 
+_MORE = {"arrow-up": ["go-up-search"], "arrow-down": ["go-down-search"]}
 for _key, _rot in (("arrow-up", 0), ("arrow-right", 90), ("arrow-down", 180), ("arrow-left", 270)):
-    symbolic(_key, [_key], group="actions")(lambda s, r=_rot: _chevron(s, r))
+    symbolic(_key, [_key] + _MORE.get(_key, []), group="actions")(lambda s, r=_rot: _chevron(s, r))
 
 
 # --- window buttons: one frame, the glyph's own weight
@@ -102,7 +103,7 @@ TRASH = ("M6 0h4a1 1 0 0 1 1 1v1H5V1a1 1 0 0 1 1-1z" + rr(0, 2, 16, 2, 1) +
          "M1.6 5h12.8l-.9 9.2A2 2 0 0 1 11.5 16h-7a2 2 0 0 1-2-1.8z" + rr(5, 7, 2, 6, 1) + rr(9, 7, 2, 6, 1))
 
 
-@symbolic("edit-delete", ["edit-delete", "delete"], group="actions")
+@symbolic("edit-delete", ["edit-delete", "delete", "entry-delete"], group="actions")
 def delete(s):
     box(s, 0, 0, 16, 16)
     body(s, TRASH)
@@ -162,7 +163,7 @@ def menu(s):
     ev(s, rr(0, 1, 16, 2, 1) + rr(0, 7, 16, 2, 1) + rr(0, 13, 16, 2, 1))
 
 
-@symbolic("view-more", ["view-more", "view-more-horizontal", "overflow-menu-horizontal"], group="actions")
+@symbolic("view-more", ["view-more", "view-more-horizontal", "overflow-menu-horizontal", "overflow-menu-left", "overflow-menu-right"], group="actions")
 def more(s):
     box(s, 0, 6, 16, 10)
     ev(s, circle(2, 8, 2) + circle(8, 8, 2) + circle(14, 8, 2))

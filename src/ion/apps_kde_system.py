@@ -58,7 +58,7 @@ def kinfocenter(d, small):
         circle(d, 42, 42, 2.5, d.m["rib"])
 
 
-@app("ksystemlog", ["org.kde.ksystemlog", "ksystemlog"])
+@app("ksystemlog", ["org.kde.ksystemlog", "ksystemlog", "utilities-log-viewer"])
 def ksystemlog(d, small):
     page = rr(32, 24, 64, 80, 8)
     d.sheet(page)
@@ -219,7 +219,7 @@ def kmenuedit(d, small):
     d.add("</g>")
 
 
-@app("khelpcenter", ["org.kde.khelpcenter", "khelpcenter", "help-browser"])
+@app("khelpcenter", ["org.kde.khelpcenter", "khelpcenter", "help-browser", "system-help"])
 def khelpcenter(d, small):
     d.halo(64, 64, 50, "red", .2)
     inner = 22 if not small else 20

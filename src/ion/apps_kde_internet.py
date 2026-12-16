@@ -8,7 +8,7 @@ from core import app, rr
 from apps_kde_parts import arrow, bubble, circle, cpath, lines, monitor, solid
 
 
-@app("kmail", ["org.kde.kmail2", "org.kde.kmail", "kmail"])
+@app("kmail", ["org.kde.kmail2", "org.kde.kmail", "kmail", "mail-client", "internet-mail"])
 def kmail(d, small):
     d.halo(64, 74, 46, "blue", .36)
     d.path(rr(24, 44, 80, 52, 8), d.deep("blue"))
@@ -42,7 +42,7 @@ def kontact(d, small):
         d.path(rr(74, y - 1.75, ww, 3.5 if not small else 5, 1.75), d.paper())
 
 
-@app("korganizer", ["org.kde.korganizer", "korganizer"])
+@app("korganizer", ["org.kde.korganizer", "korganizer", "office-calendar", "korgac", "korg-todo"])
 def korganizer(d, small):
     page = rr(28, 32, 72, 68, 8)
     d.sheet(page)
@@ -62,7 +62,7 @@ def korganizer(d, small):
     d.vol(page, top=False)
 
 
-@app("kaddressbook", ["org.kde.kaddressbook", "kaddressbook"])
+@app("kaddressbook", ["org.kde.kaddressbook", "kaddressbook", "office-address-book"])
 def kaddressbook(d, small):
     card = rr(36, 24, 60, 80, 8)
     d.sheet(card)

@@ -205,7 +205,7 @@ def disks(d, small):
 
 # --- sound (red) ---------------------------------------------------------------------------------
 
-@app("pref-sound", ["preferences-desktop-sound", "preferences-desktop-multimedia"], G)
+@app("pref-sound", ["preferences-desktop-sound", "preferences-desktop-multimedia", "multimedia-volume-control"], G)
 def sound(d, small):
     """sound: the speaker and its lit waves"""
     cone = poly([(26, 52), (40, 52), (60, 34), (60, 94), (40, 76), (26, 76)], 4)
