@@ -295,7 +295,7 @@ def _sym_colored(key, m):
 TESTED = (
     ("vscode", "VS Code"), ("pycharm", "PyCharm"), ("rustrover", "RustRover"),
     ("github-desktop", "GitHub Desktop"), ("slack", "Slack"), ("teams", "Teams for Linux"),
-    ("whatsapp", "WhatsApp Web"), ("gather", "Gather"), ("keepassxc", "KeePassXC"),
+    ("whatsapp", "WhatsApp Web"), ("youtube", "YouTube"), ("gather", "Gather"), ("keepassxc", "KeePassXC"),
     ("remote-desktop-manager", "Remote Desktop Mgr"), ("freelens", "Freelens"),
     ("virt-manager", "Virtual Machines"), ("google-chrome", "Chrome"), ("firefox", "Firefox"),
     ("zero-trust-orange", "Cloudflare One"),
@@ -303,7 +303,7 @@ TESTED = (
 
 
 def preview_tested(out, grounds):
-    """docs/ion/tested-*.png: the tested apps at 96 px with their names, five a row."""
+    """docs/ion/tested-*.png: the tested apps at 96 px with their names, four a row."""
     pal = core.PALETTE
     fgs = {"graphite": pal["colors"]["fg"], "porcelain": pal["variants"]["light"]["colors"]["fg"]}
     with tempfile.TemporaryDirectory() as t:
@@ -315,7 +315,7 @@ def preview_tested(out, grounds):
                 args += ["-label", label, p]
             dst = os.path.join(out, "tested-%s.png" % ("dark" if m == "graphite" else "light"))
             subprocess.run(["magick", "montage", "-font", "Ubuntu-Sans-Regular", "-pointsize", "15", "-fill", fgs[m]] + args
-                           + ["-tile", "5x", "-geometry", "160x130+8+10", "-background", bg, "-strip", dst], check=True)
+                           + ["-tile", "4x", "-geometry", "160x130+8+10", "-background", bg, "-strip", dst], check=True)
             subprocess.run(["magick", dst, "-bordercolor", bg, "-border", "16", "-strip", "-depth", "8",
                             "-define", "png:compression-level=9", dst], check=True)
             print("%s  %d apps" % (dst, len(TESTED)))

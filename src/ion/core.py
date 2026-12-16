@@ -146,16 +146,21 @@ class AppDoc(Doc):
 
     # --- the frame, the same for every app
     def frame(self):
+        """one flat tone, an even edge all round (2026-12-16, option B, the user's pick: a lit top
+        over a near-black foot lost the frame's lower edge on the dock and the icons read low), and
+        over it glass (the same day, option D, "belirgin cam"): a reflection on the upper part that
+        ends in a soft curve, and a light edge brighter at the top; neither darkens the foot"""
         m = self.m
         T = rr(8, 8, 112, 112, 22)
         line = rr(8.5, 8.5, 111, 111, 21.5)
         edge = rr(9.5, 9.5, 109, 109, 20.5)
-        self.path(T, self.two(m["frame_top"], m["frame_bottom"]))
-        self.path(T, self.rad(32, 18, 104, [(0, m["frame_glow"], .9 if self.porc else .5), (1, m["frame_glow"], 0)]))
-        self.path(T, self.lin([(0, BLACK, 0), (.72, BLACK, 0), (1, BLACK, .06 if self.porc else .1)]))
+        self.path(T, m["frame"])
         self.add('<path d="%s" fill="none" stroke="%s" stroke-opacity="%s" stroke-width="1"/>' % (line, m["frame_line"], ".45" if self.porc else ".7"))
-        self.add('<path d="%s" fill="none" stroke="%s" stroke-width="1"/>' % (
-            edge, self.lin([(0, WHITE, 1), (1, WHITE, .3)]) if self.porc else self.lin([(0, WHITE, .22), (.5, WHITE, .05), (.85, WHITE, .06), (1, WHITE, .16)])))
+        self.add('<path d="%s" fill="none" stroke="%s" stroke-opacity="%s" stroke-width="1"/>' % (edge, WHITE, ".6" if self.porc else ".1"))
+        k = .6 if self.porc else 1                       # white on porcelain needs less to read the same
+        self.path("M8 30a22 22 0 0 1 22-22h68a22 22 0 0 1 22 22v18c-18 8-38 11-56 11s-38-3-56-11z",
+                  self.lin([(0, WHITE, .13 * k), (1, WHITE, .13 * k * .25)]))
+        self.add('<path d="%s" fill="none" stroke="%s" stroke-width="1.2"/>' % (edge, self.lin([(0, WHITE, .42 * k), (1, WHITE, .16 * k)])))
 
     # --- materials
     def lit(self, ion):

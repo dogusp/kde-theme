@@ -120,7 +120,7 @@ def lokalize(d, small):
     d.add('<path d="M36 64L49 33L62 64M41 53h16" fill="none" stroke="%s" stroke-width="%g" '
           'stroke-linecap="round" stroke-linejoin="round"/>' % (d.m["ink"], w))
     tgt = rr(52, 52, 54, 54, 9)
-    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="4"/>' % (tgt, d.m["frame_bottom"]))
+    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="4"/>' % (tgt, d.m["frame"]))
     d.halo(79, 79, 34, "violet", .5)
     solid(d, tgt, d.lit("violet"))
     d.add('<path d="M79 62v5M65 70h28M71 73c3 11 10 18 21 21M87 73c-3 11-10 18-21 21" fill="none" stroke="%s" '
@@ -311,7 +311,7 @@ def plasmavault(d, small):
     """Plasma Vault: the safe, its dial lit"""
     door = rr(24, 28, 80, 72, 10)
     solid(d, door, d.key())
-    d.add('<path d="%s" fill="none" stroke="%s" stroke-opacity=".5" stroke-width="2"/>' % (rr(30, 34, 68, 60, 6), d.m["frame_bottom"]))
+    d.add('<path d="%s" fill="none" stroke="%s" stroke-opacity=".5" stroke-width="2"/>' % (rr(30, 34, 68, 60, 6), d.m["frame"]))
     for y in (44, 84):
         d.path(rr(96, y - 6, 6, 12, 2), d.silver())
     d.halo(60, 64, 26, "amber", .55)

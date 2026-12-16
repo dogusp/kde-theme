@@ -211,7 +211,7 @@ def kmenuedit(d, small):
     solid(d, row, d.lit("green"))
     d.path(rr(33, lit_row - 4, 8, 8, 2.5), d.deep("green", .5))
     d.add('<g transform="translate(84 80) rotate(45)">')
-    d.add('<path d="M-6 -22h12v34l-6 10-6-10z" fill="none" stroke="%s" stroke-width="3" stroke-linejoin="round"/>' % d.m["frame_bottom"])
+    d.add('<path d="M-6 -22h12v34l-6 10-6-10z" fill="none" stroke="%s" stroke-width="3" stroke-linejoin="round"/>' % d.m["frame"])
     pen = "M-6 -22h12v34l-6 10-6-10z"
     d.path(pen, d.silver())
     d.path("M-6 -22h12v-2a4 4 0 0 0-4-4h-4a4 4 0 0 0-4 4z", d.m["stone"])

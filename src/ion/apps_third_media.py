@@ -54,6 +54,26 @@ def spotify(d, small):
         d.stroke("M45.5 81c11-3.2 22.5-2.3 32 3", ink, 6)
 
 
+@app("youtube", ["youtube", "com.youtube.YouTube", "youtube-music", "freetube", "io.freetubeapp.FreeTube",
+                 # YouTube installed as an app from Chrome or Edge (the id is the site's, the same everywhere)
+                 "chrome-agimnkijcaahngcdmfeangaknmldooml-Default", "msedge-agimnkijcaahngcdmfeangaknmldooml-Default"],
+     group="third")
+def youtube(d, small):
+    """YouTube's red and its white play triangle on a disc (2026-12-16, the user's pick over the
+    mark's own rounded screen: the disc keeps the dock's rhythm beside Chrome and WhatsApp)"""
+    c = B["youtube"]
+    d.halo(64, 64, 50, c, .3)
+    face = circle(64, 64, 45 if small else 44)
+    d.path(face, grad(d, [(0, d.light(c, .1)), (.5, c), (1, d.deep(c, .14))]))
+    d.vol(face)
+    h = 34 if small else 32                      # the triangle's height
+    w = h * .87
+    x0 = 66 - w / 3                              # its centroid a hair right of the middle, so it reads centred
+    white = d.m["paper_top"]                     # flat: the mark's triangle is plain white, no shading
+    d.add('<path d="M%.2f %.2fL%.2f 64L%.2f %.2fz" fill="%s" stroke="%s" stroke-width="3" stroke-linejoin="round"/>'
+          % (x0, 64 - h / 2, x0 + w, x0, 64 + h / 2, white, white))
+
+
 @app("steam", ["steam", "com.valvesoftware.Steam", "steam-native", "steam-runtime"], group="third")
 def steam(d, small):
     """the deep blue disc with the piston: a ring, an arm, a pin"""

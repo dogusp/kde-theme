@@ -99,7 +99,7 @@ def launch_feedback(d, small):
     """launch feedback: the pointer, and the lit spinner that waits beside it"""
     pts = [(28, 22), (28, 82), (42, 69), (52, 90), (63, 85), (53, 64), (72, 64)]
     p = poly(pts, 3)
-    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="%g" stroke-linejoin="round"/>' % (p, d.m["frame_bottom"], 6 if small else 5))
+    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="%g" stroke-linejoin="round"/>' % (p, d.m["frame"], 6 if small else 5))
     solid(d, p, d.silver())
     r0, r1 = (12, 22) if small else (13, 21)
     d.path(sector(82, 82, r0, r1, 0, 359.9), d.m["key_bottom"])

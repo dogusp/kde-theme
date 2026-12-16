@@ -114,7 +114,7 @@ def kcolorchooser(d, small):
     solid(d, bulb, d.key())
     solid(d, rr(64 - 14 * k, 34, 28 * k, 9, 3), d.silver())
     tube = rr(64 - 7 * k, 42, 14 * k, 44, 5 * k)
-    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="3"/>' % (tube, d.m["frame_bottom"]))
+    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="3"/>' % (tube, d.m["frame"]))
     d.sheet(tube)
     d.path(rr(64 - 4.5 * k, 66, 9 * k, 18, 3.5 * k), d.lit("amber"))
     d.path(poly([(64 - 6 * k, 85), (64 + 6 * k, 85), (64 + 2, 100), (64 - 2, 100)], 1.5), d.silver())

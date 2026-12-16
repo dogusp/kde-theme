@@ -8,7 +8,10 @@ from core import symbolic
 from sym_status_kit import body, box, circle, cross, ev, hull, line, rr
 
 R = 1.4
-PLAY = hull([(1 + R, R), (15 - R, 8), (1 + R, 16 - R)], R)
+# Solid glyphs weigh more than the line drawings beside them in the tray, so the three sit a step in
+# from the frame (13 of 16 tall; 2026-12-16, the user found the play button big). The triangle's
+# point reaches further right than its base starts, so its weight sits in the middle.
+PLAY = hull([(3.2 + R, 1.5 + R), (14.4 - R, 8), (3.2 + R, 14.5 - R)], R)
 
 
 def _transport(s):
@@ -24,13 +27,13 @@ def play(s):
 @symbolic("media-playback-pause", ["media-playback-pause", "media-playback-paused", "player-pause"], group="media")
 def pause(s):
     _transport(s)
-    body(s, rr(1, 0, 5, 16, 1.6) + rr(10, 0, 5, 16, 1.6))
+    body(s, rr(3, 1.5, 4, 13, 1.4) + rr(9, 1.5, 4, 13, 1.4))
 
 
 @symbolic("media-playback-stop", ["media-playback-stop", "media-playback-stopped", "player-stop"], group="media")
 def stop(s):
     _transport(s)
-    body(s, rr(1, 1, 14, 14, 2.4))
+    body(s, rr(2.5, 2.5, 11, 11, 2.2))
 
 
 def _skip(s, forward):

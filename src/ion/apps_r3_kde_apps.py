@@ -119,7 +119,7 @@ def k3b(d, small):
         d.path(sector(58, 58, 12, 33, 300, 340), d.m["paper_top"], ' fill-opacity=".5"')
     d.vol(disc)
     circle(d, 58, 58, 11, d.m["key_bottom"])
-    circle(d, 58, 58, 5, d.m["frame_bottom"])
+    circle(d, 58, 58, 5, d.m["frame"])
     d.halo(84, 78, 30, "red", .55)
     flame = "M64 20c6 10 20 18 20 34a20 20 0 0 1-40 0c0-8 3.6-13.6 9-18 0 7 3 11 7 12-2.4-10 .6-20 4-28z"
     d.add('<g transform="translate(84 74) scale(.95) translate(-64 -50)">')
@@ -263,7 +263,7 @@ def akonadi(d, small):
     solid(d, body + "z", d.key(), top=False)
     if not small:
         for y in (56, 72):
-            d.stroke("M28 %dc0 7 16 12 36 12s36-5 36-12" % y, d.m["frame_bottom"], 2.5)
+            d.stroke("M28 %dc0 7 16 12 36 12s36-5 36-12" % y, d.m["frame"], 2.5)
     d.add('<ellipse cx="64" cy="40" rx="36" ry="12" fill="%s"/>' % d.metal())
     d.halo(64, 46, 30, "blue", .55)
     env = rr(44, 22, 40, 28, 4)

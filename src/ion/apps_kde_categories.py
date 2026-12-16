@@ -54,7 +54,7 @@ def multimedia(d, small):
     silver = d.silver()
     d.path("M44 26l26-4v10l-20 3v47h-6z", silver)
     d.add('<ellipse cx="38" cy="82" rx="12" ry="10" fill="%s"/>' % silver)
-    d.add('<circle cx="78" cy="78" r="30" fill="%s"/>' % d.m["frame_bottom"])
+    d.add('<circle cx="78" cy="78" r="30" fill="%s"/>' % d.m["frame"])
     d.halo(78, 78, 30, "red", .5)
     solid(d, cpath(78, 78, 26), d.lit("red"))
     d.path(poly([(70, 64), (94, 78), (70, 92)], 3), d.m["paper_top"])

@@ -76,7 +76,7 @@ logo inside Ion's one frame; the apps that take a colour theme get ours too.
 | GitHub Desktop | Ion icon (GitHub's mark) |
 | Slack | Ion icon in the dock and launcher; its tray icon is a picture no theme reaches, so the tray keeps it in the hidden section |
 | Teams for Linux | Ion icon; a theme in our colours and a one-colour tray icon (Flatpak too) |
-| WhatsApp Web, Gather | Ion icons for the Chrome web apps, which name their icon by file path (`install.sh icons` points them at Ion) |
+| WhatsApp Web, YouTube, Gather | Ion icons for the Chrome web apps, which name their icon by file path (`install.sh icons` points them at Ion) |
 | KeePassXC | Ion icon; our colours on Breeze's style (Fedora's package; the Flatpak ignores part of the colour scheme) |
 | Remote Desktop Manager | Ion icon |
 | Freelens | Ion icon; a theme in our colours |

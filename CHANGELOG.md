@@ -6,6 +6,25 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.4.3] - 2026-12-16
+
+### Changed
+- Ion: the app frame is one flat tone under glass (a reflection on its upper part, a light edge
+  all round, brighter at the top). Its lit top and near-black
+  foot lost the frame's lower edge on the dark dock, so the icons looked low; the colour inside
+  marks cut in the frame's colour follows it.
+
+- Ion: System Settings is a gear, eight even teeth in metal round a blue hub; its sliders read
+  unbalanced.
+
+- Ion: play, pause and stop stand a step in from their frame (13 of 16 tall): solid, they weighed
+  more than the line drawings beside them in the tray.
+
+### Added
+- Ion: YouTube, its red and white play triangle on a disc (the user's pick over the mark's rounded
+  screen, beside Chrome and WhatsApp in the dock), also for
+  YouTube installed as an app from Chrome or Edge; listed under Tested apps.
+
 ## [2.4.2] - 2026-12-16
 
 ### Fixed

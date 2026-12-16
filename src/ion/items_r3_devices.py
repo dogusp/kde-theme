@@ -240,7 +240,7 @@ def drawing_tablet(d, small):
              d.lit("cyan"), 8 if small else 5)
     d.add('<g transform="rotate(40 104 32)">')
     pen = "M98 0h12v40l-6 11-6-11z" if not small else "M97 0h14v40l-7 12-7-12z"
-    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="3" stroke-linejoin="round"/>' % (pen, d.m["frame_bottom"]))
+    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="3" stroke-linejoin="round"/>' % (pen, d.m["frame"]))
     solid(d, pen, d.silver())
     d.add("</g>")
 

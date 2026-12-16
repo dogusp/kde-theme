@@ -19,7 +19,7 @@ def display(d, small):
     d.path("M44 %gh16l2 8H42z" % 86, d.metal())
     solid(d, rr(34, 93, 36, 5 if small else 4, 2), d.silver(), top=False)
     body = rr(24, 40, 56, 48, 7)
-    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="3"/>' % (body, d.m["frame_bottom"]))
+    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="3"/>' % (body, d.m["frame"]))
     solid(d, body, d.key())
     d.halo(52, 64, 30, "cyan", .5)
     glass = rr(27, 43, 50, 42, 4)
@@ -66,7 +66,7 @@ def shortcuts(d, small):
     cap(24, 24, 46, d.key(), d.lin([(0, d.m["key_top"], 1), (1, d.m["key_bottom"], 1)]))
     if not small:
         d.stroke("M40 42v8M36 46h8", d.m["muted_ink"], 3)
-    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="3"/>' % (rr(54, 54, 50, 50, 11), d.m["frame_bottom"]))
+    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="3"/>' % (rr(54, 54, 50, 50, 11), d.m["frame"]))
     d.halo(79, 79, 30, "cyan", .55)
     cap(54, 54, 50, d.deep("cyan", .3), d.lit("cyan"))
     d.stroke("M79 87V67M71 75l8-8 8 8", d.deep("cyan", .62), 6 if small else 5)
@@ -109,7 +109,7 @@ def tablet(d, small):
     d.stroke("M42 82c8-18 14-20 18-10s10 6 14-6", d.lit("cyan"), 6 if small else 4.5)
     d.add('<g transform="rotate(40 86 46)">')
     pen = "M80 14h12v38l-6 10-6-10z"
-    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="3" stroke-linejoin="round"/>' % (pen, d.m["frame_bottom"]))
+    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="3" stroke-linejoin="round"/>' % (pen, d.m["frame"]))
     solid(d, pen, d.silver())
     d.path("M83.5 56L86 62l2.5-6z", d.m["rib"])
     d.add("</g>")

@@ -2454,7 +2454,7 @@
    14.0,
    16.0
   ],
-  "digest": "339705b523a2880e"
+  "digest": "cd1f56aece60b369"
  },
  "media-playback-start": {
   "box": [
@@ -2463,7 +2463,7 @@
    14.0,
    16.0
   ],
-  "digest": "02b9a13aa59fc9a1"
+  "digest": "3d55df3cce028879"
  },
  "media-playback-stop": {
   "box": [
@@ -2472,7 +2472,7 @@
    14.0,
    16.0
   ],
-  "digest": "25fc1309a02771d4"
+  "digest": "fc5edd8540897f3f"
  },
  "media-playlist-append": {
   "box": [

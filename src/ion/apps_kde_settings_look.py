@@ -64,7 +64,7 @@ def font_installer(d, small):
     _letter_a(d, small, d.silver())
     d.halo(92, 84, 22, "violet", .55)
     badge = cpath(92, 84, 18 if small else 16)
-    d.add('<circle cx="92" cy="84" r="%g" fill="%s"/>' % ((18 if small else 16) + 3, d.m["frame_bottom"]))
+    d.add('<circle cx="92" cy="84" r="%g" fill="%s"/>' % ((18 if small else 16) + 3, d.m["frame"]))
     solid(d, badge, d.lit("violet"))
     d.stroke("M92 74v18M84 85l8 8 8-8", d.deep("violet", .62), 5 if small else 4)
 
@@ -85,7 +85,7 @@ def cursors(d, small):
     pts = [(40, 22), (40, 96), (57, 80), (69, 105), (82, 99), (70, 74), (93, 74)]
     p = poly(pts, 3)
     d.halo(56, 62, 40, "violet", .4)
-    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="%g" stroke-linejoin="round"/>' % (p, d.m["frame_bottom"], 6 if small else 5))
+    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="%g" stroke-linejoin="round"/>' % (p, d.m["frame"], 6 if small else 5))
     d.path(p, d.lit("violet"))
     d.vol(p)
 
@@ -222,7 +222,7 @@ def sharing(d, small):
     d.path("M28 30h18c2 0 3.6.8 4.6 2.2L55 38h33a4 4 0 0 1 4 4v8H24V34a4 4 0 0 1 4-4z", d.m["key_top"])
     front = "M24 52a4 4 0 0 1 4-4h60a4 4 0 0 1 4 4v28a8 8 0 0 1-8 8H32a8 8 0 0 1-8-8z"
     solid(d, front, d.metal())
-    d.add('<circle cx="84" cy="82" r="25" fill="%s"/>' % d.m["frame_bottom"])
+    d.add('<circle cx="84" cy="82" r="25" fill="%s"/>' % d.m["frame"])
     d.halo(84, 82, 26, "blue", .5)
     solid(d, cpath(84, 82, 21), d.lit("blue"))
     ink = d.deep("blue", .62)

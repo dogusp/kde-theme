@@ -2,7 +2,7 @@
   "name": "my-kde",
   "display_name": "My KDE",
   "description": "Cool graphite with Ubuntu's icons, font and accent colours. Built for long days.",
-  "version": "2.4.2",
+  "version": "2.4.3",
   "author": "Dogus Peynirci",
   "license": "GPL-3.0-or-later",
 
@@ -149,7 +149,7 @@
     "white": "#ffffff", "black": "#000000",
     "ions": {"blue": "#4c9aff", "green": "#3fcf8e", "violet": "#c58cff", "cyan": "#45d0e0", "red": "#ff6b6b", "amber": "#f2b84b"},
     "graphite": {
-      "frame_top": "#2b3139", "frame_bottom": "#14171c", "frame_glow": "#66707e", "frame_line": "#040506",
+      "frame": "#20242a", "frame_line": "#040506",
       "ink": "#0b0d10", "well_line": "#39404a", "silver_top": "#f6f8fa", "silver_bottom": "#a7afbc",
       "paper_top": "#f4f6f8", "paper_bottom": "#d0d6de", "paper_edge": "#aeb6c2", "key_top": "#6e7786", "key_bottom": "#4b535f",
       "screen_top": "#12151a", "screen_bottom": "#07080a", "screen_line": "#3f4651", "stone": "#8f98a6", "fold": "#aab2be",
@@ -157,7 +157,7 @@
       "knob_dot": "#8a93a2", "night": "#0b1117", "dusk": "#14202a"
     },
     "porcelain": {
-      "frame_top": "#f7f8fa", "frame_bottom": "#d6dbe2", "frame_glow": "#ffffff", "frame_line": "#8c95a3",
+      "frame": "#e6eaee", "frame_line": "#8c95a3",
       "ink": "#2a2f37", "well_line": "#b8bfca", "silver_top": "#8e97a5", "silver_bottom": "#5b6371",
       "paper_top": "#ffffff", "paper_bottom": "#dfe3e9", "paper_edge": "#aeb6c2", "key_top": "#5a626f", "key_bottom": "#3a414b",
       "screen_top": "#12151a", "screen_bottom": "#07080a", "screen_line": "#2a2f37", "stone": "#aab2be", "fold": "#aab2be",
@@ -181,7 +181,7 @@
       "slack_green": "#2eb67d", "slack_yellow": "#ecb22e", "slack_red": "#e01e5a", "telegram": "#2aabee",
       "signal": "#3a76f0", "element": "#0dbd8b", "zoom": "#0b5cff", "teams": "#5b5fc7", "whatsapp": "#25d366",
       "obsidian": "#7c3aed", "bitwarden": "#175ddc", "keepassxc": "#6cac4d", "onepassword": "#1a8cff",
-      "vlc": "#ff8800", "mpv": "#7d3c98", "spotify": "#1ed760", "steam": "#1a9fff", "steam_deep": "#16283c",
+      "vlc": "#ff8800", "mpv": "#7d3c98", "spotify": "#1ed760", "youtube": "#ff0033", "steam": "#1a9fff", "steam_deep": "#16283c",
       "blender_orange": "#f5792a", "blender_blue": "#265787", "audacity": "#ff7a1a", "audacity_blue": "#2b55d6",
       "wine": "#a3123a", "bottles": "#3584e4", "gimp": "#7d6d5c", "gimp_brush": "#e8a33c", "qbittorrent": "#2f6db5",
       "qt": "#41cd52", "nvidia": "#76b900", "virt_manager": "#773243", "cloudflare": "#f38020",

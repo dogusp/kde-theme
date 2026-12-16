@@ -131,7 +131,7 @@ def kdeconnect(d, small):
     solid(d, base, d.silver(), top=False)
     d.halo(84, 66, 30, "blue", .5)
     phone = rr(68, 32, 36, 64, 8)
-    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="3"/>' % (phone, d.m["frame_bottom"]))
+    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="3"/>' % (phone, d.m["frame"]))
     solid(d, phone, d.key())
     glass = rr(71, 36, 30, 56, 5)
     d.path(glass, d.lit("blue"))

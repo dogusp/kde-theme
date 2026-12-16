@@ -157,7 +157,10 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
 - **Icons: Ion, our own set** (2026-12-16, the user: "our own icon sets, like macOS; this is the
   heart of feeling like a separate operating system", end to end, "not a macOS copy"; supersedes
   the Yaru decision below). Drawn in code (`src/ion/*.py`, `tools/ion.py`), colours only from the
-  palette's `icons` block. Every app sits in **one frame** (a 112 px rounded tile, zero margin to
+  palette's `icons` block. Every app sits in **one frame** (a 112 px rounded tile in one flat tone,
+  `icons.<material>.frame`, since 2026-12-16, option B of three the user was shown: the lit top over a
+  near-black foot lost the frame's lower edge on the dark dock and the icons read low; over it glass,
+  option D "belirgin cam" the same day: a reflection on the upper part and a light edge; zero margin to
   the icon's edge: "no space around icons, zero to zero") and only its inside changes; symbols are
   drawn on a 16 grid, fitted to 16 px live, in the text colour with the accent baked per variant;
   folders, drives and file types share one folder and one page. The tray draws its glyphs at

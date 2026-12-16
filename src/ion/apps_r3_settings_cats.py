@@ -18,7 +18,7 @@ def language(d, small):
         d.path(rr(34, 36, 30, 5, 2.5), d.m["rib"])
         d.path(rr(34, 46, 20, 5, 2.5), d.m["rib"])
     front = bubble(48, 52, 56, 40, 14, "right")
-    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="4" stroke-linejoin="round"/>' % (front, d.m["frame_bottom"]))
+    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="4" stroke-linejoin="round"/>' % (front, d.m["frame"]))
     d.halo(76, 72, 34, "cyan", .5)
     solid(d, front, d.lit("cyan"))
     ink = d.deep("cyan", .6)

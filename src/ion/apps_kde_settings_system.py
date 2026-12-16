@@ -95,7 +95,7 @@ def users(d, small):
     d.halo(54, 62, 36, "amber", .45)
     h, b = _bust(54, 40)
     for p in (h, b):
-        d.add('<path d="%s" fill="none" stroke="%s" stroke-width="4"/>' % (p, d.m["frame_bottom"]))
+        d.add('<path d="%s" fill="none" stroke="%s" stroke-width="4"/>' % (p, d.m["frame"]))
     solid(d, b, d.lit("amber"))
     solid(d, h, d.lit("amber"))
 
@@ -224,7 +224,7 @@ def default_apps(d, small):
     tile = rr(24, 24, 64, 64, 15)
     solid(d, tile, d.silver())
     d.path(rr(38, 38, 36, 36, 9), d.key())
-    d.add('<circle cx="84" cy="84" r="25" fill="%s"/>' % d.m["frame_bottom"])
+    d.add('<circle cx="84" cy="84" r="25" fill="%s"/>' % d.m["frame"])
     d.halo(84, 84, 26, "green", .5)
     solid(d, cpath(84, 84, 21), d.lit("green"))
     d.stroke("M74 84l7 7 13-14", d.deep("green", .62), 6 if small else 5)
@@ -238,7 +238,7 @@ def filetypes(d, small):
     d.path("M62 24v10a8 8 0 0 0 8 8h10z", d.m["fold"])
     if not small:
         lines(d, 36, (52, 61, 70), (32, 26, 20), 4)
-    d.add('<circle cx="84" cy="84" r="25" fill="%s"/>' % d.m["frame_bottom"])
+    d.add('<circle cx="84" cy="84" r="25" fill="%s"/>' % d.m["frame"])
     d.halo(84, 84, 26, "green", .5)
     solid(d, cpath(84, 84, 21), d.lit("green"))
     ink = d.deep("green", .62)
@@ -260,7 +260,7 @@ def search(d, small):
 def windows(d, small):
     """window management: two windows, the front one's title bar lit"""
     window(d, 24, 24, 56, 48, d.m["stone"], 12 if small else 10, 7, d.key())
-    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="3"/>' % (rr(44, 48, 60, 56, 8), d.m["frame_bottom"]))
+    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="3"/>' % (rr(44, 48, 60, 56, 8), d.m["frame"]))
     d.halo(74, 54, 30, "green", .55)
     window(d, 44, 48, 60, 56, d.lit("green"), 16 if small else 13, 8)
     if not small:
@@ -357,7 +357,7 @@ def notification(d, small):
     d.sheet(card)
     d.vol(card, top=False)
     lines(d, 34, (46, 58) if not small else (48,), (40, 28) if not small else (40,), 6 if not small else 9)
-    d.add('<circle cx="92" cy="36" r="17" fill="%s"/>' % d.m["frame_bottom"])
+    d.add('<circle cx="92" cy="36" r="17" fill="%s"/>' % d.m["frame"])
     d.halo(92, 36, 20, "red", .6)
     solid(d, cpath(92, 36, 13), d.lit("red"))
 

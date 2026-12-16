@@ -31,17 +31,28 @@ def terminal(d, small):
 
 @app("systemsettings", ["preferences-system", "systemsettings", "org.kde.systemsettings", "preferences"])
 def settings(d, small):
-    rows = (44, 84) if small else (40, 64, 88)
-    lit_row = 84 if small else 64
-    knob = {40: 50, 64: 80, 88: 40, 44: 48, 84: 80}
-    for y in rows:
-        d.well(rr(28, y - 3.5, 72, 7, 3.5))
-    d.halo(knob[lit_row], lit_row, 30, "blue", .48)
-    d.path(rr(28, lit_row - 3.5, knob[lit_row] - 28, 7, 3.5), d.lin([(0, d.light("blue", .25), 1), (1, d.light("blue", 0), 1)], x2=1, y2=0))
-    r = 13 if small else 11.5
-    for y in rows:
-        d.add('<circle cx="%g" cy="%g" r="%g" fill="%s" stroke="%s" stroke-opacity=".5" stroke-width="1"/>' % (knob[y], y, r, d.silver(), d.m["frame_line"]))
-        d.add('<circle cx="%g" cy="%g" r="%g" fill="%s"/>' % (knob[y], y, r * .36, d.m["knob_dot"]))
+    """a gear (2026-12-16, the user asked for one): eight even teeth round the frame's centre, in
+    metal, a blue hub in its bore; the sliders it replaced read unbalanced"""
+    import math
+    cx = cy = 64
+    n = 8
+    ro, ri = (45, 34.5) if small else (44, 34.5)        # tip and root radius
+    tip, root = (.36, .62) if small else (.34, .6)        # half widths of a tooth at tip and root, as a share of the pitch
+    pts = []
+    for k in range(n):
+        a = 2 * math.pi * k / n - math.pi / 2
+        step = 2 * math.pi / n
+        for ang, r in ((a - step * root / 2, ri), (a - step * tip / 2, ro), (a + step * tip / 2, ro), (a + step * root / 2, ri)):
+            pts.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
+    body = "M" + "L".join("%.2f %.2f" % q for q in pts) + "z"
+    d.halo(64, 64, 50, "blue", .3)
+    d.add('<path d="%s" fill="%s" stroke="%s" stroke-width="3" stroke-linejoin="round"/>' % (body, d.metal(), d.metal()))
+    d.vol(body)
+    bore = 17 if small else 16
+    d.add('<circle cx="64" cy="64" r="%g" fill="%s"/>' % (bore, d.m["frame"]))
+    d.add('<circle cx="64" cy="64" r="%g" fill="%s"/>' % (bore - (5 if small else 4.5), d.lit("blue")))
+    if not small:
+        d.add('<circle cx="64" cy="64" r="%g" fill="none" stroke="%s" stroke-width="2"/>' % (26, d.m["rib"]))
 
 
 @app("kate", ["org.kde.kate", "kate", "accessories-text-editor", "org.kde.kwrite", "kwrite"])
