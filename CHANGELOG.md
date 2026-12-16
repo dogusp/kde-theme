@@ -6,6 +6,22 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.4.2] - 2026-12-16
+
+### Fixed
+- KeePassXC's unlock box (and anything else drawn in Qt's Light role) no longer shines nearly white
+  in the dark variant: the colour scheme's contrast is 0, so KDE's shades of our very dark window
+  stay a step over it; the light variant's Light is no longer pure white either.
+
+### Added
+- README: a Tested apps section, with every third-party app checked on the machine and its Ion
+  icon in both variants (`docs/ion/tested-*.png`, drawn by `python3 tools/ion.py preview`).
+
+### Changed
+- KeePassXC starts on Breeze's style in our colours (its menu entry adds `-style breeze`): Union
+  left the names in its Settings and Edit entry lists at the left under centred icons, and a seam at
+  each column of a selected row.
+
 ## [2.4.1] - 2026-12-16
 
 ### Fixed

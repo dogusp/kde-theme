@@ -234,6 +234,16 @@ Accept these unless the user asks otherwise. Each was probed.
   per-item `Kirigami.Theme` the card sets; stock Union Breeze does the same (probed 2026-12-13).
 - System Settings page titles drop an `&` ("Wi-Fi  Networking"): stock Union Breeze does the same
   (probed 2026-12-13), it is read as a keyboard mnemonic upstream.
+- **KeePassXC runs on Breeze's style** (2026-12-16, the user's pick; our colours stay): its page lists (Settings,
+  Edit entry) set the text under the icon, and Qt asks for it centred (`displayAlignment`), which
+  Union's `ItemViewElement` never reads: the names stand at the left and long ones are cut.
+  `itemviewitem[display="text-below-icon"]` and its `> text` child did not reach it (the list draws
+  through its own `QProxyStyle`). Selected table rows show a 2 px seam at each column at 1.5x: every
+  cell paints its own piece and the shared edge is half-covered by both; a 1 px overlap
+  (`inset-left: -1px`) broke the group box titles. With `-style breeze` both are right, with Breeze's
+  lines and look, so its menu entry starts it that way (`src/apps/apps.py`). The colour scheme's `contrast` (0) also had to change for it: its
+  unlock box is filled with Qt's Light role. The Flatpak's KDE libraries ignore `contrast` (always
+  7, a near-white box), so KeePassXC is meant to run from Fedora's package.
 - A QtQuick app open during a dark/light switch can crash (Discover: twice in about eight switches,
   2026-12-13): the stack ends in Union's own `IconPropertyGroup::color` while the style reloads.
   Not reproducible from any single step (style, colours, icons, Plasma style alone never did);

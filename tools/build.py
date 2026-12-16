@@ -215,7 +215,13 @@ def color_scheme(p):
             ("Name", p["display_name"]),
             ("shadeSortColumn", "true"),
         ]),
-        ("KDE", [("contrast", "4")]),
+        # 0, not 4 (2026-12-16): KDE derives QPalette's Light, Midlight, Mid and Dark from the window
+        # colour, and our dark window (luma under 0.006) falls in its "very dark" rule, where Light
+        # is lifted by 0.05 + 0.95 x contrast: at 4 it was #a3afc7, and KeePassXC's unlock box
+        # (background: palette(light)) shone nearly white; the light variant's Light was pure white.
+        # At 0 Light sits a step over the window, as Breeze Dark's does, and frames drawn in Mid
+        # fade, as "no lines anywhere" wants.
+        ("KDE", [("contrast", "0")]),
         ("ColorEffects:Disabled", [
             ("Color", csv(c["bg2"])), ("ColorAmount", "0"), ("ColorEffect", "0"),
             ("ContrastAmount", "0.65"), ("ContrastEffect", "1"),

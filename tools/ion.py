@@ -291,6 +291,36 @@ def _sym_colored(key, m):
     return svg
 
 
+# the third-party apps checked on the machine, in the README's "Tested apps" (key, shown name)
+TESTED = (
+    ("vscode", "VS Code"), ("pycharm", "PyCharm"), ("rustrover", "RustRover"),
+    ("github-desktop", "GitHub Desktop"), ("slack", "Slack"), ("teams", "Teams for Linux"),
+    ("whatsapp", "WhatsApp Web"), ("gather", "Gather"), ("keepassxc", "KeePassXC"),
+    ("remote-desktop-manager", "Remote Desktop Mgr"), ("freelens", "Freelens"),
+    ("virt-manager", "Virtual Machines"), ("google-chrome", "Chrome"), ("firefox", "Firefox"),
+    ("zero-trust-orange", "Cloudflare One"),
+)
+
+
+def preview_tested(out, grounds):
+    """docs/ion/tested-*.png: the tested apps at 96 px with their names, five a row."""
+    pal = core.PALETTE
+    fgs = {"graphite": pal["colors"]["fg"], "porcelain": pal["variants"]["light"]["colors"]["fg"]}
+    with tempfile.TemporaryDirectory() as t:
+        for m, bg in grounds.items():
+            args = []
+            for i, (key, label) in enumerate(TESTED):
+                p = os.path.join(t, "t-%s-%02d.png" % (m, i))
+                render(core.app_svg(key, m), 96, p)
+                args += ["-label", label, p]
+            dst = os.path.join(out, "tested-%s.png" % ("dark" if m == "graphite" else "light"))
+            subprocess.run(["magick", "montage", "-font", "Ubuntu-Sans-Regular", "-pointsize", "15", "-fill", fgs[m]] + args
+                           + ["-tile", "5x", "-geometry", "160x130+8+10", "-background", bg, "-strip", dst], check=True)
+            subprocess.run(["magick", dst, "-bordercolor", bg, "-border", "16", "-strip", "-depth", "8",
+                            "-define", "png:compression-level=9", dst], check=True)
+            print("%s  %d apps" % (dst, len(TESTED)))
+
+
 def preview(out):
     """docs/ion: one picture per family and variant for the README, each icon at one size on the
     variant's window colour. Development only (ksvgtopng, ImageMagick); run after a round of icons."""
@@ -315,6 +345,7 @@ def preview(out):
                 subprocess.run(["magick", dst, "-bordercolor", bg, "-border", str(gap), "-strip", "-depth", "8",
                                 "-define", "png:compression-level=9", dst], check=True)
                 print("%s  %d icons" % (dst, len(icons)))
+    preview_tested(out, grounds)
 
 
 def main():

@@ -80,7 +80,7 @@ Components and where they install (details in the skill):
 | Own plasmoids and KWin scripts/effects | via `kpackagetool6` |
 | Dock (optional, `--dock`): one panel of Plasma's, scripts in `src/dock/` | `plasma-org.kde.plasma.desktop-appletsrc`, via `evaluateScript` |
 | JetBrains color theme (a plugin jar; only for IDEs that have run once, Flatpak too) | `~/.local/share/JetBrains/<IDE>/my-kde-theme.jar`, `laf.xml`, `colors.scheme.xml` and our line in `pluginUpdateSources.xml` in the IDE's `options/` |
-| Other apps (Freelens theme, Teams for Linux theme, KeePassXC on the system style; each only if installed) | `~/.local/share/my-kde/apps/`, `~/.config/Freelens/themes/my-kde.yaml` + `lens-user-store.json`, Teams' `themes/my-kde/` + `config.json` (Flatpak too), `[GUI] ApplicationTheme` in `keepassxc.ini` |
+| Other apps (Freelens theme, Teams for Linux theme, KeePassXC in our colours on Breeze's style; each only if installed) | `~/.local/share/my-kde/apps/`, `~/.config/Freelens/themes/my-kde.yaml` + `lens-user-store.json`, Teams' `themes/my-kde/` + `config.json` (Flatpak too), `[GUI] ApplicationTheme` in `keepassxc.ini`, its menu entry with `-style breeze` in `~/.local/share/applications/` |
 | Follower (a `systemd --user` path unit: a theme switch in System Settings reaches every component) | `~/.local/share/my-kde/follow/`, `~/.config/systemd/user/my-kde-follow.{path,service}` |
 | Login screen (root, `--system`): Plasma Login Manager, our installed files copied system-wide + greeter settings | `/usr/local/share/`, `/var/lib/plasmalogin/.config/`, `/etc/plasmalogin.conf` |
 
@@ -223,6 +223,10 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   hides a plugged-in, full battery behind the tray's arrow; install puts it in the tray's shown items
   once per tray (`tray_battery`), remembered so the user's later choice stays.
 - **Union everywhere** (2026-12-11): every control Union can style is restyled; nothing may look like Breeze.
+  One exception, KeePassXC (2026-12-16, the user: "breeze'de kalalım"): Union left its page lists'
+  names at the left under centred icons and a seam at each column of a selected row, so it starts
+  on Breeze's style in our colours (its menu entry, `-style breeze`); its Flatpak was removed, as
+  its KDE libraries ignore the scheme's `contrast` and filled the unlock box near white.
   The default (Enter) button is not tinted: Qt Widgets marks every auto-default dialog button as
   highlighted, so a tint lands on Cancel too (seen in the file dialog); check boxes, radios and switches fill with
   `control_fill`; messages are low tints of their meaning.

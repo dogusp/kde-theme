@@ -14,7 +14,7 @@ third-party widgets.
 
 Made for development work: syntax colours shared by Kate, VS Code and JetBrains IDEs, Dolphin set up
 as a two-pane commander with Midnight Commander keys, Konsole in the same colours, Ubuntu Sans Mono for code.
-Tested with PyCharm 2026.3, RustRover 2026.3 and VS Code 1.150 on Fedora 45.
+Tested with PyCharm 2026.3, RustRover 2026.3 and VS Code 1.150 on Fedora 45; the apps checked are listed under [Tested apps](#tested-apps).
 
 Target: Fedora 45 KDE Plasma Edition (Plasma 6.8, Wayland). Every one of Ubuntu's ten accent colours
 (orange, Ubuntu's default, blue, magenta, olive, prussiangreen, purple, red, sage, wartybrown,
@@ -59,6 +59,30 @@ fall to Ubuntu's Yaru underneath. The pictures below show every icon at one size
 | Dark | Light |
 | --- | --- |
 | ![Ion symbols, dark](docs/ion/symbols-dark.png) | ![Ion symbols, light](docs/ion/symbols-light.png) |
+
+## Tested apps
+
+Checked on the Fedora 45 machine the theme is developed on. A brand app shows its maker's real
+logo inside Ion's one frame; the apps that take a colour theme get ours too.
+
+| Dark | Light |
+| --- | --- |
+| ![Tested apps, dark](docs/ion/tested-dark.png) | ![Tested apps, light](docs/ion/tested-light.png) |
+
+| App | What the theme does |
+| --- | --- |
+| VS Code | Ion icon; a colour theme extension in both variants, the title bar drawn by our decoration |
+| PyCharm, RustRover | Ion icon; a theme plugin over JetBrains' Islands, editor scheme in Kate's token colours, our window buttons (RustRover checked in 2026.3, not installed on the machine now) |
+| GitHub Desktop | Ion icon (GitHub's mark) |
+| Slack | Ion icon in the dock and launcher; its tray icon is a picture no theme reaches, so the tray keeps it in the hidden section |
+| Teams for Linux | Ion icon; a theme in our colours and a one-colour tray icon (Flatpak too) |
+| WhatsApp Web, Gather | Ion icons for the Chrome web apps, which name their icon by file path (`install.sh icons` points them at Ion) |
+| KeePassXC | Ion icon; our colours on Breeze's style (Fedora's package; the Flatpak ignores part of the colour scheme) |
+| Remote Desktop Manager | Ion icon |
+| Freelens | Ion icon; a theme in our colours |
+| Virtual Machine Manager | Ion icon |
+| Chrome, Firefox | Ion icons |
+| Cloudflare One Client | Ion icon |
 
 ## Install and update
 

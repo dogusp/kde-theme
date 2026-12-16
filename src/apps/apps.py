@@ -26,7 +26,11 @@ plugin follows: "only the theme"):
   A tray icon of the user's own (tray.icon) follows the same way when it comes in a pair: NAME.png
   for the dark bar beside NAME-light.png for the light one; a single file is left alone.
 - KeePassXC (package and Flatpak): GUI/ApplicationTheme = classic, so it draws with the system's
-  style and colours (Union and our colour scheme) instead of its own dark and light themes.
+  colours (our colour scheme) instead of its own dark and light themes. The package starts on
+  Breeze's style, not Union (2026-12-16, the user's pick): Union ignores Qt's centring of the page
+  lists' names and leaves a seam at each column of a selected row. A copy of its menu entry in
+  DATA/applications adds "-style breeze" to Exec; it is ours (manifest), rewritten from the
+  system's entry on every run, and never replaces an entry of the user's own.
 
 The old values are saved once under STATE/apps/ (JSON), the first time a key is changed.
 Standard library only. Output lines for install.sh, tab-separated: "own PATH" (a file of ours, for
@@ -46,6 +50,9 @@ THEME_ID = "my-kde"
 FREELENS = os.path.join(CONF, "Freelens")
 TEAMS = [os.path.join(CONF, "teams-for-linux"),
          os.path.join(HOME, ".var/app/com.github.IsmaelMartinez.teams_for_linux/config/teams-for-linux")]
+DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local", "share")
+KEEPASSXC_ENTRY = "org.keepassxc.KeePassXC.desktop"
+KEEPASSXC_MARK = "X-MyKDE-Style=breeze"
 KEEPASSXC = [os.path.join(CONF, "keepassxc", "keepassxc.ini"),
              os.path.join(HOME, ".var/app/org.keepassxc.KeePassXC/config/keepassxc/keepassxc.ini")]
 
@@ -330,6 +337,47 @@ def keepassxc(state):
         out("set", "KeePassXC: the system's style and colours (%s)" % path.replace(HOME, "~"))
         if running("keepassxc"):
             out("warn", "KeePassXC is running: restart it to take the style")
+    keepassxc_entry()
+
+
+def keepassxc_entry():
+    """The package's menu entry, copied with "-style breeze" on every Exec line."""
+    for base in ("/usr/share/applications", "/usr/local/share/applications"):
+        src = os.path.join(base, KEEPASSXC_ENTRY)
+        if os.path.exists(src):
+            break
+    else:
+        return
+    dst = os.path.join(DATA, "applications", KEEPASSXC_ENTRY)
+    try:
+        with open(dst, encoding="utf-8") as f:
+            have = f.read()
+    except OSError:
+        have = None
+    if have is not None and KEEPASSXC_MARK not in have:
+        out("warn", "KeePassXC: %s is your own entry, left as it is (Union's style stays)"
+            % dst.replace(HOME, "~"))
+        return
+    with open(src, encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    want = []
+    for line in lines:
+        if line.startswith("Exec=keepassxc") and "-style" not in line:
+            line = "Exec=keepassxc -style breeze" + line[len("Exec=keepassxc"):]
+        want.append(line)
+        if line.strip() == "[Desktop Entry]":
+            want.append(KEEPASSXC_MARK)
+    text = "\n".join(want) + "\n"
+    out("own", dst)
+    if have == text:
+        return
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    with open(dst, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    out("write", dst)
+    subprocess.run(["kbuildsycoca6"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if running("keepassxc"):
+        out("warn", "KeePassXC is running: quit it (Database > Quit) and start it again for Breeze's style")
 
 
 def apply(state, folder, pkg, variant="dark"):
