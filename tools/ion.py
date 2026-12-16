@@ -8,6 +8,8 @@
     python3 tools/ion.py sheet OUT.png [GROUP|KEY..]
                                           development: a contact sheet of icons, both variants, from
                                           16 px up, rendered by ksvgtopng (needs ImageMagick's magick)
+    python3 tools/ion.py preview [OUT]    development: the README's pictures, one per family and variant
+                                          (default docs/ion/)
 
 The drawings are in src/ion/*.py; src/ion/core.py says how they are drawn and the rules.
 """
@@ -263,6 +265,58 @@ def sheet(out, sel):
     print(out)
 
 
+FAMILIES = (
+    # (file name, which icons, cell size in px, columns)
+    ("apps", lambda: [("app", k) for k in sorted(core.APPS) if core.APPS[k]["group"] not in ("settings", "categories")], 64, 16),
+    ("settings", lambda: [("app", k) for k in sorted(core.APPS) if core.APPS[k]["group"] in ("settings", "categories")], 64, 16),
+    ("files", lambda: [("item", k) for k in sorted(core.ITEMS, key=lambda k: (core.ITEMS[k]["group"], k))], 64, 16),
+    ("symbols", lambda: [("sym", k) for k in sorted(core.SYMBOLIC, key=lambda k: (core.SYMBOLIC[k]["group"], k))], 32, 28),
+)
+
+
+def _sym_colored(key, m):
+    """A symbolic glyph with its colour roles filled in for one variant, as the sheet does."""
+    pal = core.PALETTE
+    c = pal["colors"] if m == "graphite" else pal["variants"]["light"]["colors"]
+    bg = c["bg1"]
+    svg = core.sym_svg(key, size=16)
+    for role, tok in (("text", "fg"), ("highlight", None), ("positive", "positive"), ("neutral", "neutral"),
+                      ("negative", "negative"), ("background", None)):
+        col = c[tok] if tok else core.TOK["symbolic"]["highlight"]
+        if role == "highlight" and m == "porcelain":
+            col = c.get("accent", col)
+        if role == "background":
+            col = bg
+        svg = re.sub(r"\.%s \{ color: #[0-9a-f]{6}; \}" % core.SYM_CLASSES[role], ".%s { color: %s; }" % (core.SYM_CLASSES[role], col), svg)
+    return svg
+
+
+def preview(out):
+    """docs/ion: one picture per family and variant for the README, each icon at one size on the
+    variant's window colour. Development only (ksvgtopng, ImageMagick); run after a round of icons."""
+    pal = core.PALETTE
+    grounds = {"graphite": pal["colors"]["bg1"], "porcelain": pal["variants"]["light"]["colors"]["bg1"]}
+    os.makedirs(out, exist_ok=True)
+    with tempfile.TemporaryDirectory() as t:
+        for name, which, px, cols in FAMILIES:
+            icons = which()
+            for m, bg in grounds.items():
+                cells = []
+                for i, (kind, key) in enumerate(icons):
+                    svg = (core.app_svg(key, m) if kind == "app" else core.item_svg(key, m) if kind == "item"
+                           else _sym_colored(key, m))
+                    p = os.path.join(t, "%s-%s-%04d.png" % (name, m, i))
+                    render(svg, px, p)
+                    cells.append(p)
+                gap = px // 4
+                dst = os.path.join(out, "%s-%s.png" % (name, "dark" if m == "graphite" else "light"))
+                subprocess.run(["magick", "montage"] + cells + ["-tile", "%dx" % cols, "-geometry", "+%d+%d" % (gap, gap),
+                                "-background", bg, "-strip", dst], check=True)
+                subprocess.run(["magick", dst, "-bordercolor", bg, "-border", str(gap), "-strip", "-depth", "8",
+                                "-define", "png:compression-level=9", dst], check=True)
+                print("%s  %d icons" % (dst, len(icons)))
+
+
 def main():
     a = sys.argv[1:]
     if not a:
@@ -280,6 +334,8 @@ def main():
         measure(a[1:])
     elif a[0] == "sheet":
         sheet(a[1], a[2:])
+    elif a[0] == "preview":
+        preview(a[1] if len(a) > 1 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "ion"))
     else:
         print(__doc__)
         return 2

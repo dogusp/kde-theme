@@ -27,6 +27,39 @@ installed, each with a Dock edition beside it (forty in all) that also puts the 
 | ![my-kde, dark](docs/screenshots/dark.jpg) | ![my-kde, light](docs/screenshots/light.jpg) |
 | ![my-kde, dark, with the dock](docs/screenshots/dark-dock.jpg) | ![my-kde, light, with the dock](docs/screenshots/light-dock.jpg) |
 
+## Icons: Ion
+
+The theme draws its own icons, Ion, in code from the same palette (`src/ion/`, built by
+`tools/ion.py`). Every app sits in one frame and only its inside changes; symbols are drawn on one
+16 px grid in the text colour, with the accent where a state needs it; folders, drives and file
+types share one folder and one page. Each variant has its own set. Names Ion has not drawn yet
+fall to Ubuntu's Yaru underneath. The pictures below show every icon at one size;
+`python3 tools/ion.py preview` draws them again.
+
+**Apps**
+
+| Dark | Light |
+| --- | --- |
+| ![Ion app icons, dark](docs/ion/apps-dark.png) | ![Ion app icons, light](docs/ion/apps-light.png) |
+
+**System Settings and categories**
+
+| Dark | Light |
+| --- | --- |
+| ![Ion settings icons, dark](docs/ion/settings-dark.png) | ![Ion settings icons, light](docs/ion/settings-light.png) |
+
+**Folders, drives and file types**
+
+| Dark | Light |
+| --- | --- |
+| ![Ion folders and file types, dark](docs/ion/files-dark.png) | ![Ion folders and file types, light](docs/ion/files-light.png) |
+
+**Symbols** (the tray, toolbars and menus)
+
+| Dark | Light |
+| --- | --- |
+| ![Ion symbols, dark](docs/ion/symbols-dark.png) | ![Ion symbols, light](docs/ion/symbols-light.png) |
+
 ## Install and update
 
 ```bash

@@ -165,7 +165,8 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   Ion icon too and stands at the dock's top, like Ubuntu's (the same day, the user); the desktop
   dots took its place at the bar's far left. Everything KDE draws and the popular apps of the
   market, not only this machine's, is the goal; the work goes in rounds of three agents. Yaru
-  stays underneath for names Ion has not drawn.
+  stays underneath for names Ion has not drawn. The README shows every icon from `docs/ion/*.png`,
+  drawn by `python3 tools/ion.py preview` (ksvgtopng, ImageMagick); redraw them after each round.
 - **Icons: Ubuntu's Yaru, nothing of our own** (2026-12-14 to 2026-12-16, superseded above; the user: "a mature operating system",
   "we will never use our own icons", plain Yaru from Ubuntu 26.04, no community sets, no Kubuntu or
   other flavours). `src/yaru/` holds Ubuntu 26.04's package `yaru-theme-icon_26.04.5.1ubuntu_all.deb`
