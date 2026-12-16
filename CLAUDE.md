@@ -236,15 +236,18 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   **Recent leaves out** password databases, keys and installers (`.kdbx`, `.pem`, `.rpm`, `.deb`,
   `.AppImage`…), by extension (2026-12-15: a password database's name and three installers showed).
 - **Konsole: a plain terminal** (2026-12-16, option A of the Konsole layout canvas; the user: "not
-  professional"). The title bar, the tabs only when there are two or more, and the terminal: no
-  toolbars (their Copy, Paste, Find, New Tab and Split View are keys; the menu bar on Ctrl+Shift+M or
-  the terminal's right-click), no close x on tabs (middle click, Ctrl+Shift+W), no Search Tabs
-  button, the tab bar in the header tone so title and tabs read as one header over the darker
-  terminal. Konsole's own new tab button stays off: it stands at the bar's far left, not after the
-  tabs. Konsole keeps a toolbar's visibility in each window's saved state, so the toolbars are cut
-  out of its own XMLGUI files, read from its library at install (`src/konsole/konsole_ui.py`). The
-  title keeps "— Konsole": KDE adds the app's name and Konsole has no setting for it. Declined on
-  the same canvas: no title bar at all (Konsole's own option), which loses the window buttons.
+  professional"). The title bar, one slim toolbar with only New Tab and Split View as icons, the tabs
+  only when there are two or more, and the terminal. The session toolbar is gone (Copy, Paste, Find
+  are keys; the menu bar on Ctrl+Shift+M or the terminal's right-click); the tabs keep their faint
+  close x and close on a middle click too; no Search Tabs button; the tab bar in the header tone.
+  The first cut that day took every toolbar and the close x away: the user missed Split View and the
+  x (Konsole cannot show it on hover only), and with no toolbar at all Konsole crashed on the
+  terminal's right-click, so the main toolbar must stay. Konsole's own new tab button on the tab bar
+  stays off: it stands at the bar's far left. Konsole keeps a toolbar's visibility in each window's
+  saved state, so the toolbars are trimmed in its own XMLGUI files, read from its library at install
+  (`src/konsole/konsole_ui.py`). The title keeps "— Konsole": KDE adds the app's name and Konsole has
+  no setting for it. Declined on the same canvas: no title bar at all (Konsole's own option), which
+  loses the window buttons.
 - **Document tabs: no outline** (2026-12-14, option A of the Konsole tabs canvas): the open tab in
   the selection tint, no line under the bar, a faint close x. Konsole and Union (Dolphin, Kate, file
   dialogs) so far; GTK and the IDEs keep the outlined chip until the user asks (docs/DESIGN.md, tabs).

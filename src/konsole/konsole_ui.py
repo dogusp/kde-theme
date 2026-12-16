@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Konsole without its toolbars (option A of the Konsole layout canvas, 2026-12-16, the user:
-"not professional"): the title bar, the tabs when there are two or more, and the terminal.
+"""Konsole with one slim toolbar (option A of the Konsole layout canvas, 2026-12-16, the user: "not
+professional"; the same day the user missed Split View, and a Konsole with no toolbar at all crashed
+on the terminal's right-click): the title bar, the main toolbar with only New Tab and Split View as
+icons, the tabs when there are two or more, and the terminal. The session toolbar (Copy, Paste,
+Find, the hamburger menu) is gone; those are keys, and the menu bar is on Ctrl+Shift+M or the
+terminal's right-click.
 
     konsole_ui.py apply    write our copies of Konsole's konsoleui.rc and sessionui.rc (a file the
                            user made is left alone); install.sh records ours, --uninstall removes them
 
 Konsole keeps whether a toolbar shows inside each window's saved state, which an open window writes
-back when it closes, so a setting would not hold. The toolbars are taken out of Konsole's own XMLGUI
-files instead: they are read from Konsole's library (Qt resources, zstd frames), every <ToolBar>
-is cut out and the rest is kept as it is, at the same version, in ~/.local/share/kxmlgui5/konsole/,
-which KXMLGUI reads before the built-in file. When a Konsole update raises a file's version, KXMLGUI
-takes the newer built-in one (the toolbars come back, nothing breaks) until the next install
-writes our copy again. The menus stay: Ctrl+Shift+M or the terminal's right-click shows the menu bar.
+back when it closes, so a setting would not hold. Konsole's own XMLGUI files are changed instead:
+they are read from Konsole's library (Qt resources, zstd frames), the session toolbar is cut out,
+the main one set to icons only, the rest kept as it is, at the same version, in
+~/.local/share/kxmlgui5/konsole/, which KXMLGUI reads before the built-in file. Never cut the main
+toolbar too: with no toolbar Konsole's right-click menu asks KXmlGuiWindow::toolBarMenuAction(),
+gets nothing and crashes. When a Konsole update raises a file's version, KXMLGUI takes the newer
+built-in one (the toolbars come back, nothing breaks) until the next install writes ours again.
 
 Prints one line per result for install.sh: "own<TAB>path" (ours, keep in the manifest),
 "write<TAB>path", "warn<TAB>message". Standard library only (compression.zstd: Python 3.14+).
@@ -25,7 +30,7 @@ HOME = os.path.expanduser("~")
 DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local/share")
 DIR = os.path.join(DATA, "kxmlgui5", "konsole")
 FILES = {"konsole": "konsoleui.rc", "session": "sessionui.rc"}
-MARK = "<!-- my-kde: Konsole's own file without its toolbars, written by install.sh (src/konsole/konsole_ui.py) -->"
+MARK = "<!-- my-kde: Konsole's own file, toolbars trimmed, written by install.sh (src/konsole/konsole_ui.py) -->"
 LIBS = ("/usr/lib64/libkonsoleprivate.so.*", "/usr/lib/libkonsoleprivate.so.*",
         "/usr/lib/*-linux-gnu/libkonsoleprivate.so.*")
 
@@ -55,7 +60,7 @@ def builtin():
 
 def ours(path):
     try:
-        return MARK in open(path, encoding="utf-8").read()
+        return "<!-- my-kde: Konsole's own file" in open(path, encoding="utf-8").read()
     except OSError:
         return False
 
@@ -74,7 +79,11 @@ def apply():
         if os.path.exists(path) and not ours(path):
             print("warn\t%s is your own (toolbars edited in Konsole): left as it is" % path)
             continue
-        cut = re.sub(r"\n[ \t]*<ToolBar\b.*?</ToolBar>[ \t]*", "", text, flags=re.S)
+        cut = re.sub(r"\n[ \t]*<ToolBar name=\"sessionToolbar\".*?</ToolBar>[ \t]*", "", text, flags=re.S)
+        cut = cut.replace('<ToolBar name="mainToolBar">', '<ToolBar name="mainToolBar" iconText="icononly">')
+        if name == "konsole" and 'iconText="icononly"' not in cut:
+            print("warn\tKonsole's main toolbar was not found: its file is left as Konsole ships it")
+            continue
         cut = cut.replace('<!DOCTYPE gui SYSTEM "kpartgui.dtd">', '<!DOCTYPE gui SYSTEM "kpartgui.dtd">\n' + MARK, 1)
         old = open(path, encoding="utf-8").read() if os.path.exists(path) else None
         if cut != old:

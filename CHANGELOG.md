@@ -6,6 +6,15 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-16
+
+### Fixed
+- Konsole no longer crashes on a right-click in the terminal: 2.4.0 took every toolbar away, and
+  Konsole's menu needs one. The main toolbar is back, slim, with only New Tab and Split View as icons;
+  Copy, Paste, Find and the menu button stay off.
+- Konsole's tabs have their close x again (2.4.0 took it off, and Konsole cannot show it on hover
+  only).
+
 ## [2.4.0] - 2026-12-16
 
 ### Changed

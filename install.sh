@@ -606,15 +606,16 @@ c_konsole() {
     # tabs: the open one takes the terminal's colour (new windows pick this up)
     setcfg konsolerc TabBar TabBarUseUserStyleSheet "true" "false"
     setcfg konsolerc TabBar TabBarUserStyleSheetFile "file://$DATA/konsole/$PKG-tabs.css"
-    # option A of the Konsole layout canvas (2026-12-16): no toolbars (src/konsole/konsole_ui.py),
-    # the tabs only with two or more (Konsole's default), no close x (middle click or Ctrl+Shift+W),
-    # no Search Tabs button. Konsole's new tab button stays off (Ctrl+Shift+T): it sits at the bar's
+    # option A of the Konsole layout canvas (2026-12-16): one slim toolbar, New Tab and Split View as
+    # icons (src/konsole/konsole_ui.py),
+    # the tabs only with two or more (Konsole's default), each with its faint close x (taking it off
+    # was tried and undone the same day: Konsole cannot show it on hover only), middle click closes
+    # too, no Search Tabs button. Konsole's new tab button stays off (Ctrl+Shift+T): it sits at the bar's
     # far left, before the tabs, not after them as drawn. Open windows keep their look until closed.
-    setcfg konsolerc TabBar CloseTabButton None OnEachTab
     setcfg konsolerc TabBar CloseTabOnMiddleMouseButton true false
     setcfg konsolerc TabBar SearchTabsButton HideSearchTabsButton ShowSearchTabsButton
     if (( DRY_RUN )); then
-        step "would take the toolbars out of Konsole's XMLGUI files"
+        step "would trim the toolbars in Konsole's XMLGUI files"
     else
         local kind what
         while IFS=$'\t' read -r kind what; do
