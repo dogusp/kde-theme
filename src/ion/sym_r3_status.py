@@ -30,20 +30,20 @@ def wired_locked(s):
     ext("network-wireless-60", "_lock")(s, 11, 10.6)
 
 
-# --- the lock keys: a key cap with what it locks knocked out
-KEYCAP = rr(0, 0, 16, 16, 3.2)
+# --- the lock keys: a key cap's outline, what it locks inside (a solid cap weighed twice its neighbours in the tray)
+KEYCAP = rr(0, 0, 16, 16, 3.2) + rr(1.5, 1.5, 13, 13, 2)
 
 
 @symbolic("input-caps-on", ["input-caps-on"], group="r3-status")
 def caps_on(s):
     box(s, 0, 0, 16, 16)
-    body(s, KEYCAP + "M8 3l5 5h-3v4H6V8H3z")
+    body(s, KEYCAP + "M8 3.5l4.5 4.5H10v3.5H6V8H3.5z")
 
 
 @symbolic("input-num-on", ["input-num-on"], group="r3-status")
 def num_on(s):
     box(s, 0, 0, 16, 16)
-    body(s, KEYCAP + "M9 3v8h2v2H5v-2h2V6.4L5.4 8 4 6.6 7.6 3z")
+    body(s, KEYCAP + "M9 3.5v7h1.5v2h-5v-2H7V6.6L5.9 7.7 4.5 6.3 7.3 3.5z")
 
 
 # --- the keyboard raised for a badge (sym_r3_ui's), the layout a globe

@@ -6,6 +6,15 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-16
+
+### Fixed
+- Ion icons that read poorly, redrawn after a check by eye: DBeaver shows its real beaver's head (it was
+  a barrel); Lokalize an A and its CJK translation on two cards, no longer the Language category's twin;
+  KAppTemplate, KTouch, KXStitch and Okteta after their own marks, readable at 16 px. Colour
+  management is three rings, hue shift three steps, the Caps and Num Lock keys an outline as light as
+  the tray's other glyphs.
+
 ## [2.3.0] - 2026-12-16
 
 ### Added

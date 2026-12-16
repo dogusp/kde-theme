@@ -7,7 +7,7 @@ one-ion rule as in core.py.
 import math
 
 from core import app, rr
-from apps_kde_parts import circle, cpath, lines, poly, sector, solid
+from apps_kde_parts import arrow, circle, cpath, lines, poly, sector, solid
 
 
 @app("kmplot", ["org.kde.kmplot", "kmplot"])
@@ -28,21 +28,18 @@ def kmplot(d, small):
 
 @app("ktouch", ["org.kde.ktouch", "ktouch"])
 def ktouch(d, small):
-    """KTouch: the keyboard, the key to press next lit"""
-    board = rr(24, 40, 80, 52, 9)
-    solid(d, board, d.key())
-    rows, n, h, gap = ((48, 62), 4, 10, 4) if small else ((47, 59, 71), 6, 8, 3.2)
-    kw = (68 - (n - 1) * gap) / n
-    lit = (len(rows) - 2, 2)
-    for r, y in enumerate(rows):
-        for k in range(n):
-            if (r, k) != lit:
-                d.path(rr(30 + k * (kw + gap), y, kw, h, 2.5), d.silver())
-    space_y = rows[-1] + h + (4 if small else 3.2)
-    d.path(rr(44, space_y, 40, h, 2.5), d.silver())
-    x, y = 30 + lit[1] * (kw + gap), rows[lit[0]]
-    d.halo(x + kw / 2, y + h / 2, 20, "cyan", .7)
-    solid(d, rr(x - 1, y - 1, kw + 2, h + 2, 3), d.lit("cyan"))
+    """KTouch: a few big keys of the home rows, the one to press next lit, the arrow pointing at it"""
+    w, g = 24, 4
+    keys = [(24, 54), (80, 54), (38, 82), (66, 82)]
+    def cap(x, y, side, top):
+        d.path(rr(x, y, w, 24, 5), side)
+        d.path(rr(x + 2.5, y + 1.5, w - 5, 16, 4), top)
+        d.vol(rr(x, y, w, 24, 5), top=False)
+    for x, y in keys:
+        cap(x, y, d.key(), d.silver())
+    d.halo(64, 52, 30, "cyan", .6)
+    cap(52, 54, d.deep("cyan", .35), d.lit("cyan"))
+    d.path(arrow(64, 18, 48, 10 if small else 8, 26 if small else 22, 13), d.lit("cyan"))
 
 
 @app("minuet", ["org.kde.minuet", "minuet"])

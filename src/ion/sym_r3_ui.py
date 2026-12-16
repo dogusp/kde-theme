@@ -228,9 +228,9 @@ def vcs_stash(s):
     line(s, node(8, 3.5) + "M1 8v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8")
 
 
-# --- colour management: three lights overlapping, each a third of the strength
+# --- colour management: three lights overlapping, drawn as rings so each stays a light of its own
 @symbolic("color-management", ["color-management", "color-profile"], group="r3-ui")
 def color_management(s):
     box(s, 0, 0, 16, 16)
-    for cx, cy in ((8, 5), (5, 11), (11, 11)):
-        ev(s, circle(cx, cy, 5), "text", ".5")
+    for cx, cy in ((8, 4.75), (4.75, 11.25), (11.25, 11.25)):
+        line(s, circle(cx, cy, 4), width=1.5)

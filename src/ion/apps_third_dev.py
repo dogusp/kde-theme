@@ -203,17 +203,24 @@ def postman(d, small):
 
 @app("dbeaver", ["dbeaver", "io.dbeaver.DBeaverCommunity", "dbeaver-ce", "dbeaver-community"], group="third")
 def dbeaver(d, small):
-    """a database cylinder with the beaver's two front teeth"""
+    """DBeaver's own mark: the beaver's head, front on, its two front teeth"""
     c = B["dbeaver"]
-    d.halo(64, 70, 44, c, .42)
-    body = "M28 36v52c0 8.8 16.1 16 36 16s36-7.2 36-16V36z"
-    d.path(body, d.lit(c))
-    d.vol(body, top=False)
-    d.add('<ellipse cx="64" cy="36" rx="36" ry="12" fill="%s"/>' % d.light(c, .3))
-    if not small:
-        for y in (56, 74):
-            d.stroke("M28 %dc0 8.8 16.1 16 36 16s36-7.2 36-16" % y, d.deep(c, .4), 2.5)
-    d.path("M53 80h10v16a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3zM65 80h10v16a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3z", d.paper())
+    d.halo(64, 66, 46, c, .38)
+    for x in (36, 92):
+        d.add('<circle cx="%g" cy="34" r="11" fill="%s"/>' % (x, d.deep(c, .3)))
+        d.add('<circle cx="%g" cy="34" r="5.5" fill="%s"/>' % (x, d.deep(c, .55)))
+    head = "M64 24c23 0 38 16 38 38 0 24-16 40-38 40S26 86 26 62c0-22 15-38 38-38z"
+    d.path(head, d.lit(c))
+    d.vol(head)
+    d.add('<ellipse cx="64" cy="80" rx="22" ry="17" fill="%s"/>' % d.light(c, .55))
+    er = 6.5 if small else 5.5
+    for x in (49, 79):
+        d.add('<circle cx="%g" cy="58" r="%g" fill="%s"/>' % (x, er, d.m["ink"]))
+        if not small:
+            d.add('<circle cx="%g" cy="56" r="1.8" fill="%s"/>' % (x + 1.6, d.m["paper_top"]))
+    d.path("M55 69h18a3 3 0 0 1 2.1 5.1l-6.6 6.2a6.6 6.6 0 0 1-9 0l-6.6-6.2A3 3 0 0 1 55 69z", d.m["ink"])
+    tw, th = (8, 15) if small else (7, 14)
+    d.path(rr(64 - tw - .8, 83, tw, th, 2) + rr(64.8, 83, tw, th, 2), d.paper())
 
 
 # GitHub's mark (the Invertocat), as GitHub draws it on a 16 grid: a disc with the cat cut out

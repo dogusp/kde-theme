@@ -681,7 +681,7 @@
    16.0,
    16.0
   ],
-  "digest": "07f11f0c8632c213"
+  "digest": "572c2d07256f1c3d"
  },
  "color-mode-black-white": {
   "box": [
@@ -699,7 +699,7 @@
    16.0,
    16.0
   ],
-  "digest": "e0bef4e3c3b1ab2f"
+  "digest": "310ee0ca0d830159"
  },
  "color-mode-hue-shift-positive": {
   "box": [
@@ -708,7 +708,7 @@
    16.0,
    16.0
   ],
-  "digest": "818940f9dcc779e4"
+  "digest": "be551bc034024e5c"
  },
  "color-mode-invert-image": {
   "box": [
@@ -2022,7 +2022,7 @@
    16.0,
    16.0
   ],
-  "digest": "78d94b98c33ef359"
+  "digest": "f9aab597cc71bfd5"
  },
  "input-keyboard": {
   "box": [
@@ -2130,7 +2130,7 @@
    16.0,
    16.0
   ],
-  "digest": "6b67eec98a1a703a"
+  "digest": "e704bd6464ef7688"
  },
  "input-touchpad": {
   "box": [

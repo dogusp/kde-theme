@@ -197,13 +197,13 @@ def invert_text(s):
     body(s, rr(0, 1, 16, 14, 2.4) + rr(3, 4, 10, 2, 1) + rr(3, 7, 10, 2, 1) + rr(3, 10, 6, 2, 1))
 
 
-# --- hue shift: a wheel of six steps, light to dark round the circle; which way, the badge
+# --- hue shift: a ring of three steps, light to dark round the circle, parted by a gap; which way, the badge
 def _hue(s, rot):
     box(s, 0, 0, 16, 16)
-    for i in range(6):
-        a0, a1 = i * 60, i * 60 + 60
-        d = "M%sA8 8 0 0 1 %sL%sA3.6 3.6 0 0 0 %sz" % (pt(polar(8, 8, 8, a0)), pt(polar(8, 8, 8, a1)), pt(polar(8, 8, 3.6, a1)), pt(polar(8, 8, 3.6, a0)))
-        ev(s, d, "text", f((1, .8, .62, .46, .33, .22)[i]) if i else None)
+    for i in range(3):
+        a0, a1 = i * 120 + 6, i * 120 + 114
+        d = "M%sA8 8 0 0 1 %sL%sA4.5 4.5 0 0 0 %sz" % (pt(polar(8, 8, 8, a0)), pt(polar(8, 8, 8, a1)), pt(polar(8, 8, 4.5, a1)), pt(polar(8, 8, 4.5, a0)))
+        ev(s, d, "text", (None, ".6", ".3")[i])
     badge_room(s)
     b_arrow(s, rot)
 

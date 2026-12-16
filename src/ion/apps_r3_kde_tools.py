@@ -8,7 +8,7 @@ green (the terminal's colour), screen and input helpers in cyan (hardware), keys
 import math
 
 from core import app, rr
-from apps_kde_parts import arrow, bubble, circle, cpath, eo, lens, lines, poly, ring, sector, solid, window
+from apps_kde_parts import arrow, bubble, circle, cpath, eo, gear, lens, lines, poly, ring, sector, solid, window
 
 
 # --- developer tools
@@ -72,21 +72,25 @@ def massif(d, small):
 
 @app("okteta", ["org.kde.okteta", "okteta"])
 def okteta(d, small):
-    """Okteta: the bytes in their grid, the cursor's byte lit"""
-    body = rr(24, 28, 80, 72, 10)
+    """Okteta: the bytes of a chip laid open on a page, the cursor's byte lit"""
+    body = rr(26, 30, 64, 64, 8)
+    n = 3 if small else 4
+    for k in range(n):
+        o = 40 + k * (44 / (n - 1)) - 3.5
+        d.path(rr(o, 22, 7, 10, 2) + rr(o, 92, 7, 10, 2) + rr(18, o, 10, 7, 2), d.silver())
     solid(d, body, d.key())
-    cols, rows = (3, 3) if small else (4, 4)
-    cw, rh = 64 / cols, 56 / rows
-    lit = (1, 1)
-    for i in range(cols):
-        for j in range(rows):
-            x, y = 32 + i * cw, 36 + j * rh
-            if (i, j) == lit:
+    page = rr(52, 44, 52, 60, 6)
+    d.sheet(page)
+    d.vol(page, top=False)
+    rows = (56, 72, 88) if small else (54, 64, 74, 84, 94)
+    h = 9 if small else 6
+    for j, y in enumerate(rows):
+        for i, x in enumerate((60, 80)):
+            if (i, j) == (1, 1):
                 continue
-            d.path(rr(x + 2, y + rh / 2 - 3, cw - 4, 6 if not small else 8, 3), d.m["muted_ink"])
-    x, y = 32 + lit[0] * cw, 36 + lit[1] * rh
-    d.halo(x + cw / 2, y + rh / 2, 22, "violet", .6)
-    solid(d, rr(x, y + 1, cw, rh - 2, 4), d.lit("violet"))
+            d.path(rr(x, y - h / 2, 16, h, h / 2), d.m["stone"])
+    d.halo(88, rows[1], 18, "violet", .6)
+    solid(d, rr(78, rows[1] - h / 2 - 2, 20, h + 4, h / 2 + 2), d.lit("violet"))
 
 
 @app("umbrello", ["org.kde.umbrello", "umbrello"])
@@ -108,20 +112,19 @@ def umbrello(d, small):
 
 @app("lokalize", ["org.kde.lokalize", "lokalize"])
 def lokalize(d, small):
-    """Lokalize: a text and its translation, the target lit"""
-    src = rr(24, 28, 50, 40, 8)
+    """Lokalize: a Latin A and its translation, a CJK character, on two cards; the target lit"""
+    w = 5 if small else 4
+    src = rr(22, 22, 54, 54, 9)
     d.sheet(src)
     d.vol(src, top=False)
-    if not small:
-        lines(d, 32, (38, 48, 58), (34, 26, 30), 4.5)
-    d.halo(76, 80, 30, "violet", .5)
-    tgt = bubble(52, 58, 52, 34, 9, "right")
+    d.add('<path d="M36 64L49 33L62 64M41 53h16" fill="none" stroke="%s" stroke-width="%g" '
+          'stroke-linecap="round" stroke-linejoin="round"/>' % (d.m["ink"], w))
+    tgt = rr(52, 52, 54, 54, 9)
+    d.add('<path d="%s" fill="none" stroke="%s" stroke-width="4"/>' % (tgt, d.m["frame_bottom"]))
+    d.halo(79, 79, 34, "violet", .5)
     solid(d, tgt, d.lit("violet"))
-    ink = d.deep("violet", .6)
-    if small:
-        d.path(rr(60, 70, 36, 8, 4), ink)
-    else:
-        lines(d, 60, (68, 78), (34, 24), 5, ink)
+    d.add('<path d="M79 62v5M65 70h28M71 73c3 11 10 18 21 21M87 73c-3 11-10 18-21 21" fill="none" stroke="%s" '
+          'stroke-width="%g" stroke-linecap="round"/>' % (d.m["paper_top"], w))
 
 
 @app("kirigami-gallery", ["kirigami-gallery"])
@@ -170,18 +173,11 @@ def kdesvn(d, small):
 
 @app("kapptemplate", ["kapptemplate"])
 def kapptemplate(d, small):
-    """KAppTemplate: a new app from a template: the window's outline drawn, a lit plus on it"""
-    page = rr(24, 24, 68, 72, 8)
-    d.sheet(page)
-    d.vol(page, top=False)
-    d.path(rr(24, 24, 68, 14, 8), d.m["stone"])
-    d.path(rr(24, 31, 68, 7, 0), d.m["stone"])
-    if not small:
-        for x, y, w, h in ((32, 46, 20, 16), (56, 46, 28, 6), (56, 56, 20, 6), (32, 70, 40, 6)):
-            d.add('<path d="%s" fill="none" stroke="%s" stroke-width="2" stroke-dasharray="4 3"/>' % (rr(x, y, w, h, 2), d.m["stone"]))
-    d.halo(86, 86, 24, "green", .6)
-    solid(d, cpath(86, 86, 20 if small else 18), d.lit("green"))
-    d.stroke("M86 78v16M78 86h16", d.deep("green", .6), 6 if small else 5)
+    """KAppTemplate: the build's gear round a lit start button, a new app set going"""
+    eo(d, gear(64, 64, 44, 36, 10 if small else 12, r=2), d.silver())
+    d.halo(64, 64, 30, "green", .6)
+    solid(d, cpath(64, 64, 27), d.lit("green"))
+    d.path(poly([(56, 49), (79, 64), (56, 79)], 3), d.paper())
 
 
 # --- system helpers
@@ -349,20 +345,22 @@ def baloo(d, small):
 
 @app("kxstitch", ["org.kde.kxstitch", "kxstitch"])
 def kxstitch(d, small):
-    """KXStitch: cross stitches on the cloth, the pattern lit, the needle through it"""
-    cloth = rr(24, 24, 80, 80, 10)
+    """KXStitch: big cross stitches on the cloth's grid, the needle drawing the thread"""
+    cloth = rr(22, 22, 84, 84, 10)
     d.sheet(cloth)
     d.vol(cloth, top=False)
-    s = 14 if not small else 20
-    cells = ((1, 0), (3, 0), (0, 1), (1, 1), (2, 1), (3, 1), (4, 1), (1, 2), (2, 2), (3, 2), (2, 3)) if not small else \
-        ((0, 0), (2, 0), (0, 1), (1, 1), (2, 1), (1, 2))
-    ox, oy = (29, 32) if not small else (34, 34)
-    d.halo(64, 60, 34, "red", .4)
+    if not small:
+        g = "".join("M%g 26V102M26 %gH102" % (v, v) for v in range(33, 100, 11))
+        d.stroke(g, d.m["stone"], 1)
+    s, w = (36, 11) if small else (24, 6.5)
+    cells = ((0, 1), (1, 0)) if small else ((0, 2), (1, 1), (2, 0), (0, 1))
+    ox, oy = (24, 24) if small else (26, 26)
+    d.halo(60, 56, 34, "red", .45)
     for i, j in cells:
-        x, y = ox + i * s, oy + j * s
-        d.stroke("M%g %gl%g %gM%g %gl%g %g" % (x + 2.5, y + 2.5, s - 5, s - 5, x + s - 2.5, y + 2.5, -(s - 5), s - 5),
-                 d.lit("red"), 4 if small else 3.2)
-    d.stroke("M74 98L100 72", d.silver(), 4.5 if small else 3.5)
+        x, y, k = ox + i * s, oy + j * s, w / 2 + 2
+        d.stroke("M%g %gL%g %gM%g %gL%g %g" % (x + k, y + k, x + s - k, y + s - k, x + s - k, y + k, x + k, y + s - k),
+                 d.lit("red"), w)
+    d.stroke("M74 100L100 74", d.silver(), 5 if small else 4)
 
 
 @app("ktip", ["ktip"])
