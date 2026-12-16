@@ -606,6 +606,25 @@ c_konsole() {
     # tabs: the open one takes the terminal's colour (new windows pick this up)
     setcfg konsolerc TabBar TabBarUseUserStyleSheet "true" "false"
     setcfg konsolerc TabBar TabBarUserStyleSheetFile "file://$DATA/konsole/$PKG-tabs.css"
+    # option A of the Konsole layout canvas (2026-12-16): no toolbars (src/konsole/konsole_ui.py),
+    # the tabs only with two or more (Konsole's default), no close x (middle click or Ctrl+Shift+W),
+    # no Search Tabs button. Konsole's new tab button stays off (Ctrl+Shift+T): it sits at the bar's
+    # far left, before the tabs, not after them as drawn. Open windows keep their look until closed.
+    setcfg konsolerc TabBar CloseTabButton None OnEachTab
+    setcfg konsolerc TabBar CloseTabOnMiddleMouseButton true false
+    setcfg konsolerc TabBar SearchTabsButton HideSearchTabsButton ShowSearchTabsButton
+    if (( DRY_RUN )); then
+        step "would take the toolbars out of Konsole's XMLGUI files"
+    else
+        local kind what
+        while IFS=$'\t' read -r kind what; do
+            case "$kind" in
+                own)   record "$what" ;;
+                write) step "write      ${what/#$HOME/\~}" ;;
+                warn)  warn "$what" ;;
+            esac
+        done < <(python3 "$BUILD/konsole/konsole_ui.py" apply)
+    fi
     # open terminals too, where a session uses another of our variants' profiles
     local svc ses prof
     # no Konsole running (a fresh login) is normal: grep finding nothing must not fail the step

@@ -6,6 +6,14 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-16
+
+### Changed
+- Konsole is a plain terminal: the title bar, the tabs only with two or more, and the terminal. Its
+  toolbars are gone (their actions are keys; the menu bar on Ctrl+Shift+M), tabs have no close x
+  (middle click or Ctrl+Shift+W), the Search Tabs button is off, and the tab bar takes the header's
+  tone. Open Konsole windows keep their look until they are closed.
+
 ## [2.3.2] - 2026-12-16
 
 ### Added

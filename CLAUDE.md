@@ -71,7 +71,7 @@ Components and where they install (details in the skill):
 | Global theme (L&F: splash, defaults, panel layout) | `~/.local/share/plasma/look-and-feel/` |
 | Icons (Ion, our own set from `src/ion/` via `tools/ion.py`, both variants; under it Ubuntu's Yaru 26.04 from `src/yaru/` and the `my-kde-symbolic` layer; one index theme per variant) | `~/.local/share/icons/` |
 | GTK layer (over Breeze GTK, both variants; libadwaita colours and corners in the GTK4 file only; the active one between markers; Flatpaks get a read-only grant) | `~/.local/share/my-kde/gtk/`, `~/.config/gtk-{3,4}.0/gtk.css`, `~/.local/share/flatpak/overrides/global` |
-| Konsole colors + profile | `~/.local/share/konsole/` |
+| Konsole colors + profile (and its window without toolbars) | `~/.local/share/konsole/`, `~/.local/share/kxmlgui5/konsole/` |
 | Kate/KWrite color theme | `~/.local/share/org.kde.syntax-highlighting/themes/` |
 | VS Code color theme (an extension; only if VS Code, Insiders or VSCodium is installed) | the editor's extensions folder via `--install-extension`, `workbench.colorTheme` and `window.titleBarStyle` in its `settings.json` |
 | Wallpaper | `~/.local/share/wallpapers/` |
@@ -235,6 +235,16 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   with short names for long ones on the tiles only (`tileNames`: VS Code, Writer, Teams…).
   **Recent leaves out** password databases, keys and installers (`.kdbx`, `.pem`, `.rpm`, `.deb`,
   `.AppImage`…), by extension (2026-12-15: a password database's name and three installers showed).
+- **Konsole: a plain terminal** (2026-12-16, option A of the Konsole layout canvas; the user: "not
+  professional"). The title bar, the tabs only when there are two or more, and the terminal: no
+  toolbars (their Copy, Paste, Find, New Tab and Split View are keys; the menu bar on Ctrl+Shift+M or
+  the terminal's right-click), no close x on tabs (middle click, Ctrl+Shift+W), no Search Tabs
+  button, the tab bar in the header tone so title and tabs read as one header over the darker
+  terminal. Konsole's own new tab button stays off: it stands at the bar's far left, not after the
+  tabs. Konsole keeps a toolbar's visibility in each window's saved state, so the toolbars are cut
+  out of its own XMLGUI files, read from its library at install (`src/konsole/konsole_ui.py`). The
+  title keeps "— Konsole": KDE adds the app's name and Konsole has no setting for it. Declined on
+  the same canvas: no title bar at all (Konsole's own option), which loses the window buttons.
 - **Document tabs: no outline** (2026-12-14, option A of the Konsole tabs canvas): the open tab in
   the selection tint, no line under the bar, a faint close x. Konsole and Union (Dolphin, Kate, file
   dialogs) so far; GTK and the IDEs keep the outlined chip until the user asks (docs/DESIGN.md, tabs).
