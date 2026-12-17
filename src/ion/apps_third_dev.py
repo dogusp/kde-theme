@@ -172,16 +172,20 @@ def podman(d, small):
 
 @app("freelens", ["freelens", "app.freelens.Freelens", "lens", "lens-desktop", "open-lens", "openlens", "dev.k8slens.OpenLens"], group="third")
 def freelens(d, small):
-    """a cluster's hexagon seen through a lens"""
-    c = B["lens"]
-    d.halo(64, 64, 48, c, .4)
-    hexa = poly([pt(64, 64, 40, a) for a in range(-90, 270, 60)])
-    d.path(hexa, d.lit(c))
-    d.vol(hexa)
-    d.path(ring(60, 60, 19, 12 if not small else 11), d.paper())
-    d.stroke("M74 74l12 12", d.paper(), 10 if small else 8)
-    if not small:
-        dot(d, 60, 60, 12, d.deep(c, .5), ' fill-opacity=".35"')
+    """Freelens' own mark, a lens: a teal disc, a white ring, the teal pupil and a white glint at its
+    upper left (proportions measured from the app's own 512 px icon)"""
+    c = B["freelens"]
+    R = 45 if small else 44
+    d.halo(64, 64, 50, c, .3)
+    face = circle(64, 64, R)
+    d.path(face, grad(d, [(0, d.light(c, .1)), (.5, c), (1, d.deep(c, .14))]))
+    d.vol(face)
+    white = d.m["paper_top"]
+    d.path(ring(64, 64, R * .819, R * .586), white)
+    if small:
+        dot(d, 64 - R * .27, 64 - R * .27, R * .15, white)
+    else:
+        dot(d, 64 - R * .27, 64 - R * .272, R * .131, white)
 
 
 # --- API and databases

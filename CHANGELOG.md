@@ -6,6 +6,12 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.4.4] - 2026-12-17
+
+### Changed
+- Ion: Freelens shows its real mark, the teal lens with a white ring and a glint, measured from
+  the app's own icon (it was a blue hexagon under a magnifier).
+
 ## [2.4.3] - 2026-12-16
 
 ### Changed
