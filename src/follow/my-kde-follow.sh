@@ -65,7 +65,8 @@ w kdeglobals Icons Theme "$pkg"
 [[ -n "$changer" ]] && "$changer" "$pkg" >/dev/null 2>&1
 w plasmarc Theme name "$pkg"
 plasma-apply-desktoptheme "$pkg" >/dev/null 2>&1
-if [[ "$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key library)" == org.kde.kwin.aurorae ]]; then
+# either Aurorae plugin: KWin 6.8 renames org.kde.kwin.aurorae to org.kde.kwin.aurorae.v2 itself
+if [[ "$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key library)" == org.kde.kwin.aurorae* ]]; then
     kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "__aurorae__svg__$pkg"
     [[ -n "$qdbus" ]] && "$qdbus" org.kde.KWin /KWin reconfigure >/dev/null 2>&1
 fi

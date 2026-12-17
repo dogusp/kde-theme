@@ -30,7 +30,7 @@ installed, each with a Dock edition beside it (forty in all) that also puts the 
 ## Icons: Ion
 
 The theme draws its own icons, Ion, in code from the same palette (`src/ion/`, built by
-`tools/ion.py`). Every app sits in one frame and only its inside changes; symbols are drawn on one
+`tools/ion.py`). Every app sits in one frame, one flat tone under glass, and only its inside changes; symbols are drawn on one
 16 px grid in the text colour, with the accent where a state needs it; folders, drives and file
 types share one folder and one page. Each variant has its own set. Names Ion has not drawn yet
 fall to Ubuntu's Yaru underneath. The pictures below show every icon at one size;
@@ -71,18 +71,19 @@ logo inside Ion's one frame; the apps that take a colour theme get ours too.
 
 | App | What the theme does |
 | --- | --- |
-| VS Code | Ion icon; a colour theme extension in both variants, the title bar drawn by our decoration |
-| PyCharm, RustRover | Ion icon; a theme plugin over JetBrains' Islands, editor scheme in Kate's token colours, our window buttons (RustRover checked in 2026.3, not installed on the machine now) |
+| VS Code | its own icon, path for path; a colour theme extension in both variants, the title bar drawn by our decoration |
+| PyCharm, RustRover | their own icons, path for path; a theme plugin over JetBrains' Islands, editor scheme in Kate's token colours, our window buttons |
 | GitHub Desktop | Ion icon (GitHub's mark) |
 | Slack | Ion icon in the dock and launcher; its tray icon is a picture no theme reaches, so the tray keeps it in the hidden section |
 | Teams for Linux | Ion icon; a theme in our colours and a one-colour tray icon (Flatpak too) |
 | WhatsApp Web, YouTube, Gather | Ion icons for the Chrome web apps, which name their icon by file path (`install.sh icons` points them at Ion) |
 | KeePassXC | Ion icon; our colours on Breeze's style (Fedora's package; the Flatpak ignores part of the colour scheme) |
 | Remote Desktop Manager | Ion icon |
-| Freelens | Ion icon; a theme in our colours |
+| Freelens | its own lens mark; a theme in our colours; its tray icon is a picture no theme reaches, so the tray keeps it in the hidden section |
 | Virtual Machine Manager | Ion icon |
 | Chrome, Firefox | Ion icons |
 | Cloudflare One Client | Ion icon |
+| Grafana | its own mark, also for Grafana opened as an app from Chrome when its menu entry names the icon `grafana` (by name or by a file called `grafana.svg`) |
 
 ## Install and update
 
@@ -180,9 +181,9 @@ against its runtime's Union; GTK Flatpaks get a read-only view of `gtk-3.0` and 
 user's global Flatpak override. Both follow the variant on their own. A Flatpak installed later is
 covered the next time `./install.sh` runs; `--uninstall` takes back exactly what it added.
 
-The window decoration has a 4 px side and bottom frame in the window colour. Applications draw a
-square client area; inset by that much, its corners fall inside the 10 px rounded outline, so all
-four corners read round without a compiled decoration.
+The window decoration is square, with no side or bottom frame, no outline and no shadow: KWin's border
+size is `None`, so its resize borders stand invisibly outside the window. The title bar takes the
+palette's `header` tone, a step lighter than the window.
 
 The lock screen is Plasma's own, dressed by the theme: the Obsidian wallpaper, our fonts, colours and
 icons. It looks the same in both variants, light text on the blurred wallpaper, as the logout and
@@ -298,6 +299,8 @@ src/<component>/      hand-written sources and templates, with {{tokens}} from t
 tools/build.py        palette + src -> build/ (standard library only, deterministic)
 tools/check.py        static checks: palette, contrast (both variants), no hand-written colours, deterministic build, every output parses
 tools/preview/        a window that shows every control at once
+tools/ion.py          Ion, the icon set: build, check, measure, and the previews in docs/ion/
+tools/release.sh      a release in two steps: prepare (checks, previews, version, private scan), publish
 install.sh            build/ -> your session: install, update, uninstall, login screen
 ```
 
@@ -316,6 +319,9 @@ install. The `qml` runner comes with `qt6-qtdeclarative-devel` on Fedora.
 ```bash
 QT_QUICK_CONTROLS_STYLE=org.kde.union /usr/lib64/qt6/bin/qml tools/preview/controls.qml
 ```
+
+A release is `tools/release.sh prepare X.Y.Z`, a look at what it staged, then
+`tools/release.sh publish X.Y.Z "Title"`; the release notes are the changelog's section.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the ground rules and [CHANGELOG.md](CHANGELOG.md) for what
 changed.

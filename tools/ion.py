@@ -298,8 +298,13 @@ TESTED = (
     ("whatsapp", "WhatsApp Web"), ("youtube", "YouTube"), ("gather", "Gather"), ("keepassxc", "KeePassXC"),
     ("remote-desktop-manager", "Remote Desktop Mgr"), ("freelens", "Freelens"),
     ("virt-manager", "Virtual Machines"), ("google-chrome", "Chrome"), ("firefox", "Firefox"),
-    ("zero-trust-orange", "Cloudflare One"),
+    ("zero-trust-orange", "Cloudflare One"), ("grafana", "Grafana"),
 )
+
+
+def _columns(n):
+    """four to six a row, whichever leaves the last row fullest"""
+    return min(range(4, 7), key=lambda c: ((-n) % c, -c))
 
 
 def preview_tested(out, grounds):
@@ -315,7 +320,7 @@ def preview_tested(out, grounds):
                 args += ["-label", label, p]
             dst = os.path.join(out, "tested-%s.png" % ("dark" if m == "graphite" else "light"))
             subprocess.run(["magick", "montage", "-font", "Ubuntu-Sans-Regular", "-pointsize", "15", "-fill", fgs[m]] + args
-                           + ["-tile", "4x", "-geometry", "160x130+8+10", "-background", bg, "-strip", dst], check=True)
+                           + ["-tile", "%dx" % _columns(len(TESTED)), "-geometry", "160x130+8+10", "-background", bg, "-strip", dst], check=True)
             subprocess.run(["magick", dst, "-bordercolor", bg, "-border", "16", "-strip", "-depth", "8",
                             "-define", "png:compression-level=9", dst], check=True)
             print("%s  %d apps" % (dst, len(TESTED)))

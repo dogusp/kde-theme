@@ -375,13 +375,25 @@ if(n&&n.type==="org.mykde.separator"){n.remove();o.push("removed:"+p.id);}else o
     return 0
 }
 
+# The Aurorae plugin to name in kwinrc. KWin 6.8 runs SVG Aurorae themes in its new plugin,
+# org.kde.kwin.aurorae.v2, and writes that name back over the old one itself (seen 2026-12-16 and
+# 17: the doctor kept finding it changed); naming it ourselves ends the tug of war. Older Plasma
+# has only org.kde.kwin.aurorae.
+aurorae_lib() {
+    local d
+    for d in /usr/lib64/qt6/plugins /usr/lib/qt6/plugins /usr/lib/*/qt6/plugins; do
+        [[ -e "$d/org.kde.kdecoration3/org.kde.kwin.aurorae.v2.so" ]] && { echo org.kde.kwin.aurorae.v2; return; }
+    done
+    echo org.kde.kwin.aurorae
+}
+
 c_decoration() {
     # Our own Aurorae (SVG) decoration, generated from the palette: square window, no outline, no frame,
     # no shadow (2026-12-16), Yaru's glyph buttons. Aurorae ships with Plasma (Fedora: package aurorae).
     local v
     for v in "${PKGS[@]}"; do install_tree "$BUILD/aurorae/$v" "$DATA/aurorae/themes/$v"; done
     (( APPLY )) || return 0
-    setcfg kwinrc org.kde.kdecoration2 library org.kde.kwin.aurorae org.kde.breeze
+    setcfg kwinrc org.kde.kdecoration2 library "$(aurorae_lib)" org.kde.breeze
     setcfg kwinrc org.kde.kdecoration2 theme "__aurorae__svg__$PKG" Breeze
     setcfg kwinrc org.kde.kdecoration2 ButtonsOnLeft ""
     setcfg kwinrc org.kde.kdecoration2 ButtonsOnRight "IAX"
@@ -397,7 +409,7 @@ c_decoration() {
         run kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.breeze
         kwin_reconfigure
         (( DRY_RUN )) || sleep 1.5      # two reconfigures in a row collapse into one
-        run kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae
+        run kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library "$(aurorae_lib)"
         kwin_reconfigure
         ok "applied"
     fi
@@ -1502,7 +1514,6 @@ doctor() {
         "kdeglobals|Icons|Theme|$PKG"
         "kdeglobals|KDE|LookAndFeelPackage|$LNF_PKG"
         "plasmarc|Theme|name|$PKG"
-        "kwinrc|org.kde.kdecoration2|library|org.kde.kwin.aurorae"
         "kwinrc|org.kde.kdecoration2|theme|__aurorae__svg__$PKG"
         "kwinrc|TabBox|LayoutName|$NAME"
     )
@@ -1516,6 +1527,12 @@ doctor() {
             off=1
         fi
     done
+    # either Aurorae plugin draws our SVG decoration; KWin 6.8 moves the old name to the new one itself
+    cur="$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key library 2>/dev/null || true)"
+    if [[ "$cur" != org.kde.kwin.aurorae && "$cur" != org.kde.kwin.aurorae.v2 ]]; then
+        doc_bad "kwinrc [org.kde.kdecoration2] library is \"${cur:-unset}\", the theme sets \"$(aurorae_lib)\": ./install.sh puts it back"
+        off=1
+    fi
     (( off )) || ok "colours, icons, Plasma style, decoration, application style and Alt+Tab are ours ($VARIANT, $ACCENT)"
 
     CURRENT="files"

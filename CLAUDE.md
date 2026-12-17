@@ -56,6 +56,8 @@ docs/DESIGN.md        the design system: tokens, states, shapes, checklist
 tools/check.py        static checks (also CI): palette, no hand-written colour, deterministic build, outputs parse
 tools/measure.py      where each strip of a screenshot starts and ends, against space.gutter (alignment)
 tools/preview/        a QML window showing every control; run in Plasma, see README "Development"
+tools/ion.py          Ion, the icon set: build, check, measure, preview (docs/ion/*.png)
+tools/release.sh      prepare / publish a release (see Releasing)
 build/                generated, install-ready packages (not in git)
 install.sh            build/ -> system: install, update, uninstall, single component
 ```
@@ -129,6 +131,33 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   steps in `install.sh`, a row in the table above. All four together, otherwise the component is
   incomplete.
 
+## Releasing
+
+Every release goes through `tools/release.sh`, so no step is forgotten and none is done by hand:
+
+1. While working, every change gets its line under `## [Unreleased]` in `CHANGELOG.md` (Added,
+   Changed, Fixed), in the same commit-to-be as the change. A release with an empty Unreleased
+   section is refused.
+2. Before releasing, look for what else went stale: the README (Icons, Tested apps and its table,
+   the component table, "Under the hood"), `docs/DESIGN.md` and this file's decisions. The icon
+   previews need nothing by hand: `prepare` draws them again.
+3. `tools/release.sh prepare X.Y.Z`: Ion's check, the README's icon previews, the palette's
+   `version`, the changelog's date, `check.py`, `bash -n`, shellcheck (where installed), the
+   doctor on this machine, `git add -A` and the private scan. It stops before committing and shows
+   the staged files and the release notes. Read both.
+4. Committing and pushing are asked for each time (the user's rule). With a yes:
+   `tools/release.sh publish X.Y.Z "Title"` commits `Release X.Y.Z: Title` with the changelog's
+   section as its body and no trailers, tags `vX.Y.Z`, pushes main and the tag and makes the GitHub
+   release from the same section.
+5. Afterwards `./install.sh` on the machine, so what was released is what runs; say whether
+   `./install.sh --system` (the login screen's copy) is due.
+
+The private scan reads the machine's own traces (home, user, host, private addresses, e-mail) and
+the patterns in `~/.config/my-kde/private-patterns`, which stays out of the repository: the words
+in it are the private ones. A match stops the release; never work round it, take the trace out.
+Versions: the patch number for fixes and redrawn icons, the minor one for a new component or a
+visible change of direction.
+
 ## Design decisions
 
 - **Name: `my-kde`** (2026-12-10; 2026-12-12 the shown names became "My KDE Dark" and "My KDE Light",
@@ -174,7 +203,10 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
   real logo"; GitHub Desktop as a branch glyph was unrecognisable): Chrome, GitHub, JetBrains' IDEs,
   qBittorrent and the rest draw their maker's mark in their maker's colours (`icons.brands` in the
   palette) inside the one frame; brand icons in the tray are the same mark in one colour where the
-  app lets a theme reach them. Every round is checked by eye, icon by icon, in both variants and
+  app lets a theme reach them. Where the maker's own icon is at hand, its shapes are copied path
+  for path, colours into the palette (2026-12-17, the user: "one to one with the product"; VS Code,
+  PyCharm, RustRover, Grafana); effects KDE's SVG renderer cannot draw (masks, filters, blend modes)
+  come as gradients over the same shapes. Every round is checked by eye, icon by icon, in both variants and
   at 16 px, before it ships. The dark keys and metal parts are a step lighter (graphite `key_*`),
   so they no longer sink into the dark frame.
   An app that names its icon by file path (Slack, an IDE's own entry, a web app from Chrome) never

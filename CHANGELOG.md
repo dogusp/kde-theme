@@ -6,6 +6,27 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.4.5] - 2026-12-17
+
+### Changed
+- The window decoration names KWin's new Aurorae plugin, `org.kde.kwin.aurorae.v2`, where it is
+  installed: KWin 6.8 moves SVG themes to it and wrote that name back over ours, so `--doctor`
+  kept reporting a change. The doctor takes either name, and the follower now updates the
+  decoration on a variant switch under either (under v2 it had kept the old variant's).
+- Ion: VS Code, PyCharm and RustRover are the products' own icons, path for path, colours in the
+  palette (PyCharm and RustRover were one gradient tile with their letters; VS Code a simplified
+  ribbon). VS Code's soft shadows and light overlay come as gradients, as KDE's SVG renderer draws
+  no filters or masks.
+
+### Added
+- `tools/release.sh`: `prepare` runs every check, draws the icon previews, sets the version
+  and the changelog's date and scans the staged change for private traces; `publish` commits, tags,
+  pushes and makes the GitHub release from the changelog; `scan` only scans. The steps are in
+  CLAUDE.md, Releasing.
+- Grafana in the README's Tested apps; that picture now picks four to six a row.
+- Ion: Grafana, its own mark (the cog and spiral, orange running into yellow), also for a
+  Grafana opened as an app from Chrome whose menu entry names the icon `grafana`.
+
 ## [2.4.4] - 2026-12-17
 
 ### Changed
