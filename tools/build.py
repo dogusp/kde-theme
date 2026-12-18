@@ -1349,12 +1349,15 @@ def build_dolphin(p):
         ("dolphinrc", "General", "GlobalViewProps", "true", "true"),
         # no "+" selection toggle on the item under the pointer (the user found it odd, 2026-12-14)
         ("dolphinrc", "General", "ShowSelectionToggle", "false", "true"),
-        # dense list rows in the monospace face
+        # list rows in the monospace face; Dolphin has no row height of its own, a row is its icon
+        # and 2 px above and below, so 24 px icons give 28 px rows (2026-12-18, the user found the
+        # 20 px rows of 16 px icons cramped, then 22 px still small); the text at 11 pt, 10 looked
+        # thin beside the larger icons (the same day)
         ("dolphinrc", "DetailsMode", "UseSystemFont", "false", "true"),
-        ("dolphinrc", "DetailsMode", "ViewFont", "%s,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" % mono, ""),
-        ("dolphinrc", "DetailsMode", "IconSize", "16", ""),
+        ("dolphinrc", "DetailsMode", "ViewFont", "%s,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" % mono, ""),
+        ("dolphinrc", "DetailsMode", "IconSize", "24", ""),
         # with previews on, details draws at the preview size (48 by default), not the icon size
-        ("dolphinrc", "DetailsMode", "PreviewSize", "16", ""),
+        ("dolphinrc", "DetailsMode", "PreviewSize", "24", ""),
         # the list starts and ends on the line of the path bar and the status bar: Dolphin's own 20 px
         # sides put the first column 33 px in from the places button (the user's report, 2026-12-14)
         ("dolphinrc", "DetailsMode", "LeftPadding", "0", "20"),

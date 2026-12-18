@@ -6,6 +6,13 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.4.6] - 2026-12-18
+
+### Changed
+
+- Dolphin's list rows are taller: the details view draws 24 px icons instead of 16 px, so a row
+  is 28 px instead of 20, and their text is 11 pt instead of 10, to stand beside the larger icons.
+
 ## [2.4.5] - 2026-12-17
 
 ### Changed

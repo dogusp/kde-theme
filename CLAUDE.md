@@ -396,6 +396,10 @@ visible change of direction.
 - **No "+" on the item under the pointer** (2026-12-14, the user found it pointless): Dolphin's
   selection toggle is off (`ShowSelectionToggle=false`) and so are the desktop folder view's
   selection markers; `--uninstall` turns the desktop's back on.
+- **Dolphin's list rows are 28 px** (2026-12-18, the user found them small): the details view's
+  icons are 24 px (`IconSize`, `PreviewSize`), since Dolphin sizes a row by its icon and has no row
+  height of its own; 16 px gave 20 px rows, 22 px was still small. The list's text went from 10 to
+  11 pt the same day: at 10 it looked thin beside the larger icons.
 - **Dolphin shows no folder sizes** (2026-12-12): `DirectorySizeMode=None`; the item count was cut off
   in the monospace Size column. Restored tabs keep their own split state (Dolphin's session), new windows and
   tabs open with one pane. Union's dial handle ignores the CSS size (its `Dial.qml` sets no
